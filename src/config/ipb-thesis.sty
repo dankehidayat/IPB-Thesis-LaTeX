@@ -24,16 +24,33 @@
 \else
   \RequirePackage{fontspec}
   \RequirePackage{unicode-math}
+  % Urutan fallback: Times New Roman (asli), Liberation Serif (metrik
+  % kompatibel, tersedia di banyak runner Linux), TeX Gyre Termes, lalu
+  % Latin Modern. Ini menjaga build tetap jalan di CI tanpa font Microsoft.
   \IfFontExistsTF{Times New Roman}{%
     \setmainfont{Times New Roman}[Ligatures=TeX]
   }{%
-    \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
-    \PackageWarningNoLine{ipb-thesis}{Times New Roman tidak ditemukan; memakai TeX Gyre Termes}
+    \IfFontExistsTF{Liberation Serif}{%
+      \setmainfont{Liberation Serif}[Ligatures=TeX]
+      \PackageWarningNoLine{ipb-thesis}{Times New Roman tidak ditemukan; memakai Liberation Serif}
+    }{%
+      \IfFontExistsTF{TeX Gyre Termes}{%
+        \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
+        \PackageWarningNoLine{ipb-thesis}{Times New Roman dan Liberation Serif tidak ditemukan; memakai TeX Gyre Termes}
+      }{%
+        \setmainfont{Latin Modern Roman}[Ligatures=TeX]
+        \PackageWarningNoLine{ipb-thesis}{Times New Roman, Liberation Serif, dan TeX Gyre Termes tidak ditemukan; memakai Latin Modern Roman}
+      }%
+    }%
   }
   \IfFontExistsTF{TeX Gyre Termes Math}{%
     \setmathfont{TeX Gyre Termes Math}%
   }{%
-    \setmathfont{texgyretermes-math.otf}%
+    \IfFontExistsTF{Latin Modern Math}{%
+      \setmathfont{Latin Modern Math}%
+    }{%
+      \setmathfont{latinmodern-math.otf}%
+    }%
   }
 \fi
 \RequirePackage[main=indonesian,english,provide=*]{babel}

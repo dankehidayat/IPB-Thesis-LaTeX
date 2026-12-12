@@ -22,6 +22,9 @@ ini. Format penomoran versi mengikuti [Semantic Versioning](https://semver.org/)
 - Konfigurasi hanya memakai satu pembimbing dan satu penguji; placeholder
   penguji kedua dihapus. `\TanggalLulus` sengaja dikosongkan.
 - `src/main.tex` memakai judul dan metadata PDF Tugas Akhir D4.
+- Fallback font `ipb-thesis.sty` dibuat portabel untuk CI:
+  Times New Roman → Liberation Serif → TeX Gyre Termes → Latin Modern,
+  dengan fallback matematika TeX Gyre Termes Math → Latin Modern Math.
 
 ### Dihapus
 - Berkas template lama yang tidak lagi dipakai: `chapters/` di root,

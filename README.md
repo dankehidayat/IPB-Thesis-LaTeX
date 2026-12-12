@@ -254,7 +254,7 @@ Pengaturan utama berada di `src/config/ipb-thesis.sty`.
 | Kertas | A4 (210 × 297 mm) |
 | Margin | dalam 4 cm; luar, atas, dan bawah 3 cm |
 | Mirror margins | Aktif (`twoside`) |
-| Font teks | Times New Roman 12 pt; fallback TeX Gyre Termes |
+| Font teks | Times New Roman 12 pt; fallback Liberation Serif/Latin Modern |
 | Spasi teks | Tunggal, disesuaikan setara Word (±13,8 pt) |
 | Indentasi paragraf | 1 cm |
 | Jarak antarparagraf | 0 pt |
@@ -309,10 +309,12 @@ git push origin v1.0.0
 ```
 
 **Catatan font:** runner CI memakai Tectonic. Jika Times New Roman tidak
-tersedia di runner, `ipb-thesis.sty` otomatis memakai **TeX Gyre Termes**
-(metrik kompatibel). Untuk PDF final dengan Times New Roman asli, build di
-mesin yang memiliki font tersebut (misalnya macOS dengan LuaLaTeX/Tectonic)
-atau tambahkan instalasi font Microsoft di workflow.
+tersedia, `ipb-thesis.sty` memakai **Liberation Serif** (metrik kompatibel),
+lalu TeX Gyre Termes, lalu Latin Modern. Runner Ubuntu umumnya memakai
+Liberation Serif; PDF rilis karena itu bisa berbeda tipis dari PDF yang
+dibangun lokal dengan Times New Roman asli. Untuk PDF final dengan Times New
+Roman, build di mesin yang memiliki font tersebut (misalnya macOS dengan
+LuaLaTeX/Tectonic) atau pasang font Microsoft di workflow.
 
 ## Validasi dan Troubleshooting
 

@@ -454,8 +454,9 @@ Buat file `chapter-4-hasil.tex`:
 ### 4.2 Compiler dan font
 
 Template sudah dikonfigurasi untuk LuaLaTeX dan Times New Roman. Jika font
-tersebut tidak tersedia, TeX Gyre Termes digunakan sebagai fallback. Gunakan
-`make build` dan jangan mengganti compiler ke pdfLaTeX.
+tersebut tidak tersedia, urutan fallback adalah Liberation Serif (metrik
+kompatibel), TeX Gyre Termes, lalu Latin Modern. Gunakan `make build` dan
+jangan mengganti compiler ke pdfLaTeX.
 
 ### 4.3 Menambah Persamaan Matematika
 
@@ -582,13 +583,14 @@ final tanpa persetujuan pengelola program studi.
 
 ### Font Times New Roman tidak ditemukan
 
-Jika menggunakan XeLaTeX/LuaLaTeX, install font Times New Roman di
-sistem operasi:
+Jika menggunakan XeLaTeX/LuaLaTeX, template otomatis memakai Liberation
+Serif, TeX Gyre Termes, atau Latin Modern bila Times New Roman tidak ada.
+Untuk hasil yang benar-benar memakai Times New Roman, install font tersebut:
 
 - macOS: sudah termasuk.
 - Windows: sudah termasuk.
 - Linux: install `ttf-mscorefonts-installer` (Debian/Ubuntu) atau
-  `liberation-fonts` (alternatif open source).
+  `fonts-liberation` (alternatif metrik kompatibel).
 
 ### Tabel terpotong antar halaman
 
