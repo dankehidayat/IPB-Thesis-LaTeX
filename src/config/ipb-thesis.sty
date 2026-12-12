@@ -24,19 +24,43 @@
 \else
   \RequirePackage{fontspec}
   \RequirePackage{unicode-math}
+  % Urutan fallback: Times New Roman (asli), Liberation Serif (metrik
+  % kompatibel, tersedia di banyak runner Linux), TeX Gyre Termes, lalu
+  % Latin Modern. Ini menjaga build tetap jalan di CI tanpa font Microsoft.
   \IfFontExistsTF{Times New Roman}{%
     \setmainfont{Times New Roman}[Ligatures=TeX]
   }{%
-    \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
-    \PackageWarningNoLine{ipb-thesis}{Times New Roman tidak ditemukan; memakai TeX Gyre Termes}
+    \IfFontExistsTF{Liberation Serif}{%
+      \setmainfont{Liberation Serif}[Ligatures=TeX]
+      \PackageWarningNoLine{ipb-thesis}{Times New Roman tidak ditemukan; memakai Liberation Serif}
+    }{%
+      \IfFontExistsTF{TeX Gyre Termes}{%
+        \setmainfont{TeX Gyre Termes}[Ligatures=TeX]
+        \PackageWarningNoLine{ipb-thesis}{Times New Roman dan Liberation Serif tidak ditemukan; memakai TeX Gyre Termes}
+      }{%
+        \setmainfont{Latin Modern Roman}[Ligatures=TeX]
+        \PackageWarningNoLine{ipb-thesis}{Times New Roman, Liberation Serif, dan TeX Gyre Termes tidak ditemukan; memakai Latin Modern Roman}
+      }%
+    }%
   }
   \IfFontExistsTF{TeX Gyre Termes Math}{%
     \setmathfont{TeX Gyre Termes Math}%
   }{%
-    \setmathfont{texgyretermes-math.otf}%
+    \IfFontExistsTF{Latin Modern Math}{%
+      \setmathfont{Latin Modern Math}%
+    }{%
+      \setmathfont{latinmodern-math.otf}%
+    }%
   }
 \fi
 \RequirePackage[main=indonesian,english,provide=*]{babel}
+% Spasi tunggal setelah titik akhir kalimat, sesuai tipografi Indonesia.
+% Dipasang ulang pada hook babel agar tetap aktif di awal dokumen dan setelah
+% perpindahan bahasa (misalnya otherlanguage{english} pada abstrak).
+\frenchspacing
+\AtBeginDocument{\frenchspacing}
+\addto\extrasindonesian{\frenchspacing}
+\addto\extrasenglish{\frenchspacing}
 
 % -----------------------------------------------------------------------------
 % 2. Kertas, margin, spasi, dan paragraf
@@ -157,28 +181,32 @@
 \DeclareCaptionFormat{ipbhangonehalf}{%
   \hangindent=1.5cm\hangafter=1 \makebox[1.5cm][l]{#1#2}#3\par}
 \captionsetup{
-  format=hang,
+  format=plain,
+  justification=centering,
   labelformat=ipblabel,
   labelsep=space,
   font=normalsize,
   labelfont={},
   textfont={},
-  justification=justified,
+  justification=centering,
   singlelinecheck=false,
   skip=3pt
 }
 \captionsetup[figure]{
   name=Gambar,
   position=below,
-  format=ipbhangtwo,
-  justification=justified,
+  format=plain,
+  justification=centering,
   singlelinecheck=false,
   skip=8.35pt
 }
 \captionsetup[table]{
   name=Tabel,
   position=above,
-  justification=justified
+  format=plain,
+  justification=centering,
+  singlelinecheck=false,
+  skip=3pt
 }
 
 % -----------------------------------------------------------------------------
@@ -240,7 +268,6 @@
 \newcommand{\ipblistheading}[3][12pt]{%
   \par\vspace{17pt}%
   {\centering\fontsize{14pt}{17pt}\selectfont\bfseries #2\par}%
-  {\centering\fontsize{12pt}{14pt}\selectfont\color{red} #3\par}%
   \vspace{#1}%
 }
 \newcommand{\ipblistoftables}{%

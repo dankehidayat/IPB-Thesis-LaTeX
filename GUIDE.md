@@ -1,5 +1,12 @@
 # GUIDE.md
 
+> **Catatan Program Studi:** Panduan ini berasal dari template S1 IPB
+> University. Repositori ini memakai naskah **Tugas Akhir Diploma IV (D4)
+> Program Studi Teknologi Rekayasa Komputer, Sekolah Vokasi**. Bagian teknis
+> (instalasi, build, sitasi) tetap relevan, tetapi acuan format naskah adalah
+> pedoman D4/Program Studi, bukan pedoman S1. Lihat
+> [README.md](README.md) untuk catatan lengkap.
+
 Panduan lengkap instalasi, penggunaan, troubleshooting, dan kustomisasi
 untuk template LaTeX Tugas Akhir Sarjana (S1) IPB University. Dokumen
 ini adalah pelengkap dari [README.md](README.md) yang hanya memuat
@@ -447,8 +454,9 @@ Buat file `chapter-4-hasil.tex`:
 ### 4.2 Compiler dan font
 
 Template sudah dikonfigurasi untuk LuaLaTeX dan Times New Roman. Jika font
-tersebut tidak tersedia, TeX Gyre Termes digunakan sebagai fallback. Gunakan
-`make build` dan jangan mengganti compiler ke pdfLaTeX.
+tersebut tidak tersedia, urutan fallback adalah Liberation Serif (metrik
+kompatibel), TeX Gyre Termes, lalu Latin Modern. Gunakan `make build` dan
+jangan mengganti compiler ke pdfLaTeX.
 
 ### 4.3 Menambah Persamaan Matematika
 
@@ -575,13 +583,14 @@ final tanpa persetujuan pengelola program studi.
 
 ### Font Times New Roman tidak ditemukan
 
-Jika menggunakan XeLaTeX/LuaLaTeX, install font Times New Roman di
-sistem operasi:
+Jika menggunakan XeLaTeX/LuaLaTeX, template otomatis memakai Liberation
+Serif, TeX Gyre Termes, atau Latin Modern bila Times New Roman tidak ada.
+Untuk hasil yang benar-benar memakai Times New Roman, install font tersebut:
 
 - macOS: sudah termasuk.
 - Windows: sudah termasuk.
 - Linux: install `ttf-mscorefonts-installer` (Debian/Ubuntu) atau
-  `liberation-fonts` (alternatif open source).
+  `fonts-liberation` (alternatif metrik kompatibel).
 
 ### Tabel terpotong antar halaman
 

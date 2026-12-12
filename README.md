@@ -1,251 +1,380 @@
-# Template Tugas Akhir Sarjana (S1) IPB University
+# Tugas Akhir Diploma IV (D4) — Teknologi Rekayasa Komputer, IPB University
 
 [![LaTeX](https://img.shields.io/badge/LaTeX-LuaLaTeX-blue.svg)](https://www.latex-project.org/)
 [![Tectonic](https://img.shields.io/badge/Tectonic-supported-blueviolet.svg)](https://tectonic-typesetting.github.io/)
-[![TeX Live](https://img.shields.io/badge/TeX%20Live-2024%2B-green.svg)](https://tug.org/texlive/)
-[![MiKTeX](https://img.shields.io/badge/MiKTeX-supported-brightgreen.svg)](https://miktex.org/)
-[![Overleaf](https://img.shields.io/badge/Overleaf-ready-brightgreen.svg)](https://www.overleaf.com/read/zcgrrzkfgkcw)
-[![GitHub Stars](https://img.shields.io/github/stars/raihanpka/ipb-thesis-latex)](https://github.com/raihanpka/ipb-thesis-latex/stargazers)
+[![Build PDF](https://github.com/dankehidayat/IPB-Thesis-LaTeX/actions/workflows/build.yml/badge.svg)](https://github.com/dankehidayat/IPB-Thesis-LaTeX/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Template LaTeX untuk penulisan skripsi dan tugas akhir program sarjana (S1) di
-Institut Pertanian Bogor (IPB University), khususnya rumpun Sains, Teknik, dan
-Kesehatan. Template ini mengikuti **Pedoman Penyajian Tugas Akhir (PPTA) IPB
-2026** dan templat resmi `Skripsi Sain-Tek-Kes [20260812].dotx`. Pengaturan
-margin, font, penomoran, caption, bagian awal, dan format sitasi telah
-disesuaikan dengan acuan terbaru tersebut.
+> **Catatan Program Studi:** Dokumen LaTeX ini disesuaikan untuk **Tugas Akhir
+> Diploma IV (D4) Program Studi Teknologi Rekayasa Komputer, Sekolah Vokasi
+> IPB University**. Ketentuan dan formatnya dapat berbeda dari pedoman tugas
+> akhir/skripsi program Sarjana (S1). Untuk S1, gunakan template asli di
+> [raihanpka/ipb-thesis-latex](https://github.com/raihanpka/ipb-thesis-latex).
 
-Template LaTeX ini merupakan adaptasi mandiri dan bukan produk resmi IPB
-University. Jika terdapat perbedaan, pedoman dan templat resmi yang berlaku
-menjadi acuan utama.
+Repositori ini memuat naskah Tugas Akhir D4 beserta sumber LaTeX yang
+digunakan untuk menghasilkannya. Template dasar mengikuti **Pedoman Penyajian
+Tugas Akhir (PPTA) IPB 2026**, lalu disesuaikan dengan kebutuhan dan format
+laporan Program Studi Teknologi Rekayasa Komputer, Sekolah Vokasi.
 
-## Memulai
+## Tentang Naskah
 
-Cara termudah untuk menggunakan template ini:
+| Keterangan | Isi |
+|---|---|
+| Judul | Implementasi Logika Fuzzy Mamdani untuk Pemantauan Energi Listrik dan Suhu Ruangan Secara Real-Time Berbasis IoT |
+| Judul Inggris | Implementation of Mamdani Fuzzy Logic for Real-Time Monitoring of Electric Energy and Room Temperature Based on IoT |
+| Penulis | Danke Hidayat |
+| NIM | J0304211049 |
+| Program Studi | Teknologi Rekayasa Komputer (TRK) |
+| Sekolah | Sekolah Vokasi, IPB University |
+| Pembimbing | Dr. Ridwan Siskandar, S.Si., M.Si. |
+| Penguji | Lathifunnisa Fathonah, S.ST., M.T. |
+| Tanggal Ujian | 23 Agustus 2026 |
+| Tanggal Lulus | Dikosongkan sampai tanggal kelulusan ditetapkan |
+| Tahun | 2026 |
 
-1. **Fork** repositori ini di GitHub ke akun Anda.
-2. **Clone** fork Anda ke komputer lokal.
-3. **Isi** data Anda di `src/config/information.tex` (nama, NIM, judul,
-   pembimbing, departemen, dan sebagainya).
-4. **Ganti** teks panduan pada `src/preliminaries/`, `src/abstract/`,
-   `src/chapters/`, dan `src/backmatter/` dengan isi skripsi Anda.
-5. **Build** PDF dengan `make` (lihat [Penggunaan](#penggunaan)), atau
-   gunakan Overleaf dengan tautan di atas.
+Naskah ini hanya memiliki **satu pembimbing dan satu penguji**. Tidak ada
+placeholder pembimbing/penguji kedua; halaman pengesahan dan halaman penguji
+sudah disesuaikan untuk satu nama.
+
+## Unduh PDF
+
+PDF hasil build otomatis tersedia di halaman
+[Releases](https://github.com/dankehidayat/IPB-Thesis-LaTeX/releases). Setiap
+tag `v*` akan membuat rilis baru dengan berkas:
+
+```
+Tugas-Akhir-Danke-Hidayat.pdf
+```
+
+Tautan unduhan langsung untuk rilis terbaru:
+
+<https://github.com/dankehidayat/IPB-Thesis-LaTeX/releases/latest/download/Tugas-Akhir-Danke-Hidayat.pdf>
+
+PDF juga diunggah sebagai artifact pada setiap push dan pull request di tab
+**Actions**. Artifact bersifat sementara; gunakan Release untuk versi yang
+permanen.
+
+## Mulai Cepat
+
+Prasyarat: `make`, `python3`, dan salah satu compiler LaTeX (Tectonic
+direkomendasikan).
+
+```bash
+make doctor      # cek compiler dan tool yang tersedia
+make             # build PDF (otomatis memilih compiler)
+```
+
+Hasil build berada di:
+
+```
+dist/Skripsi_TRK_Danke_Hidayat_<Bulan_Tahun>.pdf
+```
+
+Salinan terbaru juga ditulis ke `main.pdf` di root repositori. Keduanya adalah
+artefak build dan tidak dilacak Git. Direktori `build/` menyimpan berkas
+sementara.
+
+Perintah lain yang sering dipakai:
+
+```bash
+make build                 # build dengan auto-detect
+make build ENGINE=tectonic # paksa Tectonic
+make build ENGINE=lualatex # paksa LuaLaTeX (butuh latexmk + biber)
+make clean                 # hapus berkas sementara dan build/
+make distclean             # hapus build/ dan dist/
+make validate              # validasi dengan chktex (jika terpasang)
+make watch                 # build ulang saat berkas berubah
+make help                  # daftar target
+```
+
+Windows memakai `make.bat` dengan target yang sama:
+
+```bat
+make.bat
+make.bat build
+make.bat tectonic
+make.bat pdflatex
+make.bat clean
+make.bat validate
+```
 
 ## Kebutuhan
 
-Template ini mendukung compiler modern **Tectonic** (ringan, auto-download paket) maupun distribusi LaTeX lengkap dengan **LuaLaTeX**, `latexmk`, `biber`, dan paket-paket yang tercantum dalam `src/config/ipb-thesis.sty`. `chktex` diperlukan untuk validasi. Opsi yang didukung:
+- **Tectonic** (disarankan): instalasi ringan, otomatis mengunduh paket LaTeX,
+  dan sudah diuji untuk naskah ini. Versi yang dipakai CI: 0.17.0.
+- **LuaLaTeX**: memerlukan TeX Live/BasicTeX/MacTeX, `latexmk`, dan `biber`.
+  Ini jalur yang paling dekat dengan Times New Roman asli.
+- **pdfLaTeX**: didukung sebagai fallback, memerlukan `latexmk`.
+- **chktex**: opsional, hanya untuk `make validate`.
+- **Python 3**: dipakai `scripts/extract-info.py` untuk menyusun nama berkas
+  keluaran dari `src/config/information.tex`.
 
-- **Tectonic** (lintas platform, sangat direkomendasikan: instalasi ringan
-  ~50 MB, otomatis mengunduh paket yang dibutuhkan tanpa konfigurasi manual)
-- **macOS**: Tectonic, BasicTeX, atau MacTeX
-- **Windows**: Tectonic, MiKTeX, atau TeX Live
-- **Linux**: Tectonic atau TeX Live (paket texlive-full atau texlive-latex-extra)
-- **Web**: Overleaf (tidak perlu instalasi lokal)
-
-Detail instalasi per platform tersedia di [GUIDE.md](GUIDE.md).
-
-## Penggunaan
-
-Template ini dilengkapi skrip kompilasi. Untuk build PDF:
-
-Linux atau macOS:
-
-```
-make              Build PDF (otomatis memilih tectonic atau pdflatex)
-make build        Build PDF (dapat ditambah ENGINE=tectonic atau ENGINE=pdflatex)
-make tectonic     Build PDF khusus dengan Tectonic
-make pdflatex     Build PDF khusus dengan pdfLaTeX
-make doctor       Cek diagnostik ketersediaan compiler dan tool
-make clean        Hapus artefak atau file temporary hasil kompilasi LaTeX
-make distclean    Hapus direktori build/ dan dist/
-make validate     Validasi sumber LaTeX dengan chktex
-make watch        Build ulang otomatis saat ada perubahan
-make help         Tampilkan pesan bantuan
-```
-
-Windows:
-
-```
-make.bat          Build PDF (otomatis memilih tectonic atau latexmk)
-make.bat build    Build PDF (sama dengan default)
-make.bat tectonic Build PDF khusus dengan Tectonic
-make.bat pdflatex Build PDF khusus dengan latexmk/pdfLaTeX
-make.bat clean    Hapus artefak
-make.bat distclean Hapus direktori build/ dan dist/
-make.bat validate Validasi dengan chktex
-```
-
-Tanpa Makefile:
-
-```
-# Menggunakan LuaLaTeX (rekomendasi distribusi lengkap):
-latexmk -lualatex -output-directory=build src/main.tex
-
-# Menggunakan Tectonic (rekomendasi ringan):
-tectonic -Z search-path=. -Z search-path=src/config -Z search-path=src -o build src/main.tex
-```
-
-Nama PDF dihasilkan otomatis dari data di `src/config/information.tex`
-dengan format `Skripsi_<ProgramStudiSingkat>_<NamaPenulis>_<Bulan Tahun>.pdf`.
-Contoh: `Skripsi_Ilmu_Komputer_Raihan_Putra_Kirana_Jun_2026.pdf`.
-
-Hasil kompilasi bernama otomatis berada di `dist/`. Salinan hasil terbaru juga
-ditulis ke `main.pdf` agar tetap kompatibel dengan struktur repositori asli.
-File sementara latexmk berada di `build/`; `build/` dan `dist/` diabaikan oleh
-Git.
+Instalasi per platform, troubleshooting, dan kustomisasi lanjutan dijelaskan
+di [GUIDE.md](GUIDE.md). Panduan tersebut awalnya ditulis untuk template S1;
+gunakan bagian teknisnya sebagai referensi, tetapi **acuan format naskah ini
+tetap pedoman D4/Program Studi**.
 
 ## Struktur Proyek
 
+```text
+IPB-Thesis-LaTeX/
+├── .chktexrc
+├── .github/
+│   └── workflows/
+│       └── build.yml
+├── .gitignore
+├── CHANGELOG.md
+├── CITATION.cff
+├── GUIDE.md
+├── LICENSE
+├── Makefile
+├── README.md
+├── make.bat
+├── docs/
+│   ├── Templat tugas akhir S1.docx
+│   └── Template Tugas Akhir.dotx
+├── scripts/
+│   ├── extract-info.py
+│   └── spinner.sh
+└── src/
+    ├── main.tex
+    ├── abstract/
+    │   ├── abstract.tex
+    │   ├── abstract-en.tex
+    │   └── abstract-id.tex
+    ├── backmatter/
+    │   ├── daftar-pustaka.tex
+    │   ├── lampiran.tex
+    │   └── riwayat-hidup.tex
+    ├── chapters/
+    │   ├── chapter-1.tex
+    │   ├── chapter-2.tex
+    │   ├── chapter-3.tex
+    │   ├── chapter-4.tex
+    │   └── chapter-5.tex
+    ├── config/
+    │   ├── hyphenation-id.tex
+    │   ├── indonesian.lbx
+    │   ├── information.tex
+    │   └── ipb-thesis.sty
+    ├── equations/
+    │   ├── persamaan01.tex
+    │   ├── persamaan02.tex
+    │   ├── persamaan03.tex
+    │   ├── persamaan04.tex
+    │   └── persamaan05.tex
+    ├── preliminaries/
+    │   ├── cover.tex
+    │   ├── daftar-isi.tex
+    │   ├── hak-cipta.tex
+    │   ├── halaman-judul.tex
+    │   ├── lembar-persetujuan.tex
+    │   ├── penguji.tex
+    │   ├── pernyataan.tex
+    │   └── prakata.tex
+    ├── refs/
+    │   ├── daftar-pustaka.bib
+    │   ├── ipb.csl
+    │   └── ipb-en.csl
+    ├── resources/
+    │   ├── image-map.md
+    │   ├── ipb-logo-hitam.png
+    │   ├── ipb-logo.png
+    │   └── images/
+    │       └── gambar01.png ... gambar36.png
+    └── tables/
+        ├── tabel01.tex
+        ├── tabel02.tex
+        ├── tabel03.tex
+        ├── tabel04.tex
+        ├── tabel05.tex
+        ├── tabel06.tex
+        ├── tabel07.tex
+        ├── tabel08.tex
+        └── tabel09.tex
 ```
-ipb-thesis-latex/
-|
-+-- Makefile                    Target: build, clean, validate, dst.
-+-- make.bat                    Wrapper Windows
-+-- .chktexrc                   Konfigurasi chktex
-+-- main.pdf                    Salinan hasil build terbaru
-+-- ipb.bst                     Kompatibilitas BibTeX lama
-+-- ipb.csl                     Kompatibilitas citeproc lama
-+-- chapters/                   Kompatibilitas struktur repositori asli
-|   +-- cover_dalam.tex
-|   +-- hak_cipta.tex
-|   +-- tim_penguji.tex
-|
-+-- docs/                       Arsip dokumen referensi struktur upstream
-|   +-- Template Tugas Akhir.dotx
-|   +-- Templat tugas akhir S1.docx
-|
-+-- scripts/                    Skrip pembantu
-|   +-- spinner.sh              Animasi spinner
-|   +-- extract-info.py         Ekstrak metadata untuk auto-naming
-|
-+-- src/
-    +-- main.tex                Entry point LaTeX
-    +-- config/                 Konfigurasi
-    |   +-- ipb-thesis.sty      Style utama (margins, font, headings, captions)
-    |   +-- information.tex     Data penulis, skripsi, institusi
-    |   +-- hyphenation-id.tex  Aturan pemenggalan kata
-    |   +-- indonesian.lbx      Lokalisasi BibLaTeX Bahasa Indonesia
-    |
-    +-- abstract/               Abstrak (id) dan Abstract (en)
-    |   +-- abstract.tex        Penggabung kedua bahasa pada satu halaman
-    |   +-- abstract-id.tex
-    |   +-- abstract-en.tex
-    |
-    +-- preliminaries/          Bagian Awal
-    |   +-- cover.tex
-    |   +-- pernyataan.tex
-    |   +-- sorotan.tex
-    |   +-- abstrak-grafis.tex
-    |   +-- tim-penguji.tex
-    |   +-- lembar-persetujuan.tex
-    |   +-- prakata.tex
-    |   +-- daftar-isi.tex
-    |
-    +-- chapters/               Bagian Inti (bab 1 s.d. bab 5)
-    |   +-- chapter-1.tex
-    |   +-- chapter-2.tex
-    |   +-- chapter-3.tex
-    |   +-- chapter-4.tex
-    |   +-- chapter-5.tex
-    |
-    +-- backmatter/             Bagian Akhir
-    |   +-- daftar-pustaka.tex
-    |   +-- lampiran.tex
-    |   +-- riwayat-hidup.tex
-    |
-    +-- refs/                   Database referensi BibTeX/biber
-    |   +-- daftar-pustaka.bib
-    |   +-- ipb.csl
-    |   +-- ipb-en.csl
-    |
-    +-- resources/              Gambar, logo, dan sumber daya lain
-        +-- ipb-logo.png
-        +-- contoh-gambar1.jpg
-        +-- contoh-gambar2.jpg
+
+`docs/` berisi dokumen Word S1 dari upstream. Dokumen tersebut **bukan** acuan
+format D4; hanya disimpan sebagai referensi historis. `main.pdf`, `build/`, dan
+`dist/` dihasilkan oleh build dan tidak ada di Git.
+
+## Menulis dan Mengubah Naskah
+
+- **Data penulis dan institusi** ada di `src/config/information.tex`. Berkas
+  ini adalah satu sumber kebenaran untuk halaman sampul, pengesahan, penguji,
+  prakata, dan metadata PDF.
+- **Satu pembimbing dan satu penguji** sudah dikonfigurasi. Jangan mengisi
+  kembali placeholder pembimbing/penguji kedua. `\TanggalLulus{}` sengaja
+  kosong dan akan diisi setelah tanggal kelulusan ditetapkan.
+- **Isi bab** ada di `src/chapters/chapter-1.tex` sampai `chapter-5.tex`.
+  Tambahkan bab baru dengan membuat berkas baru dan menambahkan
+  `\input{chapters/chapter-N}` di `src/main.tex`.
+- **Tabel** dipisahkan di `src/tables/` dan dimasukkan dengan
+  `\input{tables/tabelNN}`.
+- **Persamaan** dipisahkan di `src/equations/` dan dimasukkan dengan
+  `\input{equations/persamaanNN}`.
+- **Gambar** disimpan di `src/resources/images/` dan dipanggil dengan nama
+  berkas tanpa ekstensi, misalnya `\includegraphics{gambar01}`. Pencarian
+  gambar diatur oleh `\graphicspath{{resources/images/}}`.
+- **Lampiran** berisi kode Arduino dan notebook dalam `lstlisting`; berkas
+  lampiran cukup besar, jadi edit dengan hati-hati dan build ulang untuk
+  memastikan pemenggalan halaman tetap baik.
+- **Peta gambar** tersedia di `src/resources/image-map.md` untuk memetakan
+  nama berkas ke isi gambar.
+
+## Sitasi dan Daftar Pustaka
+
+Naskah memakai **BibLaTeX** dengan gaya `authoryear` yang disesuaikan ke
+**CSE edisi ke-9** (nama–tahun), sesuai pedoman PPTA. Sitasi di teks memakai:
+
+```latex
+\citep{kunci}
+\citet{kunci}
 ```
 
-## Menulis Skripsi
+Database referensi ada di `src/refs/daftar-pustaka.bib` dan dimuat melalui
+`\addbibresource{src/refs/daftar-pustaka.bib}`. Naskah saat ini memiliki 42
+sitasi.
 
-- Setiap berkas `.tex` memiliki komentar header yang menjelaskan
-  fungsinya.
-- Atur judul, nama, NIM, pembimbing, departemen, dan data lain di
-  `src/config/information.tex` (satu sumber kebenaran untuk semua
-  halaman).
-- Nilai bawaan berupa placeholder seperti `Nama Penulis`, `NIM`, `20XX`, dan
-  `Nama Pembimbing 1`; ganti seluruh placeholder sebelum naskah diserahkan.
-- Tulis isi bab di `src/chapters/chapter-N.tex`. Untuk menambah bab
-  baru, buat berkas baru lalu tambahkan `\input{chapters/chapter-N}`
-  di `src/main.tex`.
-- Sorotan, abstrak grafis, abstrak dwibahasa, Bab I sampai V, tabel, gambar,
-  daftar pustaka, lampiran, dan Riwayat Hidup telah dilengkapi teks panduan
-  dari DOTX resmi; ganti dengan isi sebenarnya saat menulis.
-- Tambahkan referensi di `src/refs/daftar-pustaka.bib` dan sitasi
-  dengan `\citep{key}` atau `\citet{key}`.
-- Salinan lokal pedoman, kumpulan DOTX, dan PDF pembanding dapat digunakan
-  untuk audit format. Path referensi terbaru tersebut dicantumkan dalam
-  `.gitignore` agar tidak ikut masuk ke repositori.
+Backend bibliografi mengikuti engine:
 
-## Spesifikasi Format
+- **LuaLaTeX**: `biber` (wajib terpasang).
+- **Tectonic/XeTeX**: BibTeX, dijalankan otomatis oleh Tectonic.
+- **pdfLaTeX**: BibTeX melalui `latexmk`.
 
-Seluruh pengaturan berikut sudah diterapkan di `src/config/ipb-thesis.sty`
-sesuai PPTA IPB 2026 dan templat `Skripsi Sain-Tek-Kes [20260812].dotx`.
+Berkas `src/refs/ipb.csl` dan `src/refs/ipb-en.csl` hanya untuk pengguna
+Pandoc/citeproc. Build LaTeX tidak memakai CSL tersebut.
+
+## Format Naskah
+
+Pengaturan utama berada di `src/config/ipb-thesis.sty`.
 
 | Elemen | Spesifikasi |
 |---|---|
-| Kertas | A4 (210 x 297 mm) |
-| Margin | sisi dalam 4 cm; sisi luar, atas, dan bawah 3 cm |
-| Mirror margins | Aktif (twoside) |
-| Font teks | Times New Roman 12pt |
-| Spasi teks | Tunggal (single spacing) |
-| Indentasi awal paragraf | 1 cm |
-| Jarak antar paragraf | 0 pt |
-| Judul bab | 14pt, tebal, rata tengah, huruf kapital penuh |
-| Judul subbab | 12pt, tebal, rata kiri |
-| Judul sub-subbab | 12pt, tidak tebal, rata kiri |
-| Penomoran bab | Angka Romawi kapital (I, II, III, IV, V) |
-| Penomoran subbab | Angka Arab desimal (1.1, 1.2, 2.1, 2.2) |
-| Penomoran sub-subbab | Angka Arab desimal (1.1.1) |
-| Nomor halaman bagian awal | Hitungan Romawi dimulai dari Sorotan; tidak dicetak |
-| Nomor halaman isi/akhir | Arab di sudut luar atas; disembunyikan pada pembuka bagian |
-| Pembukaan bagian | Bab dan bagian besar dimulai pada halaman ganjil |
-| Daftar ilustrasi | Daftar tabel/gambar/lampiran muncul jika jumlahnya lebih dari satu |
-| Sitasi dan daftar pustaka | BibLaTeX + biber, Harvard nama–tahun/CSE edisi ke-9 |
+| Kertas | A4 (210 × 297 mm) |
+| Margin | dalam 4 cm; luar, atas, dan bawah 3 cm |
+| Mirror margins | Aktif (`twoside`) |
+| Font teks | Times New Roman 12 pt; fallback Liberation Serif/Latin Modern |
+| Spasi teks | Tunggal, disesuaikan setara Word (±13,8 pt) |
+| Indentasi paragraf | 1 cm |
+| Jarak antarparagraf | 0 pt |
+| Judul bab | 14 pt, tebal, rata tengah, huruf kapital |
+| Judul subbab | 12 pt, tebal, rata kiri |
+| Judul sub-subbab | 12 pt, tidak tebal, rata kiri |
+| Penomoran bab | Romawi kapital (I, II, III, IV, V) |
+| Penomoran subbab | Arab desimal (1.1, 1.2, ...) |
+| Nomor halaman awal | Romawi, tidak dicetak |
+| Nomor halaman isi/akhir | Arab di sudut luar atas |
+| Caption gambar | Di bawah gambar, rata tengah |
+| Caption tabel | Di atas tabel, rata tengah |
+| Sitasi | BibLaTeX nama–tahun/CSE edisi ke-9 |
 | Bahasa utama | Indonesia, dengan dukungan Inggris |
-| Compiler utama | LuaLaTeX |
 
-## Kontribusi
+### Penyimpangan yang disengaja
 
-Kontribusi berupa laporan masalah, saran perbaikan, maupun pull request
-sangat disambut. Silakan baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk
-panduan singkat sebelum berkontribusi.
+Beberapa pilihan berikut berbeda dari template S1/upstream dan disengaja untuk
+naskah ini:
 
-## Lisensi
+- `openany`: bab dapat dimulai pada halaman genap atau ganjil. Template S1
+  memaksa pembukaan bab pada halaman ganjil; naskah ini tidak.
+- Caption gambar dan tabel dibuat **rata tengah** dan tidak memakai hanging
+  indent bawaan template.
+- `frenchspacing` aktif: spasi setelah titik akhir kalimat tidak dilebarkan.
+- Pemenggalan kata otomatis dinonaktifkan (`\hyphenpenalty=10000`) agar
+  mengikuti perilaku dokumen Word.
+- Hanya ada satu pembimbing dan satu penguji.
+- `Tanggal Lulus` sengaja kosong.
 
-Template ini dilisensikan di bawah [Lisensi MIT](LICENSE). Pedoman dan templat
-Word resmi merupakan milik **IPB University**. Template LaTeX ini merupakan
-hasil konversi dan adaptasi mandiri yang tidak bersifat resmi dan tidak
-terafiliasi dengan IPB University.
+Pedoman dan templat resmi IPB University tetap menjadi acuan tertinggi. Jika
+program studi menerbitkan ketentuan D4 yang berbeda, ketentuan tersebut yang
+berlaku.
 
-Lihat [GUIDE.md](GUIDE.md) untuk detail instalasi per platform,
-troubleshooting, kustomisasi lanjutan, dan detail perubahan di
-[CHANGELOG.md](CHANGELOG.md).
+## Build Otomatis (CI/CD)
+
+Workflow `.github/workflows/build.yml` menjalankan:
+
+| Event | Hasil |
+|---|---|
+| Push ke `main` | PDF artifact `thesis-pdf` |
+| Pull request | PDF artifact untuk ditinjau |
+| `workflow_dispatch` | PDF artifact |
+| Push tag `v*` | GitHub Release dengan `Tugas-Akhir-Danke-Hidayat.pdf` |
+
+Workflow memakai Tectonic 0.17.0, cache bundle Tectonic, lalu menjalankan
+`make doctor` dan `make build`. Untuk membuat rilis:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+**Catatan font:** runner CI memakai Tectonic. Jika Times New Roman tidak
+tersedia, `ipb-thesis.sty` memakai **Liberation Serif** (metrik kompatibel),
+lalu TeX Gyre Termes, lalu Latin Modern. Runner Ubuntu umumnya memakai
+Liberation Serif; PDF rilis karena itu bisa berbeda tipis dari PDF yang
+dibangun lokal dengan Times New Roman asli. Untuk PDF final dengan Times New
+Roman, build di mesin yang memiliki font tersebut (misalnya macOS dengan
+LuaLaTeX/Tectonic) atau pasang font Microsoft di workflow.
+
+## Validasi dan Troubleshooting
+
+1. Jalankan `make doctor` untuk melihat compiler dan tool yang terdeteksi.
+2. Jika `make` gagal karena compiler tidak ditemukan, pasang Tectonic
+   (`brew install tectonic`, `winget install tectonic`, atau unduh dari situs
+   Tectonic).
+3. Jika memakai LuaLaTeX, pastikan `latexmk` dan `biber` tersedia:
+   `make doctor` akan menandainya.
+4. `make validate` membutuhkan `chktex`. Di macOS: `brew install chktex`.
+5. Jika referensi atau daftar isi belum stabil, build ulang; Tectonic
+   menjalankan BibTeX dan rerun secara otomatis. LuaLaTeX memerlukan beberapa
+   lintasan `latexmk`.
+6. Jika gambar tidak ditemukan, pastikan berkas ada di
+   `src/resources/images/` dan dipanggil tanpa ekstensi.
+7. `main.pdf`, `build/`, dan `dist/` dapat dihapus kapan saja dengan
+   `make clean` atau `make distclean`.
+
+Log build CI dapat dilihat di tab **Actions** repositori. Jika workflow gagal,
+periksa langkah `Check toolchain`, `Build PDF`, dan apakah PDF benar-benar
+terbentuk di `dist/`.
+
+## Lisensi dan Hak Cipta
+
+- **Kode/template LaTeX** dilisensikan di bawah [Lisensi MIT](LICENSE).
+- **Naskah Tugas Akhir** (teks, gambar, data, dan lampiran) adalah milik
+  **Danke Hidayat**, 2026. Jangan menggunakan kembali naskah tanpa izin.
+- **Pedoman dan templat Word resmi** merupakan milik **IPB University**.
+  Repositori ini bukan produk resmi dan tidak terafiliasi dengan IPB
+  University.
+- Template LaTeX berasal dari
+  [raihanpka/ipb-thesis-latex](https://github.com/raihanpka/ipb-thesis-latex)
+  dan tetap mempertahankan atribusi kontributor aslinya.
 
 ## Kredit dan Atribusi
 
-Pedoman dan templat Word asli merupakan milik **IPB University**.
-Template LaTeX ini merupakan hasil konversi dan adaptasi mandiri yang
-tidak bersifat resmi dan tidak terafiliasi dengan IPB University.
+**Naskah:**
+- *Danke Hidayat* — penulis Tugas Akhir D4, Program Studi Teknologi Rekayasa
+  Komputer, Sekolah Vokasi IPB University.
 
-**Kontributor:**
-- *Raihan Putra Kirana* - Github: [@raihanpka](https://github.com/raihanpka)
-- *Mochamad Chairulridjal Nurvikri* - Github: [@chairulridjal](https://github.com/chairulridjal)
-- *Ghiffari Bravia Hisham* - Github: [@ghiffaribraviah](https://github.com/ghiffaribraviah)
+**Template dan kontributor upstream:**
+- *Raihan Putra Kirana* — GitHub:
+  [@raihanpka](https://github.com/raihanpka)
+- *Mochamad Chairulridjal Nurvikri* — GitHub:
+  [@chairulridjal](https://github.com/chairulridjal)
+- *Ghiffari Bravia Hisham* — GitHub:
+  [@ghiffaribraviah](https://github.com/ghiffaribraviah)
 
 **Atribusi tambahan:**
-- Berkas CSL di `src/refs/ipb.csl` dan `src/refs/ipb-en.csl` (untuk pengguna Pandoc/citeproc) diadaptasi dari [auriza/csl-ipb](https://github.com/auriza/csl-ipb) karangan *Pak Auriza Rahmad Akbar* ([@auriza](https://github.com/auriza)). Berkas tersebut telah diselaraskan dengan aturan jumlah penulis PPTA 2026.
-- Struktur proyek terinspirasi dari *Petra Novandi* dengan Github: [petrabarus/if-itb-latex](https://github.com/petrabarus/if-itb-latex).
+- Berkas CSL di `src/refs/ipb.csl` dan `src/refs/ipb-en.csl` diadaptasi dari
+  [auriza/csl-ipb](https://github.com/auriza/csl-ipb) karya *Auriza Rahmad
+  Akbar* ([@auriza](https://github.com/auriza)), lalu diselaraskan dengan
+  aturan jumlah penulis PPTA 2026.
+- Struktur proyek terinspirasi dari *Petra Novandi*:
+  [petrabarus/if-itb-latex](https://github.com/petrabarus/if-itb-latex).
+- Pedoman dan templat Word resmi merupakan milik **IPB University**.
 
-Jika template ini bermanfaat untuk penelitian atau penulisan skripsi
-Anda, silakan berikan bintang (star) pada repositori ini sebagai bentuk
-apresiasi. Kontribusi berupa laporan masalah (issue), saran perbaikan,
-maupun pull request sangat disambut.
+**Kontribusi:** repositori ini adalah naskah pribadi. Perbaikan teknis pada
+build, CI, atau template dapat diajukan melalui issue/pull request; perubahan
+isi naskah tetap menjadi kewenangan penulis.
+
+Lihat [GUIDE.md](GUIDE.md) untuk instalasi dan troubleshooting, serta
+[CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan.

@@ -3,6 +3,35 @@
 Semua perubahan penting pada proyek ini akan didokumentasikan di berkas
 ini. Format penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-12
+
+### Ditambah
+- Naskah Tugas Akhir Diploma IV (D4) Program Studi Teknologi Rekayasa
+  Komputer, Sekolah Vokasi IPB University, beserta seluruh sumber LaTeX,
+  gambar, tabel, persamaan, dan lampiran.
+- Workflow GitHub Actions `.github/workflows/build.yml` untuk membangun PDF
+  dengan Tectonic, mengunggah artifact, dan membuat GitHub Release pada tag
+  `v*`.
+- Badge build dan tautan unduhan PDF rilis di `README.md`.
+
+### Diubah
+- README ditulis ulang untuk naskah D4: data penulis, judul, pembimbing,
+  penguji, struktur proyek, sitasi, format, dan catatan penyimpangan.
+- `GUIDE.md` dan `CITATION.cff` diberi catatan bahwa acuan format adalah D4,
+  bukan S1.
+- Konfigurasi hanya memakai satu pembimbing dan satu penguji; placeholder
+  penguji kedua dihapus. `\TanggalLulus` sengaja dikosongkan.
+- `src/main.tex` memakai judul dan metadata PDF Tugas Akhir D4.
+- Fallback font `ipb-thesis.sty` dibuat portabel untuk CI:
+  Times New Roman → Liberation Serif → TeX Gyre Termes → Latin Modern,
+  dengan fallback matematika TeX Gyre Termes Math → Latin Modern Math.
+
+### Dihapus
+- Berkas template lama yang tidak lagi dipakai: `chapters/` di root,
+  `ipb.bst`, `ipb.csl`, `CONTRIBUTING.md`, dan contoh gambar.
+- `main.pdf` tidak lagi dilacak Git; PDF final dipublikasikan melalui
+  GitHub Release.
+
 ## [Unreleased]
 
 ### Ditambah

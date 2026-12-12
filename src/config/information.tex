@@ -1,88 +1,71 @@
 % =============================================================================
-% information.tex
-%
-% Satu sumber kebenaran untuk data penulis, skripsi, institusi, pernyataan AI,
-% pengesahan, dan komponen awal lain sesuai PPTA IPB 2026.
-%
-% Pemuatan: \input{config/information} dari src/main.tex.
+% information.tex -- data proyek akhir Danke Hidayat
+% Sumber: docx revisi (cover, abstrak, halaman pengesahan, prakata).
 % =============================================================================
 
 % --- Data Penulis ---
-% Nilai bawaan mengikuti teks placeholder pada templat resmi. Ganti seluruh
-% placeholder ini dengan data sebenarnya sebelum naskah diserahkan.
-\newcommand{\NamaPenulis}{Nama Penulis}
-\newcommand{\NamaPenulisInggris}{Student Name}
-\newcommand{\NIM}{NIM}
-\newcommand{\TempatLahir}{Kota \ldots{}}
-\newcommand{\TanggalLahir}{tanggal bulan tahun}
-\newcommand{\EmailPenulis}{alamat.surel@apps.ipb.ac.id}
+\newcommand{\NamaPenulis}{Danke Hidayat}
+\newcommand{\NamaPenulisInggris}{Danke Hidayat}
+\newcommand{\NIM}{J0304211049}
+\newcommand{\TempatLahir}{Jakarta}
+\newcommand{\TanggalLahir}{26 Maret 2003}
+\newcommand{\EmailPenulis}{dankehidayat@apps.ipb.ac.id}
 
 % --- Data Pembimbing ---
-\newcommand{\NamaPembimbingSatu}{Nama Pembimbing 1}
-\newcommand{\NIPPembimbingSatu}{}
-\newcommand{\NamaPembimbingDua}{Nama Pembimbing 2}
+\newcommand{\NamaPembimbingSatu}{Dr. Ridwan Siskandar, S.Si., M.Si.}
+\newcommand{\NIPPembimbingSatu}{198107312014011001}
+% Tidak ada pembimbing kedua. Nilai kosong ini membuat prakata hanya
+% menampilkan satu nama pembimbing.
+\newcommand{\NamaPembimbingDua}{}
 \newcommand{\NIPPembimbingDua}{}
 
 % --- Data Penguji ---
-\newcommand{\NamaPengujiSatu}{Nama Lengkap dan Gelar}
-\newcommand{\NamaPengujiDua}{Nama Lengkap dan Gelar}
+\newcommand{\NamaPengujiSatu}{Lathifunnisa Fathonah, S.ST., M.T.}
 
 % --- Data Pengesahan ---
-\newcommand{\NamaKetuaProgramStudi}{Nama Lengkap dan Gelar}
-\newcommand{\NIPKetuaProgramStudi}{}
-% Pejabat kedua bersifat opsional. Isi true bila blok ini perlu ditampilkan.
+\newcommand{\NamaKetuaProgramStudi}{Dr. Inna Novianty, S.Si., M.Si.}
+\newcommand{\NIPKetuaProgramStudi}{201811198611192014}
 \newcommand{\TampilkanPejabatKedua}{true}
-\newcommand{\JabatanPejabatKedua}{Ketua Departemen/Wakil Dekan Bidang Akademik dan Kemahasiswaan}
-\newcommand{\NamaPejabatKedua}{Nama Lengkap dan Gelar}
-\newcommand{\NIPPejabatKedua}{}
-% Biarkan kosong agar templat hanya menampilkan label dan ruang pengisian.
-\newcommand{\TanggalUjian}{}
+\newcommand{\JabatanPejabatKedua}{Dekan Sekolah Vokasi}
+\newcommand{\NamaPejabatKedua}{Dr. Ir. Aceng Hidayat, M.T.}
+\newcommand{\NIPPejabatKedua}{196607171992031003}
+\newcommand{\TanggalUjian}{23 Agustus 2026}
+% Sengaja dikosongkan sampai tanggal kelulusan ditetapkan.
 \newcommand{\TanggalLulus}{}
 
-% --- Data Skripsi ---
+% --- Data Proyek Akhir ---
 \newcommand{\JudulSkripsi}{%
-  Judul Karya Ilmiah Maksimum Tiga Baris, Lima Belas Kata Tidak Termasuk
-  Kata Depan dan Kata Sambung%
+  Implementasi Logika \textit{Fuzzy} Mamdani untuk Pemantauan Energi Listrik dan Suhu
+  Ruangan Secara \textit{Real-Time} Berbasis IoT%
 }
 \newcommand{\JudulSkripsiInggris}{%
-  Title of Final Assignment%
+  Implementation of Mamdani Fuzzy Logic for Real-Time Monitoring of Electric
+  Energy and Room Temperature Based on IoT%
 }
-\newcommand{\KataKunci}{ditulis dalam bahasa Indonesia, disusun berdasarkan abjad, maksimum lima kata atau frasa}
-\newcommand{\Keywords}{written in English, arranged alphabetically, maximum five words or phrases}
-
-% Judul abstrak grafis maksimum enam kata, tidak termasuk kata depan/sambung.
-\newcommand{\JudulAbstrakGrafis}{%
-  Judul Abstrak Grafis Maksimum Enam Kata, Tidak Termasuk Kata Depan dan Kata Sambung}
-\newcommand{\JudulAbstrakGrafisInggris}{%
-  Graphical Abstract Title Maximum Six Words, Excluding Prepositions and Conjunctions}
-% Isi dengan path berkas gambar untuk mengganti kotak placeholder.
-\newcommand{\BerkasAbstrakGrafis}{}
-\newcommand{\BerkasAbstrakGrafisInggris}{}
+\newcommand{\KataKunci}{Listrik, Logika Fuzzy, Internet of Things, Metode Mamdani, Suhu}
+\newcommand{\Keywords}{Energy, Fuzzy Logic, Internet of Things, Mamdani Method, Temperature}
 
 % --- Deklarasi penggunaan AI ---
-% Nilai placeholder mempertahankan pilihan [menggunakan/tidak menggunakan]
-% seperti pada DOTX. Ganti dengan true atau false setelah menentukan pilihan.
-\newcommand{\MenggunakanAI}{placeholder}
-\newcommand{\NamaAlatAI}{[nama alat/layanan]}
-\newcommand{\TujuanPenggunaanAI}{[alasan]}
+\newcommand{\MenggunakanAI}{true}
+\newcommand{\NamaAlatAI}{OpenCode (asisten AI) dan layanan LLM terkait}
+\newcommand{\TujuanPenggunaanAI}{pemeriksaan sitasi dan konsistensi naskah, analisis data, serta bantuan konversi format}
 
 % --- Gelar dan sumber dana ---
-\newcommand{\GelarSarjana}{sarjana/sarjana terapan \ldots{}}
-% Kosongkan bila penelitian tidak memperoleh pendanaan khusus.
+\newcommand{\GelarSarjana}{sarjana terapan}
 \newcommand{\SumberDana}{}
 
 % --- Data Institusi ---
-\newcommand{\Departemen}{Nama Departemen}
-\newcommand{\ProgramStudi}{Nama Program Studi}
-\newcommand{\ProgramStudiSingkat}{Nama Program Studi}
-\newcommand{\Fakultas}{Fakultas/Sekolah}
+\newcommand{\Departemen}{Sekolah Vokasi}
+\newcommand{\ProgramStudi}{Teknologi Rekayasa Komputer}
+\newcommand{\ProgramStudiSingkat}{TRK}
+\newcommand{\Fakultas}{Sekolah Vokasi}
 \newcommand{\Universitas}{Institut Pertanian Bogor}
 \newcommand{\KotaUniversitas}{Bogor}
-\newcommand{\Tahun}{20XX}
+\newcommand{\Tahun}{2026}
 
-% --- Data Waktu Pelaksanaan (untuk prakata) ---
-\newcommand{\BulanMulaiPenelitian}{\ldots{}}
-\newcommand{\TahunMulaiPenelitian}{20XX}
-\newcommand{\BulanSelesaiPenelitian}{\ldots{}}
-\newcommand{\TahunSelesaiPenelitian}{20XX}
-\newcommand{\BulanTahunDokumen}{Bulan Tahun}
+% --- Data Waktu Pelaksanaan ---
+\newcommand{\BulanMulaiPenelitian}{Agustus}
+\newcommand{\TahunMulaiPenelitian}{2024}
+\newcommand{\BulanSelesaiPenelitian}{Maret}
+\newcommand{\TahunSelesaiPenelitian}{2026}
+\newcommand{\BulanTahunDokumen}{April 2026}
