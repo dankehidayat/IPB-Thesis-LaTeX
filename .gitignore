@@ -341,6 +341,9 @@ __MACOSX/
 .DS_Store
 .omo
 
-# PDF sementara bila kompilasi dijalankan langsung di luar Makefile.
-# `main.pdf` tetap dilacak untuk kompatibilitas dengan struktur upstream.
+# Hasil kompilasi. PDF final diunggah ke GitHub Release, bukan ke Git.
+/main.pdf
 /tmp.pdf
+
+# Berkas eksperimen lokal.
+/tw-*.tex
