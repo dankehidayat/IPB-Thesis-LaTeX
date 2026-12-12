@@ -1,5 +1,12 @@
 # GUIDE.md
 
+> **Catatan Program Studi:** Panduan ini berasal dari template S1 IPB
+> University. Repositori ini memakai naskah **Tugas Akhir Diploma IV (D4)
+> Program Studi Teknologi Rekayasa Komputer, Sekolah Vokasi**. Bagian teknis
+> (instalasi, build, sitasi) tetap relevan, tetapi acuan format naskah adalah
+> pedoman D4/Program Studi, bukan pedoman S1. Lihat
+> [README.md](README.md) untuk catatan lengkap.
+
 Panduan lengkap instalasi, penggunaan, troubleshooting, dan kustomisasi
 untuk template LaTeX Tugas Akhir Sarjana (S1) IPB University. Dokumen
 ini adalah pelengkap dari [README.md](README.md) yang hanya memuat
