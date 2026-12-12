@@ -1,15 +1,18 @@
 % =============================================================================
-% main.tex -- Entry point Template Tugas Akhir Sarjana (S1) IPB University
+% main.tex -- Entry point Tugas Akhir Diploma IV (D4) IPB University
 %
-% Template LaTeX ini diadaptasi dari PPTA IPB 2026 dan templat resmi
-% Skripsi Sains, Teknik, dan Kesehatan [20260812].
+% Template LaTeX ini disesuaikan untuk Tugas Akhir Diploma IV Program Studi
+% Teknologi Rekayasa Komputer, Sekolah Vokasi IPB University. Ketentuan dan
+% formatnya dapat berbeda dari pedoman tugas akhir program Sarjana (S1).
+% Template ini diadaptasi dari PPTA IPB 2026 dan templat resmi Proyek Akhir
+% Sains, Teknik, dan Kesehatan [20260812].
 %
 % Struktur:
 %   src/
 %     main.tex                    Berkas ini (entry point)
 %     config/                     Paket dan konfigurasi format
 %       ipb-thesis.sty            Style utama (margins, font, headings, dll.)
-%       information.tex           Data penulis, skripsi, institusi
+%       information.tex           Data penulis, laporan proyek akhir, institusi
 %       hyphenation-id.tex        Aturan pemenggalan kata
 %     abstract/                   Abstrak (id) dan Abstract (en)
 %     preliminaries/              Bagian Awal (cover, pernyataan, dll.)
@@ -25,12 +28,25 @@
 % -----------------------------------------------------------------------------
 % 1. Kelas Dokumen & Paket Utama
 % -----------------------------------------------------------------------------
-\documentclass[12pt,a4paper,twoside,openright]{book}
+\documentclass[12pt,a4paper,twoside,openany]{book}
 
 % Style utama (margins, font, headings, captions, dst.)
+\usepackage{listings}
+\lstset{
+  basicstyle=\scriptsize\ttfamily,
+  breaklines=true,
+  breakindent=1em,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=none,
+  frame=none
+}
 \usepackage{ipb-thesis}
+\usepackage{float}
+\graphicspath{{resources/images/}}
 
-% Data penulis, skripsi, institusi
+% Data penulis, laporan proyek akhir, institusi
 \input{config/information}
 
 % Aturan pemenggalan kata
@@ -63,8 +79,8 @@
 \hypersetup{
   pdfauthor={\NamaPenulis},
   pdftitle={\JudulSkripsi},
-  pdfsubject={Skripsi Sarjana IPB University -- PPTA 2026},
-  pdfkeywords={IPB, skripsi, tugas akhir, PPTA 2026}
+  pdfsubject={Tugas Akhir Diploma IV IPB University -- PPTA 2026},
+  pdfkeywords={IPB, Sekolah Vokasi, TRK, laporan proyek akhir, tugas akhir, PPTA 2026}
 }
 
 \noindent\ignorespaces
@@ -78,25 +94,25 @@
 \pagestyle{frontmatter}
 
 \input{preliminaries/cover}
-\cleardoublepage
+\clearpage
 \input{preliminaries/pernyataan}
-\cleardoublepage
+\clearpage
 
-% Hitungan Romawi dimulai dari Sorotan (i), tetapi nomornya tidak dicetak.
+% Hitungan Romawi dimulai dari Abstrak (i), tetapi nomornya tidak dicetak.
 \frontmatter
 \pagestyle{frontmatter}
-\input{preliminaries/sorotan}
-\clearpage
-\input{preliminaries/abstrak-grafis}
-\clearpage
 \input{abstract/abstract}
 \clearpage
-\input{preliminaries/tim-penguji}
+\input{preliminaries/hak-cipta}
+\clearpage
+\input{preliminaries/halaman-judul}
+\clearpage
+\input{preliminaries/penguji}
 \clearpage
 \input{preliminaries/lembar-persetujuan}
-\cleardoublepage
+\clearpage
 \input{preliminaries/prakata}
-\cleardoublepage
+\clearpage
 \input{preliminaries/daftar-isi}
 
 % -----------------------------------------------------------------------------

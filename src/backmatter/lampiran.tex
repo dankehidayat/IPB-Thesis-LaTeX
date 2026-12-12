@@ -1,86 +1,1651 @@
 % =============================================================================
-% Lampiran
-%
-% PPTA 2026: Diawali halaman pemisah. Setiap lampiran di halaman baru.
-% Caption lampiran menggunakan
-% format "Lampiran N  Judul" dengan hanging indent. Counter lampiran
-% terpisah dari counter chapter dan figure/table.
+% Lampiran -- kode sumber final yang dipakai pada laporan.
+% Lampiran 1: firmware Arduino ESP32 versi Blynk (NON-MQTT).
+% Lampiran 2: seluruh sel kode murni dari notebook Jupyter final.
+%             Sel markdown/kosmetik TIDAK disertakan; komentar asli dipertahankan.
+%             Glif yang tidak didukung font monospace diganti ekuivalen ASCII.
+%             ditulis dalam ekuivalen ASCII agar tidak hilang saat cetak.
 % =============================================================================
 
-\cleardoublepage
-\thispagestyle{empty}
-\vspace*{\fill}
-\begin{center}
-{\fontsize{14pt}{17pt}\selectfont\bfseries LAMPIRAN}
-\end{center}
+\chapter*{LAMPIRAN}
 \addcontentsline{toc}{chapter}{LAMPIRAN}
-\vspace*{\fill}
+
+\captionlampiran{Kode Arduino ESP32}
+% Template menetapkan \exhyphenpenalty=10000; ini mencegah listings memotong
+% baris panjang. Kelompok lokal di bawah mengizinkan pemotongan tanpa mengubah
+% pengaturan paragraf dokumen utama.
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=1 \emergencystretch=0pt
+\begin{lstlisting}
+/*
+ * EcoOffice - firmware pemantau energi listrik dan suhu ruangan real-time.
+ * Penulis: Danke Hidayat (J0304211049)
+ * Pembimbing: Ridwan Siskandar
+ * https://github.com/dankehidayat/EcoOffice-fuzzy
+ */
+
+#include <WiFi.h> // Koneksi WiFi ESP32
+#include <WiFiClient.h> // Klien TCP/IP untuk koneksi internet
+#define BLYNK_TEMPLATE_ID "" // ID template Blynk dari dashboard
+#define BLYNK_TEMPLATE_NAME "" // Nama template Blynk
+#include <BlynkSimpleEsp32.h> // Kirim data ke dashboard HP via Blynk
+#include <LiquidCrystal_I2C.h> // Tampil teks ke LCD 16x2 I2C
+#include <WiFiManager.h> // Setting WiFi otomatis tanpa hardcode
+#include <PZEM004Tv30.h> // Baca voltage, current, power, PF, energy
+#include <DHT.h> // Baca suhu dan kelembaban dari DHT11
+#include <Wire.h> // Komunikasi I2C untuk LCD
+#include <math.h> // Fungsi sqrt() untuk hitung daya reaktif
+
+LiquidCrystal_I2C lcd(0x27, 16, 2); // Inisialisasi LCD alamat I2C 0x27 ukuran 16x2
+HardwareSerial hwSerial(1); // Gunakan UART1 pada ESP32 untuk komunikasi serial
+PZEM004Tv30 pzem(hwSerial, 16, 17); // Inisialisasi PZEM dengan RX pin16 TX pin17
+
+#define DHTPIN 27 // Pin D27 pada ESP32 untuk sensor DHT11
+#define DHTTYPE DHT11 // Tipe sensor DHT11
+DHT dht(DHTPIN, DHTTYPE); // Inisialisasi objek DHT11
+#define TRIGGER_PIN 0 // Pin 0 untuk tombol boot/reset WiFi
+
+char auth[] = ""; // Token Blynk untuk autentikasi
+
+bool lcdBacklightState = true; // Status awal backlight LCD menyala
+unsigned long previousBlinkMillis = 0; // Waktu terakhir kedip LCD
+const unsigned long BLINK_DELAY = 4500; // Delay 4.5 detik sebelum mulai kedip
+const unsigned long BLINK_INTERVAL = 250; // Interval kedip setiap 250ms
+
+const float TEMP_SLOPE = 0.923; // Slope regresi linear untuk kalibrasi suhu
+const float TEMP_INTERCEPT = -1.618; // Intercept regresi linear untuk kalibrasi suhu
+const float HUM_SLOPE = 0.926; // Slope regresi linear untuk kalibrasi kelembaban
+const float HUM_INTERCEPT = 18.052; // Intercept regresi linear untuk kalibrasi kelembaban
+const float TEMP_BIAS = -3.84; // Koreksi bias suhu: DHT11 lebih tinggi 3.84°C
+const float HUM_BIAS = +14.18; // Koreksi bias kelembaban: DHT11 lebih rendah 14.18%
+
+float tempErrors[10]; // Array untuk menyimpan 10 error suhu terakhir
+float humErrors[10]; // Array untuk menyimpan 10 error kelembaban terakhir
+int errorIndex = 0; // Index circular buffer untuk penyimpanan error
+
+float calibrateTemperature(float rawTemp) { return (TEMP_SLOPE * rawTemp) + TEMP_INTERCEPT; } // Kalibrasi suhu dengan regresi linear
+float calibrateHumidity(float rawHum) { return (HUM_SLOPE * rawHum) + HUM_INTERCEPT; } // Kalibrasi kelembaban dengan regresi linear
+float calibrateTemperatureSimple(float rawTemp) { return rawTemp + TEMP_BIAS; } // Kalibrasi suhu metode bias sederhana
+float calibrateHumiditySimple(float rawHum) { return rawHum + HUM_BIAS; } // Kalibrasi kelembaban metode bias sederhana
+void recordCalibrationError(float tempError, float humError) { tempErrors[errorIndex] = tempError; humErrors[errorIndex] = humError; errorIndex = (errorIndex + 1) % 10; } // Catat error kalibrasi ke circular buffer
+void getCurrentMAE(float &tempMAE, float &humMAE) { float tempSum=0,humSum=0; int count=0; for(int i=0;i<10;i++){ if(tempErrors[i]!=0){ tempSum+=abs(tempErrors[i]); humSum+=abs(humErrors[i]); count++; } } tempMAE=count>0?tempSum/count:0; humMAE=count>0?humSum/count:0; } // Hitung Mean Absolute Error real-time
+float calculateAccuracy(float mae, float range) { return max(0.0, 100.0 - (mae / range * 100.0)); } // Hitung akurasi dalam persentase dari MAE
+float zeroIfNan(float value) { return isnan(value) ? 0.0 : value; } // Ubah nilai NaN menjadi 0 untuk menghindari error
+
+float fwTrimf(float x, float a, float b, float c) { // Fungsi keanggotaan segitiga (semantik identik skfuzzy.trimf)
+  if (x <= a || x >= c) return (x == b) ? 1.0 : 0.0; // Tepat di kaki bernilai 0, tepat di puncak bernilai 1
+  if (x <= b) return (x - a) / (b - a); // Sisi naik segitiga
+  return (c - x) / (c - b); // Sisi turun segitiga
+}
+
+float fwTrapmf(float x, float a, float b, float c, float d) { // Fungsi keanggotaan trapesium (semantik identik skfuzzy.trapmf)
+  if (x <= a || x >= d) return (x >= b && x <= c) ? 1.0 : 0.0; // Di luar bahu: penuh hanya jika plateau menyentuh tepi semesta
+  if (x < b) return (b > a) ? (x - a) / (b - a) : 1.0; // Sisi naik trapesium
+  if (x <= c) return 1.0; // Dataran penuh (plateau)
+  return (d > c) ? (d - x) / (d - c) : 1.0; // Sisi turun trapesium
+}
+
+String fuzzyTemperatureComfort(float temp, float humidity) { // Fungsi fuzzy kenyamanan termal (REVISI: desain final skripsi)
+  // REVISI: desain lama (4 himpunan suhu, 5 aturan, max-membership) diganti
+  // dengan desain final notebook Colab: 5 himpunan suhu, 3 himpunan kelembaban,
+  // 8 aturan Mamdani, implikasi MIN, agregasi MAX, defuzzifikasi centroid.
+  if (temp < 20.0) temp = 20.0; // Clamp suhu ke batas bawah semesta universal (20 C)
+  if (temp > 35.0) temp = 35.0; // Clamp suhu ke batas atas semesta universal (35 C)
+  if (humidity < 30.0) humidity = 30.0; // Clamp kelembaban ke batas bawah semesta (30%)
+  if (humidity > 90.0) humidity = 90.0; // Clamp kelembaban ke batas atas semesta (90%)
+
+  float cold = fwTrapmf(temp, 20.0, 20.0, 23.0, 24.5); // Derajat keanggotaan Dingin: trapesium [20; 20; 23; 24,5]
+  float cool = fwTrimf(temp, 23.0, 24.5, 26.0); // Derajat keanggotaan Sejuk: segitiga [23; 24,5; 26]
+  float comfortable = fwTrimf(temp, 24.0, 26.5, 29.0); // Derajat keanggotaan Nyaman: segitiga [24; 26,5; 29]
+  float warm = fwTrimf(temp, 26.0, 28.0, 30.0); // Derajat keanggotaan Hangat: segitiga [26; 28; 30]
+  float hot = fwTrapmf(temp, 28.0, 29.5, 35.0, 35.0); // Derajat keanggotaan Panas: trapesium [28; 29,5; 35; 35] (REVISI: diperluas s.d. 35 C)
+
+  float dry = fwTrimf(humidity, 30.0, 40.0, 50.0); // Derajat keanggotaan Kering: segitiga [30; 40; 50]
+  float comfortable_hum = fwTrimf(humidity, 45.0, 60.0, 75.0); // Derajat keanggotaan Kelembaban Nyaman: segitiga [45; 60; 75]
+  float humid = fwTrimf(humidity, 70.0, 80.0, 90.0); // Derajat keanggotaan Lembab: segitiga [70; 80; 90]
+
+  float r1 = cold; // R1: IF Suhu=Cold THEN Kenyamanan=Cold
+  float r2 = cool; // R2: IF Suhu=Cool THEN Kenyamanan=Cool
+  float r3 = min(comfortable, comfortable_hum); // R3: IF Suhu=Comfortable AND Kelembaban=Comfortable THEN Kenyamanan=Comfortable
+  float r4 = min(comfortable, dry); // R4: IF Suhu=Comfortable AND Kelembaban=Dry THEN Kenyamanan=Cool
+  float r5 = min(comfortable, humid); // R5: IF Suhu=Comfortable AND Kelembaban=Humid THEN Kenyamanan=Warm
+  float r6 = warm; // R6: IF Suhu=Warm THEN Kenyamanan=Warm
+  float r7 = hot; // R7: IF Suhu=Hot THEN Kenyamanan=Hot
+  float r8 = min(cold, humid); // R8: IF Suhu=Cold AND Kelembaban=Humid THEN Kenyamanan=Cool
+
+  float strengths[5]; // Array kekuatan agregat per kategori output
+  strengths[0] = r1; // Agregasi kategori Cold (hanya R1)
+  strengths[1] = max(max(r2, r4), r8); // Agregasi kategori Cool (R2, R4, R8 digabung MAX)
+  strengths[2] = r3; // Agregasi kategori Comfortable (hanya R3)
+  strengths[3] = max(r5, r6); // Agregasi kategori Warm (R5, R6 digabung MAX)
+  strengths[4] = r7; // Agregasi kategori Hot (hanya R7)
+
+  float outMF[5][3] = {{0.0, 2.0, 4.0}, {2.0, 3.5, 5.0}, {4.0, 5.5, 7.0}, {5.5, 7.0, 8.5}, {7.0, 8.5, 10.0}}; // Segitiga output: Cold, Cool, Comfortable, Warm, Hot pada skor 0-10
+  float num = 0.0; // Pembilang centroid (akumulasi momen)
+  float den = 0.0; // Penyebut centroid (akumulasi luas agregat)
+  for (int i = 0; i <= 100; i++) { // Sapuan 101 titik diskrit dari 0,0 sampai 10,0
+    float x = i * 0.1; // Titik output saat ini (langkah 0,1)
+    float agg = 0.0; // Nilai agregat pada titik x
+    for (int k = 0; k < 5; k++) { // Gabungkan kelima himpunan output
+      if (strengths[k] > 0.0) { // Hanya himpunan yang terbakar yang dihitung
+        float mu = fwTrimf(x, outMF[k][0], outMF[k][1], outMF[k][2]); // Derajat keanggotaan output di titik x
+        float clipped = min(strengths[k], mu); // Implikasi MIN (pemotongan/clipping)
+        if (clipped > agg) agg = clipped; // Agregasi MAX antar himpunan output
+      }
+    }
+    num += agg * x; // Akumulasi momen (agg x x)
+    den += agg; // Akumulasi luas agregat
+  }
+  float score = (den > 0.0) ? (num / den) : 0.0; // Defuzzifikasi centroid: skor kenyamanan 0-10
+
+  if (score <= 2.5) return "COLD"; // Skor 0-2,5 -> Dingin (nilai 1)
+  if (score <= 4.0) return "COOL"; // Skor 2,5-4 -> Sejuk (nilai 1)
+  if (score <= 6.0) return "COMFORTABLE"; // Skor 4-6 -> Nyaman (nilai 2)
+  if (score <= 7.5) return "WARM"; // Skor 6-7,5 -> Hangat (nilai 3)
+  return "HOT"; // Skor >7,5 -> Panas (nilai 3)
+}
+
+String fuzzyEnergyConsumption(float voltage, float power, float powerFactor, float reactivePower) { // Fuzzy klasifikasi konsumsi energi
+  float voltage_low = (voltage <= 200) ? 1.0 : (voltage <= 210) ? (210 - voltage) / 10.0 : 0.0; // Derajat tegangan rendah
+  float voltage_normal = (voltage >= 205 && voltage <= 220) ? (voltage - 205) / 15.0 : (voltage > 220 && voltage <= 235) ? (235 - voltage) / 15.0 : 0.0; // Derajat tegangan normal
+  float voltage_high = (voltage >= 235) ? 1.0 : (voltage >= 230) ? (voltage - 230) / 5.0 : 0.0; // Derajat tegangan tinggi
+  const float POWER_STANDBY_MAX = 0.5;   // IEC 62301 standby
+  const float POWER_ECON_MAX   = 25.0;  // rating charger Samsung S20 FE
+  const float POWER_NORMAL_MAX = 65.0;  // p95 data (63,6 W) + MacBook Pro M1
+  const float POWER_WASTE_FULL = 99.0;  // p99 data (98,79 W)
+  const float POWER_LOAD_GATE  = 25.0;  // gate minimum untuk R11
+  if (power <= POWER_STANDBY_MAX) return "STANDBY"; // Status siaga: tidak masuk aturan ekonomis/boros
+  float power_standby = (power <= 0.3) ? 1.0 : (power <= POWER_STANDBY_MAX) ? (POWER_STANDBY_MAX - power) / 0.2 : 0.0;
+  float power_economical = (power <= POWER_STANDBY_MAX) ? 0.0 : (power <= 15.0) ? (power - POWER_STANDBY_MAX) / 14.5 : (power <= POWER_ECON_MAX) ? (POWER_ECON_MAX - power) / 10.0 : 0.0;
+  float power_normal = (power >= POWER_ECON_MAX && power <= 45.0) ? (power - POWER_ECON_MAX) / 20.0 : (power > 45.0 && power <= POWER_NORMAL_MAX) ? (POWER_NORMAL_MAX - power) / 20.0 : 0.0;
+  float power_wasteful = (power >= POWER_WASTE_FULL) ? 1.0 : (power >= POWER_NORMAL_MAX) ? (power - POWER_NORMAL_MAX) / (POWER_WASTE_FULL - POWER_NORMAL_MAX) : 0.0;
+  float pf_poor = (powerFactor <= 0.5) ? 1.0 : (powerFactor <= 0.6) ? (0.6 - powerFactor) / 0.1 : 0.0; // Derajat faktor daya buruk
+  float pf_fair = (powerFactor >= 0.55 && powerFactor <= 0.7) ? (powerFactor - 0.55) / 0.15 : (powerFactor > 0.7 && powerFactor <= 0.85) ? (0.85 - powerFactor) / 0.15 : 0.0; // Derajat faktor daya cukup
+  float pf_good = (powerFactor >= 0.90) ? 1.0 : (powerFactor >= 0.80) ? (powerFactor - 0.80) / 0.10 : 0.0; // Derajat faktor daya baik
+  float reactive_low = (reactivePower <= 15) ? 1.0 : (reactivePower <= 25) ? (25 - reactivePower) / 10.0 : 0.0; // Derajat daya reaktif rendah
+  float reactive_medium = (reactivePower >= 20 && reactivePower <= 37.5) ? (reactivePower - 20) / 17.5 : (reactivePower > 37.5 && reactivePower <= 55) ? (55 - reactivePower) / 17.5 : 0.0; // Derajat daya reaktif sedang
+  float reactive_high = (reactivePower >= 60) ? 1.0 : (reactivePower >= 45) ? (reactivePower - 45) / 15.0 : 0.0; // Derajat daya reaktif tinggi
+  float economical_strength = 0.0; // Inisialisasi kekuatan kategori ekonomis
+  float normal_strength = 0.0; // Inisialisasi kekuatan kategori normal
+  float wasteful_strength = 0.0; // Inisialisasi kekuatan kategori boros
+
+  economical_strength = max(economical_strength, min(power_economical, pf_good)); // Rule 1: Daya EKONOMIS & PF BAIK -> EKONOMIS
+  economical_strength = max(economical_strength, min(power_economical, reactive_low)); // Rule 2: Daya EKONOMIS & Reaktif RENDAH -> EKONOMIS
+  economical_strength = max(economical_strength, min(power_economical, voltage_normal)); // Rule 3: Daya EKONOMIS & Tegangan NORMAL -> EKONOMIS
+  economical_strength = max(economical_strength, min(pf_good, reactive_low)); // Rule 4: PF BAIK & Reaktif RENDAH -> EKONOMIS
+
+  normal_strength = max(normal_strength, min(power_normal, pf_fair)); // Rule 5: Daya NORMAL & PF CUKUP -> NORMAL
+  normal_strength = max(normal_strength, min(power_normal, voltage_normal)); // Rule 6: Daya NORMAL & Tegangan NORMAL -> NORMAL
+  normal_strength = max(normal_strength, min(power_normal, reactive_medium)); // Rule 7: Daya NORMAL & Reaktif SEDANG -> NORMAL
+  normal_strength = max(normal_strength, min(pf_fair, voltage_normal)); // Rule 8: PF CUKUP & Tegangan NORMAL -> NORMAL
+  normal_strength = max(normal_strength, min(power_economical, pf_poor)); // Rule 9: Daya EKONOMIS & PF BURUK -> NORMAL (kompensasi)
+
+  wasteful_strength = max(wasteful_strength, power_wasteful); // Rule 10: Daya BOROS -> BOROS
+  wasteful_strength = max(wasteful_strength, (power >= POWER_LOAD_GATE && voltage > 0) ? pf_poor : 0.0); // Rule 11 (dimodifikasi): PF BURUK -> BOROS hanya bila daya >= 25 W dan tegangan > 0
+  wasteful_strength = max(wasteful_strength, reactive_high); // Rule 12: Reaktif TINGGI -> BOROS
+  wasteful_strength = max(wasteful_strength, max(voltage_low, voltage_high)); // Rule 13: Tegangan RENDAH atau TINGGI -> BOROS
+  wasteful_strength = max(wasteful_strength, min(power_normal, pf_poor)); // Rule 14: Daya NORMAL & PF BURUK -> BOROS
+  wasteful_strength = max(wasteful_strength, min(power_wasteful, reactive_high)); // Rule 15: Daya BOROS & Reaktif TINGGI -> BOROS
+
+  if (economical_strength > normal_strength && economical_strength > wasteful_strength) return "ECONOMICAL"; // Defuzzifikasi: pilih ekonomis jika tertinggi
+  else if (wasteful_strength > normal_strength && wasteful_strength > economical_strength) return "WASTEFUL"; // Defuzzifikasi: pilih boros jika tertinggi
+  else return "NORMAL"; // Defuzzifikasi: pilih normal jika tidak ada yang dominan
+}
+
+void updateBlynkFuzzyStatus(float temperature, float humidity, float voltage, float power, float powerFactor, float reactivePower) { // Kirim status fuzzy ke Blynk
+  String tempComfort = fuzzyTemperatureComfort(temperature, humidity); // Dapatkan status kenyamanan termal
+  String energyStatus = fuzzyEnergyConsumption(voltage, power, powerFactor, reactivePower); // Dapatkan status konsumsi energi
+  int energyNumeric = (energyStatus == "ECONOMICAL") ? 1 : (energyStatus == "NORMAL") ? 2 : 3; // Konversi status ke angka 1,2,3
+  Blynk.virtualWrite(V10, tempComfort); // Kirim status kenyamanan ke Blynk virtual pin V10
+  Blynk.virtualWrite(V11, energyNumeric); // Kirim status energi ke Blynk virtual pin V11
+  Serial.println("=== FUZZY STATUS ==="); // Cetak header ke serial monitor
+  Serial.print("Thermal: "); Serial.print(tempComfort); Serial.print(" | "); Serial.print(temperature,1); Serial.print("°C / "); Serial.print(humidity,1); Serial.println("%"); // Cetak status termal
+  Serial.print("Energy: "); Serial.print(energyStatus); Serial.print(" | "); Serial.print(voltage,1); Serial.print("V / "); Serial.print(power,1); Serial.print("W / PF:"); Serial.print(powerFactor,2); Serial.println(); // Cetak status energi
+}
+
+void handleLCDBlink(unsigned long currentMillis, unsigned long startTime) { // Fungsi kedip backlight LCD
+  bool shouldBlink = (currentMillis - startTime >= BLINK_DELAY); // Cek apakah sudah melewati delay awal
+  if (shouldBlink && currentMillis - previousBlinkMillis >= BLINK_INTERVAL) { // Jika waktu kedip tercapai
+    previousBlinkMillis = currentMillis; // Update waktu terakhir kedip
+    lcdBacklightState = !lcdBacklightState; // Balik status backlight
+    lcdBacklightState ? lcd.backlight() : lcd.noBacklight(); // Nyalakan atau matikan backlight
+  }
+}
+
+void stopLCDBlink() { lcdBacklightState = true; lcd.backlight(); } // Hentikan kedip dan nyalakan backlight permanen
+
+void checkBoot() { // Cek tombol boot untuk reset WiFi
+  pinMode(TRIGGER_PIN, INPUT_PULLUP); // Set pin tombol sebagai input pull-up
+  if (digitalRead(TRIGGER_PIN) == LOW) { // Jika tombol ditekan
+    delay(100); // Debounce 100ms
+    if (digitalRead(TRIGGER_PIN) == LOW) { // Konfirmasi tekan
+      Serial.println("Boot button pressed"); // Log ke serial
+      delay(5000); // Tunggu 5 detik
+      if (digitalRead(TRIGGER_PIN) == LOW) { // Jika masih ditekan
+        Serial.println("Resetting WiFi config..."); // Log reset
+        WiFiManager wfm; // Buat objek WiFiManager
+        wfm.resetSettings(); // Hapus konfigurasi WiFi tersimpan
+        ESP.restart(); // Restart ESP32
+      }
+    }
+  }
+}
+
+void showIntroText() { // Tampilkan teks pembuka di LCD
+  lcd.clear(); // Bersihkan LCD
+  lcd.setCursor((16 - String("EcoOffice").length())/2, 0); lcd.print("EcoOffice"); // Tampilkan judul di tengah baris 0
+  lcd.setCursor((16 - String("By Danke Hidayat").length())/2, 1); lcd.print("By Danke Hidayat"); // Tampilkan author di tengah baris 1
+}
+
+void setup() { // Fungsi setup dijalankan sekali saat boot
+  Serial.begin(115200); // Inisialisasi serial monitor 115200 baud
+  Wire.begin(); // Inisialisasi komunikasi I2C
+  lcd.init(); // Inisialisasi LCD
+  lcd.backlight(); // Nyalakan backlight LCD
+
+  for (int i = 0; i < 10; i++) { tempErrors[i] = 0; humErrors[i] = 0; } // Reset array error
+
+  checkBoot(); // Cek tombol boot untuk reset WiFi
+  showIntroText(); // Tampilkan teks intro
+  delay(3500); // Tunggu 3.5 detik
+
+  #define AP_PASS "" // Password untuk portal WiFi manager
+  #define AP_SSID "EcoOffice" // Nama SSID untuk portal WiFi manager
+  const unsigned long WIFI_TIMEOUT = 60; // Timeout koneksi WiFi 60 detik
+  WiFiManager wfm; // Buat objek WiFiManager
+
+  wfm.setConfigPortalTimeout(WIFI_TIMEOUT); // Set timeout portal config
+  wfm.setHostname(AP_SSID); // Set hostname ESP32 di jaringan
+  wfm.setConnectTimeout(WIFI_TIMEOUT); // Set timeout proses koneksi
+
+  lcd.clear(); lcd.setCursor(0,0); lcd.print("Waiting for WiFi"); lcd.setCursor(0,1); lcd.print("Connection..."); // Tampilkan status mencari WiFi
+  unsigned long wifiStartTime = millis(); // Catat waktu mulai koneksi
+  bool connected = false; // Flag status koneksi
+
+  while (!connected && (millis() - wifiStartTime < WIFI_TIMEOUT * 1000)) { // Loop sampai timeout
+    connected = wfm.autoConnect(AP_SSID, AP_PASS); // Coba konek ke WiFi atau buat portal
+    handleLCDBlink(millis(), wifiStartTime); // Kedip LCD selama proses
+    delay(100); // Delay 100ms
+  }
+  if (!connected) { // Jika gagal konek
+    Serial.println("Failed to connect to WiFi!"); // Log kegagalan
+    stopLCDBlink(); lcd.clear(); lcd.setCursor(0,0); lcd.print("Failed to Connect"); delay(1000); // Tampilkan pesan gagal
+    lcd.clear(); lcd.setCursor(0,0); lcd.print("Restarting ESP32..."); delay(3500); ESP.restart(); // Restart ESP32
+  } else { // Jika berhasil konek
+    Serial.println("WiFi Connected!"); // Log sukses
+    stopLCDBlink(); // Hentikan kedip LCD
+    lcd.clear(); lcd.setCursor(0,0); lcd.print("WiFi Connected!"); lcd.setCursor(0,1); lcd.print("IP:" + WiFi.localIP().toString()); delay(3000); // Tampilkan IP address
+  }
+
+  Blynk.begin(auth, WiFi.SSID().c_str(), WiFi.psk().c_str(), "iot.serangkota.go.id", 8080); // Inisialisasi Blynk ke server lokal
+  hwSerial.begin(9600, SERIAL_8N1, 16, 17); // Inisialisasi serial untuk PZEM-004T
+  dht.begin(); // Inisialisasi sensor DHT11
+
+  lcd.clear(); lcd.setCursor(0,0); lcd.print("System Ready!"); lcd.setCursor(0,1); lcd.print("Monitoring..."); delay(1500); // Tampilkan siap monitoring
+  Serial.println("System Started - Fuzzy Energy & Temp Monitoring"); // Log startup ke serial
+}
+
+void loop() { // Fungsi loop dijalankan berulang
+  Blynk.run(); // Jalankan Blynk (keep alive dan proses data)
+  static unsigned long previousMillis = 0; // Waktu terakhir baca sensor
+  const unsigned long SENSOR_INTERVAL = 3000; // Interval baca sensor 3 detik
+  if (millis() - previousMillis >= SENSOR_INTERVAL) { // Jika sudah waktunya baca sensor
+    previousMillis = millis(); // Update waktu terakhir
+    float voltage = zeroIfNan(pzem.voltage()); // Baca tegangan dari PZEM
+    float current = zeroIfNan(pzem.current()); // Baca arus dari PZEM
+    float power = zeroIfNan(pzem.power()); // Baca daya dari PZEM
+    float energyKwh = zeroIfNan(pzem.energy()); // Baca energi dari PZEM (satuan kWh — REVISI: sebelumnya salah dinamai Wh)
+    float frequency = zeroIfNan(pzem.frequency()); // Baca frekuensi dari PZEM
+    float pf = zeroIfNan(pzem.pf()); // Baca faktor daya dari PZEM
+    float humidity = zeroIfNan(dht.readHumidity()); // Baca kelembaban dari DHT11
+    float temperature = zeroIfNan(dht.readTemperature()); // Baca suhu dari DHT11
+    float calibratedTemp = calibrateTemperature(temperature); // Kalibrasi suhu dengan regresi
+    float calibratedHum = calibrateHumidity(humidity); // Kalibrasi kelembaban dengan regresi
+    float simpleTemp = calibrateTemperatureSimple(temperature); // Kalibrasi suhu metode bias
+    float simpleHum = calibrateHumiditySimple(humidity); // Kalibrasi kelembaban metode bias
+
+    recordCalibrationError(abs(calibratedTemp - simpleTemp), abs(calibratedHum - simpleHum)); // Catat error kalibrasi
+
+    float apparentPower = (pf == 0) ? 0 : power / pf; // Hitung daya semu
+    float reactivePower = (pf == 0) ? 0 : sqrt(sq(apparentPower) - sq(power)); // Hitung daya reaktif
+    updateBlynkFuzzyStatus(calibratedTemp, calibratedHum, voltage, power, pf, reactivePower); // Kirim status fuzzy ke Blynk
+    static int displayMode = 0; // Mode tampilan LCD (0-4)
+    lcd.clear(); // Bersihkan LCD
+
+    switch(displayMode) { // Tampilkan data sesuai mode
+      case 0: lcd.setCursor(0,0); lcd.print("Voltage: " + String(voltage,1) + "V"); lcd.setCursor(0,1); // Mode 0 baris atas: tegangan (dilanjutkan baris bawah)
+      lcd.print("Current: " + String(current,3) + "A"); break; // Mode 0: Tegangan & Arus
+      case 1: lcd.setCursor(0,0); lcd.print("Power: " + String(power,1) + "W"); lcd.setCursor(0,1); // Mode 1 baris atas: daya aktif (dilanjutkan baris bawah)
+      lcd.print("Freq: " + String(frequency,1) + "Hz"); break; // Mode 1: Daya & Frekuensi
+      case 2: lcd.setCursor(0,0); lcd.print("E:" + String(energyKwh,3) + "kWh"); lcd.setCursor(0,1); // Mode 2 baris atas: energi kWh (dilanjutkan baris bawah)
+       lcd.print("PF: " + String(pf,2)); break; // Mode 2: Energi (kWh — REVISI) & Faktor Daya
+      case 3: lcd.setCursor(0,0); lcd.print("Temp: " + String(calibratedTemp,1) + "C"); lcd.setCursor(0,1); // Mode 3 baris atas: suhu terkalibrasi (dilanjutkan baris bawah)
+      lcd.print("Humidity: " + String(calibratedHum,1) + "%"); break; // Mode 3: Suhu & Kelembaban
+      case 4: lcd.setCursor(0,0); lcd.print("Comfort:" + fuzzyTemperatureComfort(calibratedTemp, calibratedHum)); // Mode 4 baris atas: status kenyamanan termal (dilanjutkan baris bawah)
+      lcd.setCursor(0,1); lcd.print("Energy:" + fuzzyEnergyConsumption(voltage, power, pf, reactivePower)); break; // Mode 4: Status Fuzzy
+    }
+    displayMode = (displayMode + 1) % 5; // Ganti mode tampilan berikutnya
+    Blynk.virtualWrite(V0, voltage); // Kirim tegangan ke pin virtual V0
+    Blynk.virtualWrite(V1, current); // Kirim arus ke pin virtual V1
+    Blynk.virtualWrite(V2, power); // Kirim tegangan, arus, daya ke Blynk
+
+    Blynk.virtualWrite(V3, pf); // Kirim faktor daya ke pin virtual V3
+    Blynk.virtualWrite(V4, apparentPower); // Kirim daya semu ke pin virtual V4
+    Blynk.virtualWrite(V5, energyKwh); // Kirim PF, daya semu, energi (kWh) ke Blynk
+
+    Blynk.virtualWrite(V6, frequency); // Kirim frekuensi ke pin virtual V6
+    Blynk.virtualWrite(V7, reactivePower); // Kirim daya reaktif ke pin virtual V7
+    Blynk.virtualWrite(V8, calibratedTemp); // Kirim suhu terkalibrasi ke pin virtual V8
+    Blynk.virtualWrite(V9, calibratedHum); // Kirim frekuensi, reaktif, suhu, kelembaban ke Blynk
+  }
+}
+\end{lstlisting}}
+
 \clearpage
 
-% -----------------------------------------------------------------------------
-% Lampiran 1
-% -----------------------------------------------------------------------------
-\captionlampiran{Rata-rata dan simpangan baku beberapa sifat fisik dan
-  kimia tanah dari 78 contoh tanah di Kebun Percobaan Ciheuleut}
-\label{lamp:tanah}
+\captionlampiran{Kode Python Jupyter Notebook}
+% Kelompok lokal yang sama dipakai agar baris panjang tidak terpotong.
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=1 \emergencystretch=0pt
+\begin{lstlisting}
+# EcoOffice-fuzzy - analisis energi listrik dan kenyamanan termal dengan fuzzy Mamdani.
+# Penulis: Danke Hidayat (J0304211049)
+# Pembimbing: Ridwan Siskandar
+# https://github.com/dankehidayat/EcoOffice-fuzzy
+from pathlib import Path  # Impor Path untuk mengelola folder ekspor
+import json  # Impor json untuk menulis metadata
+import warnings  # Impor warnings untuk mengatur peringatan
+import numpy as np  # Impor NumPy untuk komputasi vektor/array
+import pandas as pd  # Impor pandas untuk tabel dan deret waktu
+import matplotlib.pyplot as plt  # Impor antarmuka plotting Matplotlib
+from matplotlib.patches import Patch  # Impor Patch untuk legenda manual
+import seaborn as sns  # Impor Seaborn untuk plot statistik
+warnings.filterwarnings("ignore")  # Sembunyikan peringatan agar keluaran bersih
+sns.set_theme(style="whitegrid", palette="deep", font_scale=1.0)  # Terapkan tema Seaborn: grid putih, palet deep
+plt.rcParams.update({  # Perbarui gaya global Matplotlib (font, ukuran, DPI)
+    "font.family": ["Aptos", "DejaVu Sans"],  # Pilih keluarga font plot
+    "axes.titlesize": 13,  # Ukuran judul panel 13
+    "axes.titleweight": "semibold",  # Bobot judul panel semibold
+    "axes.labelsize": 11,  # Ukuran label sumbu 11
+    "xtick.labelsize": 9,  # Ukuran label sumbu-x 9
+    "ytick.labelsize": 9,  # Ukuran label sumbu-y 9
+    "legend.fontsize": 9,  # Ukuran teks legenda 9
+    "figure.dpi": 110,  # Resolusi tampilan figure 110 dpi
+    "savefig.dpi": 200,  # Resolusi ekspor figure 200 dpi
+    "grid.alpha": 0.35,  # Transparansi grid 0,35
+})  # Akhiri pengaturan gaya global
+C = {  # Definisikan palet warna global untuk semua figure
+    "volt": "#5b8c5a", "curr": "#b5506a", "power": "#8c52a1",  # Warna tegangan, arus, dan daya aktif
+    "pf": "#3a9d8a", "temp": "#2f6fb0", "hum": "#d98c3f",  # Warna faktor daya, suhu, dan kelembapan
+    "cold": "#3b82c4", "cool": "#5bc2c2", "comfortable": "#2e9e6b",  # Warna himpunan termal dingin–nyaman
+    "warm": "#e0a63c", "hot": "#d9534f",  # Warna himpunan termal hangat–panas
+    "pre": "#aab2bb", "post": "#2e9e6b",  # Warna data pra- dan pasca-kalibrasi
+    "standby": "#9aa6b2", "ekonomis": "#2e9e6b",  # Warna status energi standby–ekonomis
+    "normal": "#3b82c4", "boros": "#d9534f",  # Warna status energi normal–boros
+}  # Akhiri palet warna
+FIGURES = {}  # Inisialisasi registry figure untuk diekspor
+OUT_DIR = Path("Hasil Revisi/Visualisasi Colab")  # Tentukan folder ekspor visualisasi
+OUT_DIR.mkdir(parents=True, exist_ok=True)  # Buat folder ekspor bila belum ada
+print("Setup selesai. Folder ekspor:", OUT_DIR.resolve())  # Laporkan lokasi folder ekspor
 
-\vspace{9.5pt}
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1O_k61ffjeUfEyYZYfi4nW6AF-asfPCQIiUSkFhi2uyM/edit"  # URL Google Sheets publik sumber data
+XLSX_URL = SHEET_URL.replace("/edit", "/export?format=xlsx")  # Ubah URL Sheets menjadi URL ekspor XLSX
+START, END = "2025-10-03", "2026-03-09"  # Jendela analisis: 3 Okt 2025 – 9 Mar 2026
+# --- Kalibrasi: angka final terverifikasi ---
+N_PRE, N_POST = 33, 35  # Jumlah pasangan kalibrasi final: 33 pra / 35 pasca
+MAE_TEMP_PRE, MAE_TEMP_POST = 3.8364, 0.6345  # MAE suhu final: 3,8364 → 0,6345 °C
+MAE_RH_PRE, MAE_RH_POST = 14.1818, 1.5575  # MAE RH final: 14,1818 → 1,5575 %
+BIAS_TEMP_PRE, BIAS_RH_PRE = 3.84, -14.18  # Bias pra-kalibrasi: +3,84 °C dan -14,18 %
+R2_TEMP_POST, R2_RH_POST = 0.828, 0.964  # R² pasca sebagai korelasi: 0,828 / 0,964
+CAL_TEMP_SLOPE, CAL_TEMP_INTERCEPT = 0.923, -1.618  # Regresi suhu: 0,923·DHT11 - 1,618
+CAL_RH_SLOPE, CAL_RH_INTERCEPT = 0.926, 18.052  # Regresi RH: 0,926·DHT11 + 18,052
+ARTIFACT_PCT = 62.41  # Persentase referensi bacaan <= 0,5 W
+# --- Fuzzy termal ---
+TEMP_MF = {  # Definisikan 5 fungsi keanggotaan suhu (final)
+    "COLD":        ("trap", 20.0, 20.0, 23.0, 24.5),  # Himpunan COLD: fungsi trap dengan parameter final
+    "COOL":        ("trim", 23.0, 24.5, 26.0),  # Himpunan COOL: fungsi trim dengan parameter final
+    "COMFORTABLE": ("trim", 24.0, 26.5, 29.0),  # Himpunan COMFORTABLE: fungsi trim dengan parameter final
+    "WARM":        ("trim", 26.0, 28.0, 30.0),  # Himpunan WARM: fungsi trim dengan parameter final
+    "HOT":         ("trap", 28.0, 29.5, 35.0, 35.0),  # Himpunan HOT: fungsi trap dengan parameter final
+}  # Akhiri himpunan suhu
+RH_MF = {  # Definisikan 3 fungsi keanggotaan kelembapan (final)
+    "DRY":         ("trim", 30.0, 40.0, 50.0),  # Himpunan DRY: fungsi trim dengan parameter final
+    "COMFORTABLE": ("trim", 45.0, 60.0, 75.0),  # Himpunan COMFORTABLE: fungsi trim dengan parameter final
+    "HUMID":       ("trim", 70.0, 80.0, 90.0),  # Himpunan HUMID: fungsi trim dengan parameter final
+}  # Akhiri himpunan RH
+OUT_MF = {  # 5 fungsi keanggotaan keluaran kenyamanan: (a, b, c) = titik segitiga
+    "COLD":        (0.0, 2.0, 4.0),  # Keluaran COLD: titik segitiga (a, b, c)
+    "COOL":        (2.0, 3.5, 5.0),  # Keluaran COOL: titik segitiga (a, b, c)
+    "COMFORTABLE": (4.0, 5.5, 7.0),  # Keluaran COMFORTABLE: titik segitiga (a, b, c)
+    "WARM":        (5.5, 7.0, 8.5),  # Keluaran WARM: titik segitiga (a, b, c)
+    "HOT":         (7.0, 8.5, 10.0),  # Keluaran HOT: titik segitiga (a, b, c)
+}  # Akhiri himpunan keluaran
+THERMAL_RULES = [  # 8 aturan fuzzy termal: (suhu, RH, keluaran); RH None berarti apa saja
+    ("COLD",        None,          "COLD"),  # Aturan 1: suhu COLD → COLD (RH apa saja)
+    ("COOL",        None,          "COOL"),  # Aturan 2: suhu COOL → COOL (RH apa saja)
+    ("COMFORTABLE", "COMFORTABLE", "COMFORTABLE"),  # Aturan 3: suhu & RH nyaman → NYAMAN
+    ("COMFORTABLE", "DRY",         "COOL"),  # Aturan 4: suhu nyaman & kering → COOL
+    ("COMFORTABLE", "HUMID",       "WARM"),  # Aturan 5: suhu nyaman & lembap → WARM
+    ("WARM",        None,          "WARM"),  # Aturan 6: suhu WARM → WARM (RH apa saja)
+    ("HOT",         None,          "HOT"),  # Aturan 7: suhu HOT → HOT (RH apa saja)
+    ("COLD",        "HUMID",       "COOL"),  # Aturan 8: suhu COLD & lembap → COOL
+]  # Akhiri daftar aturan termal
+Z_GRID = np.linspace(0, 10, 101)  # Grid defuzzifikasi centroid 101 titik
+CLASS_BOUNDS = [(2.5, "COLD"), (4.0, "COOL"), (6.0, "COMFORTABLE"), (7.5, "WARM")]  # Batas kelas: <=2,5 / 4,0 / 6,0 / 7,5
+# --- Fuzzy energi ---
+POWER_STANDBY, POWER_ECON, POWER_NORMAL, POWER_FULL = 0.5, 25.0, 65.0, 99.0  # Ambang daya final: 0,5 / 25 / 65 / 99 W
+LOAD_GATE, PF_BAD = 25.0, 0.85  # Gerbang beban 25 W dan PF buruk 0,85
+N_ENERGY_RULES = 15  # Jumlah aturan energi final: 15
+STATUS_ORDER = ["STANDBY", "EKONOMIS", "NORMAL", "BOROS"]  # Urutan status energi untuk tabel dan plot
+VALIDATION_VECTORS = [  # Vektor uji termal: batas, aturan, dan ekstrem
+    (23.5, 73.8), (23.5, 73.8), (23.9, 72.8), (24.4, 68.8), (24.4, 70.8),  # Pasangan suhu–RH sebagai vektor uji
+    (24.8, 63.8), (25.2, 63.8), (25.2, 64.8), (26.7, 46.8), (26.7, 51.8),  # Pasangan suhu–RH sebagai vektor uji
+    (27.2, 56.9), (27.7, 56.9), (27.7, 56.0), (28.1, 54.1), (28.1, 56.0),  # Pasangan suhu–RH sebagai vektor uji
+]  # Akhiri daftar vektor uji
+print("Konstanta termuat:", N_PRE, "pra /", N_POST, "pasca;",  # Laporkan ringkasan konstanta yang dimuat
+      len(THERMAL_RULES), "aturan termal;", N_ENERGY_RULES, "aturan energi.")  # Sambung ringkasan jumlah aturan
 
-{\centering
-\fontsize{11pt}{12.65pt}\selectfont
-\renewcommand{\arraystretch}{1}%
-\begin{tabular}{p{4.52cm}>{\centering\arraybackslash}p{3.66cm}>{\centering\arraybackslash}p{4.55cm}}
-  \toprule
-  \multicolumn{1}{c}{\textbf{Sifat}}
-    & \textbf{Rata-rata}
-    & \textbf{Simpangan baku} \\
-  \midrule
-  Pasir (\%)                        & 47,66 & 23,81 \\
-  Lempung (\%)                      & 21,80 & 11,94 \\
-  Liat (\%)                         & 30,72 & 18,09 \\
-  C-organik (\%)                    & 0,61  & 0,57  \\
-  Rapatan isi (mg m$^{-3}$)         & 1,43  & 0,16  \\
-  KTK (mek 100 g$^{-1}$ tanah)$^{\mathrm{a}}$
-                                     & 18,08 & 17,09 \\
-  KAT pada KL (g g$^{-1}$)          & 23,62 & 10,80 \\
-  KAT pada TLP (g g$^{-1}$)         & 11,11 & 9,05  \\
-  \bottomrule
-\end{tabular}\par}
+def trapmf(x, a, b, c, d):  # Fungsi keanggotaan trapesium
+    x = np.asarray(x, dtype=float)  # Konversi input menjadi array NumPy bertipe float
+    up = np.clip((x - a) / (b - a), 0.0, 1.0) if b > a else (x >= a).astype(float)  # Jepit nilai ke rentang yang ditentukan
+    down = np.clip((d - x) / (d - c), 0.0, 1.0) if d > c else (x <= d).astype(float)  # Jepit nilai ke rentang yang ditentukan
+    return np.minimum(up, down)  # Kembalikan hasil perhitungan
+def trimf(x, a, b, c):  # Fungsi keanggotaan segitiga
+    x = np.asarray(x, dtype=float)  # Konversi input menjadi array NumPy bertipe float
+    left = np.clip((x - a) / (b - a), 0.0, 1.0) if b > a else (x >= b).astype(float)  # Jepit nilai ke rentang yang ditentukan
+    right = np.clip((c - x) / (c - b), 0.0, 1.0) if c > b else (x <= b).astype(float)  # Jepit nilai ke rentang yang ditentukan
+    return np.minimum(left, right)  # Kembalikan hasil perhitungan
+def mf_values(kind, x, params):  # Pilih trapmf atau trimf sesuai jenis
+    return trapmf(x, *params) if kind == "trap" else trimf(x, *params)  # Kembalikan hasil perhitungan
+def calibration_metrics(a, b):  # Hitung bias, MAE, RMSE, R², dan korelasi
+    a, b = np.asarray(a, float), np.asarray(b, float)  # Konversi input menjadi array NumPy bertipe float
+    d = a - b  # Selisih antara dua nilai/sampel
+    return {  # Kembalikan hasil perhitungan
+        "n": int(len(a)),  # Simpan metrik yang dihitung
+        "bias": float(d.mean()),  # Simpan metrik yang dihitung
+        "mae": float(np.abs(d).mean()),  # Simpan metrik yang dihitung
+        "rmse": float(np.sqrt((d ** 2).mean())),  # Hitung akar kuadrat
+        "r2": float(1 - (d ** 2).sum() / ((a - a.mean()) ** 2).sum()),  # Simpan metrik yang dihitung
+        "correl": float(np.corrcoef(a, b)[0, 1]),  # Simpan metrik yang dihitung
+    }  # Akhiri kumpulan nilai
+def apply_calibration(temp_raw, rh_raw):  # Terapkan regresi kalibrasi ke suhu dan RH
+    t = CAL_TEMP_SLOPE * np.asarray(temp_raw, float) + CAL_TEMP_INTERCEPT  # Konversi input menjadi array NumPy bertipe float
+    h = CAL_RH_SLOPE * np.asarray(rh_raw, float) + CAL_RH_INTERCEPT  # Konversi input menjadi array NumPy bertipe float
+    return t, h  # Kembalikan hasil perhitungan
 
-\par\vspace{3pt}\noindent{\footnotesize
-  $^{\mathrm{a}}$Banyaknya 70 contoh tanah; KTK: kapasitas tukar kation,
-  KAT: kadar air tanah, KL: kapasitas lapang, TLP: titik layu permanen.\par}
+def mf_temp_scalar(t):  # Derajat keanggotaan suhu untuk satu nilai
+    return {k: float(mf_values(kind, t, params)) for k, (kind, *params) in TEMP_MF.items()}  # Kembalikan hasil perhitungan
+def mf_rh_scalar(h):  # Derajat keanggotaan RH untuk satu nilai
+    return {k: float(mf_values(kind, h, params)) for k, (kind, *params) in RH_MF.items()}  # Kembalikan hasil perhitungan
+def mamdani_thermal(t, h, return_detail=False):  # Inferensi Mamdani termal (MIN–MAX–centroid)
+    T, H = mf_temp_scalar(t), mf_rh_scalar(h)  # Derajat keanggotaan suhu
+    agg = {k: 0.0 for k in OUT_MF}  # Agregasi kekuatan aturan (MAX)
+    fired = []  # Daftar aturan yang menyala
+    for temp_label, hum_label, out_label in THERMAL_RULES:  # Iterasi atas kumpulan nilai
+        strength = T.get(temp_label, 0.0)  # Kekuatan penembakan aturan
+        if hum_label:  # Cek kondisi sebelum melanjutkan
+            strength = min(strength, H.get(hum_label, 0.0))  # Kekuatan penembakan aturan
+        agg[out_label] = max(agg[out_label], strength)  # Agregasi kekuatan aturan (MAX)
+        fired.append((temp_label, hum_label or "ANY", out_label, round(strength, 4)))  # Tambahkan entri ke daftar
+    num = den = 0.0  # Pembilang centroid
+    for z in Z_GRID:  # Iterasi atas kumpulan nilai
+        mu = 0.0  # Derajat keanggotaan agregat
+        for label, strength in agg.items():  # Iterasi atas kumpulan nilai
+            if strength > 0:  # Cek kondisi sebelum melanjutkan
+                a, b, c = OUT_MF[label]  # Skor centroid dari notebook
+                mu = max(mu, min(strength, float(trimf(z, a, b, c))))  # Derajat keanggotaan agregat
+        num += z * mu  # Pembilang centroid
+        den += mu  # Penyebut centroid
+    score = num / den if den else 0.0  # Skor centroid hasil defuzzifikasi
+    if return_detail:  # Cek kondisi sebelum melanjutkan
+        return score, T, H, agg, fired  # Kembalikan hasil perhitungan
+    return score  # Kembalikan hasil perhitungan
+def thermal_class(score):  # Petakan skor centroid ke kelas kenyamanan
+    for bound, label in CLASS_BOUNDS:  # Iterasi atas kumpulan nilai
+        if score <= bound:  # Cek kondisi sebelum melanjutkan
+            return label  # Kembalikan hasil perhitungan
+    return "HOT"  # Kembalikan hasil perhitungan
+print("Contoh:", round(mamdani_thermal(23.5, 73.8), 4), thermal_class(mamdani_thermal(23.5, 73.8)))  # Contoh skor dan kelas vektor 23,5 °C / 73,8 %
 
-\clearpage
+def power_mfs(p):  # Fungsi keanggotaan variabel daya aktif
+    p = np.asarray(p, dtype=float)  # Konversi input menjadi array NumPy bertipe float
+    return {  # Kembalikan hasil perhitungan
+        "STANDBY":  np.clip((POWER_STANDBY - p) / POWER_STANDBY, 0.0, 1.0),  # Derajat keanggotaan STANDBY pada variabel ini
+        "EKONOMIS": trapmf(p, 0.5, 5.0, 20.0, 30.0),  # Derajat keanggotaan EKONOMIS pada variabel ini
+        "NORMAL":   trapmf(p, 20.0, 30.0, 55.0, 65.0),  # Derajat keanggotaan NORMAL pada variabel ini
+        "BOROS":    trapmf(p, 55.0, 65.0, 150.0, 150.0),  # Derajat keanggotaan BOROS pada variabel ini
+    }  # Akhiri kumpulan nilai
+def pf_mfs(pf):  # Fungsi keanggotaan faktor daya
+    pf = np.asarray(pf, dtype=float)  # Konversi input menjadi array NumPy bertipe float
+    return {  # Kembalikan hasil perhitungan
+        "BURUK": np.clip((PF_BAD - pf) / 0.15, 0.0, 1.0),  # Derajat keanggotaan BURUK pada variabel ini
+        "CUKUP": trimf(pf, 0.70, 0.80, 0.90),  # Derajat keanggotaan CUKUP pada variabel ini
+        "BAIK":  np.clip((pf - 0.80) / 0.10, 0.0, 1.0),  # Derajat keanggotaan BAIK pada variabel ini
+    }  # Akhiri kumpulan nilai
+def q_mfs(power, pf, q=None):  # Fungsi keanggotaan daya reaktif
+    if q is None or not np.isfinite(q):  # Cek kondisi sebelum melanjutkan
+        q = abs(float(power)) * np.sqrt(max(0.0, 1 - float(pf) ** 2))  # Hitung akar kuadrat
+    return {  # Kembalikan hasil perhitungan
+        "RENDAH": trapmf(q, 0.0, 15.0, 25.0, 35.0),  # Derajat keanggotaan RENDAH pada variabel ini
+        "SEDANG": trimf(q, 20.0, 35.0, 55.0),  # Derajat keanggotaan SEDANG pada variabel ini
+        "TINGGI": float(np.clip((q - 45.0) / 15.0, 0.0, 1.0)),  # Derajat keanggotaan TINGGI pada variabel ini
+    }  # Akhiri kumpulan nilai
+ENERGY_GROUPS = {  # Kelompokkan 15 aturan ke 3 status keluaran
+    "EKONOMIS": ["R1", "R2", "R3", "R4"],  # Grup EKONOMIS: aturan R1–R4
+    "NORMAL":   ["R5", "R6", "R7", "R8", "R9"],  # Grup NORMAL: aturan R5–R9
+    "BOROS":    ["R10", "R11", "R12", "R13", "R14", "R15"],  # Grup BOROS: aturan R10–R15
+}  # Akhiri grup aturan energi
+ENERGY_RULE_TEXT = {  # Teks antecedent untuk setiap aturan energi
+    "R1": "P EKONOMIS & PF BAIK", "R2": "P EKONOMIS & Q RENDAH",  # Antecedent aturan R1
+    "R3": "P EKONOMIS & V > 0", "R4": "PF BAIK & Q RENDAH",  # Antecedent aturan R3
+    "R5": "P NORMAL & PF CUKUP", "R6": "P NORMAL & V > 0",  # Antecedent aturan R5
+    "R7": "P NORMAL & Q SEDANG", "R8": "PF CUKUP & V > 0",  # Antecedent aturan R7
+    "R9": "P EKONOMIS & PF BURUK (kompensasi)", "R10": "P BOROS",  # Antecedent aturan R9
+    "R11": "PF BURUK & gate P>=25 W, V>0", "R12": "Q TINGGI",  # Antecedent aturan R11
+    "R13": "V di luar 200-240 V", "R14": "P NORMAL & PF BURUK & gate",  # Antecedent aturan R13
+    "R15": "P BOROS & Q TINGGI",  # Antecedent aturan R15
+}  # Akhiri teks aturan energi
+def rule_strengths(power, voltage, pf, q=None, detail=False):  # Hitung kekuatan 15 aturan energi (MIN)
+    P, F = power_mfs(power), pf_mfs(pf)  # Derajat keanggotaan daya
+    Q = q_mfs(power, pf, q)  # Derajat keanggotaan daya reaktif
+    v_ok = 1.0 if float(voltage) > 0 else 0.0  # Penanda tegangan valid (V > 0)
+    v_bad = 1.0 if (float(voltage) > 0 and (float(voltage) < 200 or float(voltage) > 240)) else 0.0  # Penanda tegangan di luar 200–240 V
+    gate = 1.0 if (float(power) >= LOAD_GATE and float(voltage) > 0) else 0.0  # Penanda gerbang beban (P >= 25 W dan V > 0)
+    f = lambda x: float(np.asarray(x))  # Konversi input menjadi array NumPy bertipe float
+    s = {  # Kekuatan aturan/vektor uji
+        "R1": min(f(P["EKONOMIS"]), f(F["BAIK"])),  # Antecedent aturan R1
+        "R2": min(f(P["EKONOMIS"]), f(Q["RENDAH"])),  # Antecedent aturan R2
+        "R3": min(f(P["EKONOMIS"]), v_ok),  # Antecedent aturan R3
+        "R4": min(f(F["BAIK"]), f(Q["RENDAH"])),  # Antecedent aturan R4
+        "R5": min(f(P["NORMAL"]), f(F["CUKUP"])),  # Antecedent aturan R5
+        "R6": min(f(P["NORMAL"]), v_ok),  # Antecedent aturan R6
+        "R7": min(f(P["NORMAL"]), f(Q["SEDANG"])),  # Antecedent aturan R7
+        "R8": min(f(F["CUKUP"]), v_ok),  # Antecedent aturan R8
+        "R9": min(f(P["EKONOMIS"]), f(F["BURUK"])),  # Antecedent aturan R9
+        "R10": f(P["BOROS"]),  # Antecedent aturan R10
+        "R11": min(f(F["BURUK"]), gate),  # Antecedent aturan R11
+        "R12": f(Q["TINGGI"]),  # Antecedent aturan R12
+        "R13": v_bad,  # Antecedent aturan R13
+        "R14": min(f(P["NORMAL"]), f(F["BURUK"]), gate),  # Antecedent aturan R14
+        "R15": min(f(P["BOROS"]), f(Q["TINGGI"])),  # Antecedent aturan R15
+    }  # Akhiri kekuatan aturan
+    agg = {g: max(s[r] for r in ids) for g, ids in ENERGY_GROUPS.items()}  # Agregasi kekuatan aturan (MAX)
+    if detail:  # Cek kondisi sebelum melanjutkan
+        return s, agg, gate  # Kembalikan hasil perhitungan
+    return agg  # Kembalikan hasil perhitungan
+def classify_energy(power, voltage, pf, q=None):  # Klasifikasi status energi; seri → NORMAL
+    p = float(power) if np.isfinite(power) else np.nan  # Uji apakah nilai berhingga
+    if not np.isfinite(p) or p <= POWER_STANDBY:  # Cek kondisi sebelum melanjutkan
+        return "STANDBY"  # Kembalikan hasil perhitungan
+    if p >= POWER_FULL:  # Cek kondisi sebelum melanjutkan
+        return "BOROS"  # Kembalikan hasil perhitungan
+    if p >= POWER_NORMAL:  # Cek kondisi sebelum melanjutkan
+        return "BOROS"  # Kembalikan hasil perhitungan
+    if float(pf) < PF_BAD and p >= LOAD_GATE and float(voltage) > 0:  # Cek kondisi sebelum melanjutkan
+        return "BOROS"  # Kembalikan hasil perhitungan
+    agg = rule_strengths(p, voltage, pf, q)  # Agregasi kekuatan aturan (MAX)
+    best = max(agg.values())  # Kekuatan aturan terbesar
+    if best <= 0:  # Cek kondisi sebelum melanjutkan
+        return "NORMAL"  # Kembalikan hasil perhitungan
+    winners = [k for k, v in agg.items() if v >= best - 1e-9]  # Aturan yang mencapai kekuatan maksimum
+    return "NORMAL" if len(winners) > 1 else winners[0]  # Kembalikan hasil perhitungan
+print("Contoh status:", classify_energy(45, 220, 0.92), "/", classify_energy(45, 220, 0.70))  # Contoh klasifikasi 45 W dengan PF baik dan buruk
 
-% -----------------------------------------------------------------------------
-% Lampiran 2
-% -----------------------------------------------------------------------------
-\captionlampirancentered{Penguasaan pulau berpenghuni di Kepulauan Seribu}
-\label{lamp:kepulauan-seribu}
+raw_sheets = pd.read_excel(XLSX_URL, sheet_name=None, header=None)  # Muat seluruh sheet workbook publik
+print("Sheet tersedia:")  # Cetak daftar sheet yang tersedia
+for name, frame in raw_sheets.items():  # Iterasi atas kumpulan nilai
+    print(f"  {name:28s} {frame.shape[0]:>6} baris x {frame.shape[1]:>2} kolom")  # Cetak ringkasan ke konsol
+def sheet_to_frame(raw):  # Ubah sheet mentah menjadi DataFrame berheader
+    for i in range(min(8, len(raw))):  # Iterasi atas kumpulan nilai
+        vals = [str(v).strip().lower() for v in raw.iloc[i].tolist()]  # Nilai baris header yang dinormalisasi
+        if any("timestamp" in v for v in vals):  # Cek kondisi sebelum melanjutkan
+            header = [str(v).strip() for v in raw.iloc[i].tolist()]  # Nama kolom hasil pembacaan header
+            df = raw.iloc[i + 1:].copy()  # Salin data agar tidak mengubah sumber
+            df.columns = header  # Pasang nama kolom dari baris header yang terdeteksi
+            df = df.loc[:, ~pd.Index(df.columns).str.startswith("Unnamed")]  # Buang kolom placeholder 'Unnamed'
+            return df.reset_index(drop=True)  # Kembalikan hasil perhitungan
+    return raw.copy()  # Kembalikan hasil perhitungan
+main = sheet_to_frame(raw_sheets["Main"])  # Ambil sheet Main sebagai tabel utama
+pre = sheet_to_frame(raw_sheets["Pre-Calibration Data"])  # Ambil sheet data pra-kalibrasi
+post = sheet_to_frame(raw_sheets["Post-Calibration Data"])  # Ambil sheet data pasca-kalibrasi
+print("\nHeader Main (12 pertama):", list(main.columns)[:12])  # Tampilkan 12 kolom pertama untuk pengecekan
 
-\vspace{6pt}
+def get_sensor_data_fixed(rows):  # Baca sheet kalibrasi: judul di baris 1, header di baris 2
+    headers = [str(v).strip() for v in rows[1]]  # Ambil nama kolom dari baris kedua
+    data_rows = rows[2:]  # Data mulai dari baris ketiga
+    unique_headers = []  # Kumpulkan nama kolom yang unik
+    dht11_count = 0  # Penghitung kemunculan kolom DHT11
+    htc1_count = 0  # Penghitung kemunculan kolom HTC-1
+    for header in headers:  # Iterasi setiap header yang terbaca
+        h = header.strip()  # Bersihkan spasi pada nama header
+        if not h:  # Lewati header kosong
+            continue  # Lanjut ke header berikutnya
+        low = h.lower()  # Normalisasi header ke huruf kecil
+        if 'timestamp' in low:  # Deteksi kolom waktu
+            if dht11_count == htc1_count:  # Timestamp pertama milik DHT11
+                unique_headers.append('Timestamp_DHT11')  # Namai timestamp DHT11
+                dht11_count += 1  # Tambah penghitung DHT11
+            else:  # Timestamp berikutnya milik HTC-1
+                unique_headers.append('Timestamp_HTC1')  # Namai timestamp HTC-1
+                htc1_count += 1  # Tambah penghitung HTC-1
+        elif 'temperatur' in low:  # Deteksi kolom suhu
+            if dht11_count > htc1_count:  # Suhu setelah timestamp DHT11
+                unique_headers.append('Temperature_DHT11')  # Namai suhu DHT11
+            else:  # Suhu setelah timestamp HTC-1
+                unique_headers.append('Temperature_HTC1')  # Namai suhu HTC-1
+        elif 'humidity' in low:  # Deteksi kolom kelembapan
+            if dht11_count > htc1_count:  # Kelembapan milik DHT11
+                unique_headers.append('Humidity_DHT11')  # Namai RH DHT11
+            else:  # Kelembapan milik HTC-1
+                unique_headers.append('Humidity_HTC1')  # Namai RH HTC-1
+        else:  # Header selain waktu, suhu, dan RH
+            unique_headers.append(h)  # Pertahankan nama asli header
+    data = pd.DataFrame(data_rows, columns=unique_headers)  # Bentuk DataFrame dari baris data
+    numeric_cols = ['Temperature_DHT11', 'Humidity_DHT11', 'Temperature_HTC1', 'Humidity_HTC1']  # Daftar kolom numerik kalibrasi
+    for col in numeric_cols:  # Iterasi kolom yang perlu dikonversi
+        if col in data.columns:  # Pastikan kolom tersedia
+            data[col] = pd.to_numeric(data[col], errors='coerce')  # Paksa numerik; galat menjadi NaN
+    return data  # Kembalikan DataFrame hasil loader
+pre_loader = get_sensor_data_fixed(raw_sheets['Pre-Calibration Data'].values.tolist())  # Terapkan loader ke sheet pra-kalibrasi
+post_loader = get_sensor_data_fixed(raw_sheets['Post-Calibration Data'].values.tolist())  # Terapkan loader ke sheet pasca-kalibrasi
+print('Kolom loader:', list(pre_loader.columns)[:6])  # Tampilkan enam kolom pertama hasil loader
+print('Baris loader pra/pasca:', len(pre_loader), '/', len(post_loader))  # Laporkan jumlah baris yang terbaca
 
-{\centering
-\fontsize{11pt}{13.8pt}\selectfont
-\begin{tabular}{@{}>{\centering\arraybackslash}p{1.19cm}@{}p{3.31cm}@{}>{\centering\arraybackslash}p{3.50cm}@{}>{\centering\arraybackslash}p{2cm}@{}>{\centering\arraybackslash}p{2.75cm}@{}}
-  \toprule
-  \multicolumn{1}{c}{\textbf{No.}}
-    & \multicolumn{1}{c}{\textbf{Nama pulau}}
-    & \multicolumn{1}{c}{\textbf{Kelurahan}}
-    & \multicolumn{1}{c}{\textbf{Luas (ha)}}
-    & \multicolumn{1}{c}{\textbf{Penguasaan}} \\
-  \specialrule{\lightrulewidth}{0pt}{0pt}
-   1 & Pulau Payung      & Pulau Tidung      & 20,86 & Pemprov DKI \\
-   2 & Pulau Tidung      &                   & 50,13 & Pemprov DKI \\
-   3 & Pulau Lancang     & Pulau Pari        & 15,13 & Pemprov DKI \\
-   4 & Pulau Pari        &                   & 41,32 & PT BPA \\
-   5 & Pulau Untung Jawa & Pulau Untung Jawa & 40,10 & Pemprov DKI \\
-   6 & Pulau Panggang    & Pulau Panggang    &  9,00 & Pemprov DKI \\
-   7 & Pulau Pramuka     &                   & 16,00 & Pemprov DKI \\
-   8 & Pulau Kelapa      & Pulau Kelapa      & 13,09 & Tidak ada data \\
-   9 & Pulau Kelapa Dua  &                   &  1,90 & Tidak ada data \\
-  10 & Pulau Harapan     & Pulau Harapan     &  6,70 & Pemprov DKI \\
-  11 & Pulau Sebira      &                   &  8,82 & Pemprov DKI \\
-  \bottomrule
-\end{tabular}\par}
+def find_col(df, *names):  # Cari kolom berdasarkan beberapa nama cadangan
+    cols = list(df.columns)  # Daftar nama kolom yang tersedia
+    for n in names:  # Iterasi atas kumpulan nilai
+        for c in cols:  # Iterasi atas kumpulan nilai
+            if str(c).strip().lower() == n.lower():  # Cek kondisi sebelum melanjutkan
+                return c  # Kembalikan hasil perhitungan
+    for n in names:  # Iterasi atas kumpulan nilai
+        for c in cols:  # Iterasi atas kumpulan nilai
+            if n.lower() in str(c).lower():  # Cek kondisi sebelum melanjutkan
+                return c  # Kembalikan hasil perhitungan
+    raise KeyError(f"Kolom {names} tidak ditemukan. Tersedia: {cols}")  # Lempar galat bila kolom tidak ada
+def parse_time(s):  # Parsing waktu, termasuk serial tangga Excel
+    out = pd.to_datetime(s, errors="coerce")  # Ubah nilai menjadi datetime
+    valid = out.dropna()  # Buang baris dengan nilai kosong
+    if len(valid) == 0 or valid.dt.year.min() < 2000 or valid.dt.year.max() > 2100:  # Cek kondisi sebelum melanjutkan
+        num = pd.to_numeric(s, errors="coerce")  # Konversi kolom menjadi numerik; galat → NaN
+        out = pd.to_datetime(num, unit="D", origin="1899-12-30", errors="coerce")  # Ubah nilai menjadi datetime
+    return out  # Kembalikan hasil perhitungan
+C_VOLT = find_col(main, "AC Voltage (V0)", "AC Voltage", "V0")  # Simpan nilai C_VOLT
+C_CURR = find_col(main, "AC Current (V1)", "AC Current", "V1")  # Simpan nilai C_CURR
+C_POW  = find_col(main, "AC Power (V2)", "AC Power", "V2")  # Simpan nilai C_POW
+C_PF   = find_col(main, "Cos Phi (V3)", "Cos Phi", "PF")  # Simpan nilai C_PF
+C_APP  = find_col(main, "Apparent Power (V4)", "Apparent Power", "V4")  # Simpan nilai C_APP
+C_ENER = find_col(main, "Total Energy (V5)", "Total Energy", "V5")  # Simpan nilai C_ENER
+C_FREQ = find_col(main, "Frequency (V6)", "Frequency", "V6")  # Simpan nilai C_FREQ
+C_REAC = find_col(main, "Reactive Power (V7)", "Reactive Power", "V7")  # Simpan nilai C_REAC
+C_TEMP = find_col(main, "Temperatur (V8)", "Temperature (V8)", "Temperatur")  # Simpan nilai C_TEMP
+C_HUM  = find_col(main, "Humidity (V9)", "Humidity")  # Simpan nilai C_HUM
+main["Timestamp"] = parse_time(main[find_col(main, "Timestamp", "Timestamp_DHT11")])  # Ubah kolom waktu menjadi datetime
+for c in [C_VOLT, C_CURR, C_POW, C_PF, C_APP, C_ENER, C_FREQ, C_REAC, C_TEMP, C_HUM]:  # Iterasi atas kumpulan nilai
+    main[c] = pd.to_numeric(main[c], errors="coerce")  # Konversi kolom menjadi numerik; galat → NaN
+schema = pd.DataFrame({  # Bangun tabel skema kolom yang dipakai
+    "peran": ["Waktu", "Tegangan", "Arus", "Daya aktif", "Faktor daya", "Daya tampak",  # Peran tiap kolom dalam analisis
+              "Energi total", "Frekuensi", "Daya reaktif", "Suhu", "Kelembapan"],  # Sambung daftar peran kolom
+    "kolom": ["Timestamp", C_VOLT, C_CURR, C_POW, C_PF, C_APP, C_ENER, C_FREQ, C_REAC, C_TEMP, C_HUM],  # Nama kolom sumber untuk tiap peran
+})  # Akhiri tabel skema
+schema["non-null"] = [int(main[c].notna().sum()) for c in schema["kolom"]]  # Hitung jumlah nilai valid tiap kolom
+display(schema)  # Tampilkan tabel skema di notebook
+print("Skema valid:", schema["non-null"].min() > 0)  # Cek bahwa setiap kolom memiliki data
+
+main = main.dropna(subset=["Timestamp"]).sort_values("Timestamp").reset_index(drop=True)  # Buang timestamp kosong, urutkan, reset indeks
+mask = (main["Timestamp"] >= START) & (main["Timestamp"] < pd.Timestamp(END) + pd.Timedelta(days=1))  # Mask jendela 3 Okt 2025 – 9 Mar 2026
+window = main.loc[mask].copy().reset_index(drop=True)  # Terapkan mask menjadi data jendela analisis
+COUNTS = {  # Kumpulkan jumlah baris untuk metadata
+    "main_total": int(len(main)),  # Jumlah seluruh baris Main
+    "window": int(len(window)),  # Jumlah baris dalam jendela analisis
+    "pre_raw": int(len(pre)),  # Jumlah baris mentah pra-kalibrasi
+    "post_raw": int(len(post)),  # Jumlah baris mentah pasca-kalibrasi
+}  # Akhiri penghitung baris
+print("Main seluruh:", COUNTS["main_total"], "| jendela:", COUNTS["window"])  # Laporkan jumlah baris Main dan jendela
+print("Rentang:", window["Timestamp"].min().date(), "->", window["Timestamp"].max().date())  # Laporkan rentang tanggal jendela
+print("Pra / pasca (baris mentah):", COUNTS["pre_raw"], "/", COUNTS["post_raw"])  # Laporkan jumlah baris mentah pra/pasca
+assert len(window) > 0, 'Jendela analisis kosong — periksa parsing Timestamp.'  # Pastikan jendela analisis tidak kosong
+
+main_rows = raw_sheets['Main'].values.tolist()  # Ambil baris mentah sheet Main
+main_header_row = [str(v).strip() for v in main_rows[0]]  # Header sheet Main ada di baris pertama
+idx_temp = next(i for i, v in enumerate(main_header_row) if 'Temperatur (V8)' in v)  # Temukan indeks kolom J (Temperatur V8)
+idx_hum = next(i for i, v in enumerate(main_header_row) if 'Humidity (V9)' in v)  # Temukan indeks kolom K (Humidity V9)
+main_jk = pd.DataFrame({  # Bangun tabel khusus suhu dan kelembapan
+    'Timestamp': [r[0] for r in main_rows[1:]],  # Kolom pertama sebagai teks waktu
+    'Temperature': pd.to_numeric([r[idx_temp] for r in main_rows[1:]], errors='coerce'),  # Kolom J sebagai suhu numerik
+    'Humidity': pd.to_numeric([r[idx_hum] for r in main_rows[1:]], errors='coerce'),  # Kolom K sebagai kelembapan numerik
+})  # Akhiri tabel Main J/K
+main_jk['Timestamp'] = parse_time(main_jk['Timestamp'])  # Parsing waktu termasuk serial tanggal Excel
+main_jk = main_jk.dropna(subset=['Timestamp', 'Temperature', 'Humidity']).copy()  # Buang baris dengan nilai tidak lengkap
+main_jk['Hour'] = main_jk['Timestamp'].dt.hour  # Ekstrak jam dalam hari
+mask_jk = (main_jk['Timestamp'] >= START) & (main_jk['Timestamp'] < pd.Timestamp(END) + pd.Timedelta(days=1))  # Mask jendela analisis 3 Okt 2025 sampai 9 Mar 2026
+main_jk = main_jk.loc[mask_jk].copy().reset_index(drop=True)  # Terapkan mask dan reset indeks
+print('Baris Main J/K:', len(main_jk), '| rentang jam:', main_jk['Hour'].min(), '-', main_jk['Hour'].max())  # Laporkan cakupan data utama
+
+p_all = window[C_POW].dropna()  # Buang baris dengan nilai kosong
+artifact_share = float((p_all <= POWER_STANDBY).mean() * 100)  # Persentase bacaan daya <= 0,5 W
+band_labels = ["<=0,5 W", "0,5-25 W", "25-65 W", "65-99 W", ">=99 W"]  # Label pita daya aktif
+bands = pd.cut(p_all, bins=[-np.inf, 0.5, 25, 65, 99, np.inf], labels=band_labels)  # Kelompokkan nilai ke dalam pita daya
+band_counts = bands.value_counts().reindex(band_labels).fillna(0).astype(int)  # Hitung frekuensi tiap kategori
+fig, ax = plt.subplots(figsize=(9, 4.6))  # Buat figure dan panel
+bars = ax.bar(band_labels, band_counts.values, color=[C["standby"], C["ekonomis"], C["normal"], C["warm"], C["boros"]])  # Gambar diagram batang
+for bar, n in zip(bars, band_counts.values):  # Iterasi atas kumpulan nilai
+    ax.text(bar.get_x() + bar.get_width() / 2, n, f"{n:,}\n({n / len(p_all) * 100:.1f}%)",  # Tambah anotasi nilai pada plot
+            ha="center", va="bottom", fontsize=9)  # Sambung gaya teks anotasi
+ax.set_title("Distribusi dan karakteristik data energi listrik (a)")  # Atur judul panel plot
+ax.set_xlabel("Pita daya aktif (W)")  # Atur label sumbu-x
+ax.set_ylabel("Jumlah bacaan")  # Atur label sumbu-y
+ax.set_ylim(0, band_counts.max() * 1.18)  # Atur batas sumbu-y
+ax.legend(["Referensi: 62,41% bacaan <= 0,5 W"], loc="upper right")  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_a"] = fig  # Daftarkan figure ke registry ekspor
+print(f"Bacaan <= 0,5 W: {artifact_share:.2f}% (referensi final {ARTIFACT_PCT:.2f}%). "  # Cetak ringkasan ke konsol
+      "Bacaan ini dipertahankan sebagai STANDBY.")  # Sambung keterangan status STANDBY
+
+daily = window.set_index("Timestamp")[[C_VOLT, C_CURR, C_POW, C_PF, C_TEMP, C_HUM]].resample("D").median()  # Jadikan kolom waktu sebagai indeks
+specs = [  # Spesifikasi panel deret waktu
+    (C_VOLT, "Tegangan (V)", C["volt"]), (C_CURR, "Arus (A)", C["curr"]),  # Konfigurasi panel: kolom, label, dan warna
+    (C_POW, "Daya aktif (W)", C["power"]), (C_PF, "Faktor daya", C["pf"]),  # Konfigurasi panel: kolom, label, dan warna
+    (C_TEMP, "Suhu DHT11 (°C)", C["temp"]), (C_HUM, "Kelembapan DHT11 (%)", C["hum"]),  # Konfigurasi panel: kolom, label, dan warna
+]  # Akhiri kumpulan nilai
+fig, axs = plt.subplots(3, 2, figsize=(15, 11), sharex=True)  # Buat figure dan panel
+for ax, (col, label, color) in zip(axs.ravel(), specs):  # Iterasi atas kumpulan nilai
+    ax.plot(window["Timestamp"], window[col], color=color, alpha=0.16, lw=0.6)  # Gambar garis pada panel
+    ax.plot(daily.index, daily[col], color=color, lw=1.8, label="median harian")  # Gambar garis pada panel
+    ax.set_title(label)  # Atur judul panel plot
+    ax.set_ylabel(label.split("(")[0].strip())  # Atur label sumbu-y
+    ax.legend(loc="upper right")  # Tampilkan legenda plot
+    ax.grid(alpha=0.3)  # Atur grid panel
+for ax in axs[-1]:  # Iterasi atas kumpulan nilai
+    ax.set_xlabel("Tanggal")  # Atur label sumbu-x
+fig.suptitle("Distribusi dan karakteristik data energi listrik (b)", y=0.995, fontsize=15, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_b"] = fig  # Daftarkan figure ke registry ekspor
+
+pf_all = window[C_PF].dropna()  # Buang baris dengan nilai kosong
+fig, axs = plt.subplots(1, 2, figsize=(14, 5))  # Buat figure dan panel
+sns.histplot(p_all[p_all > POWER_STANDBY], bins=60, color=C["power"], ax=axs[0], kde=True)  # Plot histogram kepadatan
+for x, lab in [(0.5, "0,5 W"), (25, "25 W"), (65, "65 W"), (99, "99 W")]:  # Iterasi atas kumpulan nilai
+    axs[0].axvline(x, color="gray", ls="--", lw=1.2)  # Tambah garis vertikal bantu
+    axs[0].text(x, axs[0].get_ylim()[1] * 0.92, lab, rotation=90, fontsize=8, color="dimgray")  # Anotasi label ambang pada panel daya
+axs[0].set_title("Daya aktif (W)")  # Atur judul panel plot
+axs[0].set_xlabel("Daya aktif (W)")  # Atur label sumbu-x
+axs[0].set_ylabel("Frekuensi")  # Atur label sumbu-y
+sns.histplot(pf_all, bins=50, color=C["pf"], ax=axs[1], kde=True)  # Plot histogram kepadatan
+axs[1].axvline(PF_BAD, color=C["hot"], ls="--", lw=2, label=f"PF_BAD = {PF_BAD}")  # Tambah garis vertikal bantu
+axs[1].set_title("Cos phi")  # Atur judul panel plot
+axs[1].set_xlabel("Cos phi")  # Atur label sumbu-x
+axs[1].set_ylabel("Frekuensi")  # Atur label sumbu-y
+axs[1].legend()  # Tampilkan legenda plot
+fig.suptitle("Distribusi dan karakteristik data energi listrik (c)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_c"] = fig  # Daftarkan figure ke registry ekspor
+
+hourly = window.copy()  # Salin data agar tidak mengubah sumber
+hourly["Jam"] = hourly["Timestamp"].dt.hour  # Salinan data dengan kolom jam
+fig, axs = plt.subplots(1, 2, figsize=(15, 5))  # Buat figure dan panel
+sns.boxplot(data=hourly, x="Jam", y=C_TEMP, color=C["temp"], ax=axs[0], showfliers=False)  # Plot kotak sebaran
+sns.stripplot(data=hourly, x="Jam", y=C_TEMP, color="black", alpha=0.12, size=2, ax=axs[0])  # Plot titik individu
+axs[0].set_title("Suhu (°C)")  # Atur judul panel plot
+axs[0].set_xlabel("Jam (0–23)")  # Atur label sumbu-x
+axs[0].set_ylabel("Suhu DHT11 (°C)")  # Atur label sumbu-y
+sns.violinplot(data=hourly, x="Jam", y=C_POW, color=C["power"], ax=axs[1], inner="quartile", cut=0)  # Plot sebaran violin
+axs[1].set_title("Daya aktif (W)")  # Atur judul panel plot
+axs[1].set_xlabel("Jam (0–23)")  # Atur label sumbu-x
+axs[1].set_ylabel("Daya aktif (W)")  # Atur label sumbu-y
+fig.suptitle("Distribusi suhu dan kelembapan pasca-kalibrasi", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_suhu_dan_kelembapan_pasca-kalibrasi"] = fig  # Daftarkan figure ke registry ekspor
+
+num_cols = [C_VOLT, C_CURR, C_POW, C_PF, C_APP, C_FREQ, C_REAC, C_TEMP, C_HUM]  # Kolom numerik untuk matriks korelasi
+short = ["V", "I", "P", "PF", "S", "f", "Q", "T", "RH"]  # Singkatan nama variabel pada heatmap
+corr = window[num_cols].corr()  # Hitung matriks korelasi Pearson
+corr.index, corr.columns = short, short  # Matriks korelasi Pearson
+fig, ax = plt.subplots(figsize=(9.5, 8))  # Buat figure dan panel
+sns.heatmap(corr, annot=True, fmt=".2f", cmap="vlag", center=0, square=True,  # Plot peta panas
+            linewidths=0.5, ax=ax, cbar_kws={"shrink": 0.8, "label": "korelasi Pearson"})  # Sambung label legenda
+ax.set_title("Distribusi dan karakteristik data energi listrik (d)")  # Atur judul panel plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_d"] = fig  # Daftarkan figure ke registry ekspor
+
+scatter_df = window[[C_POW, C_PF, C_VOLT]].dropna()  # Buang baris dengan nilai kosong
+scatter_df = scatter_df[scatter_df[C_POW] > POWER_STANDBY].copy()  # Salin data agar tidak mengubah sumber
+status_labels = scatter_df.apply(  # Terapkan fungsi ke tiap baris/kolom
+    lambda r: classify_energy(r[C_POW], r[C_VOLT], r[C_PF]), axis=1)  # Terapkan klasifikasi energi ke tiap baris
+fig, ax = plt.subplots(figsize=(10, 6))  # Buat figure dan panel
+for status, color in zip(STATUS_ORDER, [C[s.lower()] for s in STATUS_ORDER]):  # Iterasi atas kumpulan nilai
+    m = (status_labels == status).values  # Metrik/rata-rata sementara
+    if m.any():  # Cek kondisi sebelum melanjutkan
+        ax.scatter(scatter_df[C_POW][m], scatter_df[C_PF][m], s=14, alpha=0.45,  # Gambar titik sebar
+                   color=color, label=f"{status} (n={m.sum():,})")  # Sambung label legenda
+ax.axvline(POWER_ECON, color=C["ekonomis"], ls="--", lw=1.3)  # Tambah garis vertikal bantu
+ax.axvline(POWER_NORMAL, color=C["boros"], ls="--", lw=1.3)  # Tambah garis vertikal bantu
+ax.axhline(PF_BAD, color=C["hot"], ls=":", lw=1.4)  # Tambah garis horizontal bantu
+ax.set_xlim(-2, 110)  # Atur batas sumbu-x
+ax.set_title("Distribusi dan karakteristik data energi listrik (e)")  # Atur judul panel plot
+ax.set_xlabel("Daya aktif (W)")  # Atur label sumbu-x
+ax.set_ylabel("Cos phi")  # Atur label sumbu-y
+ax.legend(title="Status", ncol=2)  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_e"] = fig  # Daftarkan figure ke registry ekspor
+
+fig, axs = plt.subplots(2, 1, figsize=(14, 7), sharex=True)  # Buat figure dua panel deret waktu
+axs[0].plot(main_jk['Timestamp'], main_jk['Temperature'], color=C['temp'], lw=0.8, alpha=0.75)  # Gambar deret waktu suhu
+axs[0].axhline(24, color=C['cold'], ls='--', lw=1.4, label='Batas dingin 24 C')  # Tambah garis batas dingin 24 C
+axs[0].axhline(28, color=C['warm'], ls='--', lw=1.4, label='Batas hangat 28 C')  # Tambah garis batas hangat 28 C
+axs[0].set_ylabel('Suhu (C)')  # Atur label sumbu-y suhu
+axs[0].legend(loc='upper right')  # Tampilkan legenda panel suhu
+axs[1].plot(main_jk['Timestamp'], main_jk['Humidity'], color=C['hum'], lw=0.8, alpha=0.75)  # Gambar deret waktu kelembapan
+axs[1].axhline(50, color=C['comfortable'], ls='--', lw=1.4, label='Batas kering 50 persen')  # Tambah garis batas kering 50 persen
+axs[1].axhline(70, color=C['cool'], ls='--', lw=1.4, label='Batas lembap 70 persen')  # Tambah garis batas lembap 70 persen
+axs[1].set_ylabel('Kelembapan (persen)')  # Atur label sumbu-y kelembapan
+axs[1].set_xlabel('Waktu')  # Atur label sumbu-x waktu
+axs[1].legend(loc='upper right')  # Tampilkan legenda panel kelembapan
+fig.suptitle('Distribusi suhu dan kelembapan pasca-kalibrasi (g)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['distribusi_suhu_dan_kelembapan_pasca-kalibrasi_g'] = fig  # Daftarkan figure ke registry ekspor
+
+import inspect  # Deteksi nama argumen label boxplot antarversi Matplotlib
+from matplotlib.axes import Axes  # Kelas Axes untuk memeriksa signature boxplot
+_BOX_LABEL_KW = 'tick_labels' if 'tick_labels' in inspect.signature(Axes.boxplot).parameters else 'labels'  # Kompatibilitas label boxplot
+fig, axs = plt.subplots(2, 2, figsize=(14, 10))  # Buat figure empat panel distribusi
+sns.histplot(main_jk['Temperature'], bins=30, color=C['temp'], ax=axs[0, 0])  # Histogram distribusi suhu
+for x, lab in [(24, '24 C'), (28, '28 C')]:  # Iterasi batas suhu pada histogram
+    axs[0, 0].axvline(x, color='dimgray', ls='--', lw=1.2)  # Garis batas suhu
+    axs[0, 0].text(x, axs[0, 0].get_ylim()[1] * 0.92, lab, fontsize=8)  # Anotasi label batas suhu
+axs[0, 0].set_title('Distribusi frekuensi suhu')  # Judul panel histogram suhu
+sns.histplot(main_jk['Humidity'], bins=30, color=C['hum'], ax=axs[0, 1])  # Histogram distribusi kelembapan
+for x, lab in [(50, '50 persen'), (70, '70 persen')]:  # Iterasi batas kelembapan pada histogram
+    axs[0, 1].axvline(x, color='dimgray', ls='--', lw=1.2)  # Garis batas kelembapan
+    axs[0, 1].text(x, axs[0, 1].get_ylim()[1] * 0.92, lab, fontsize=8)  # Anotasi label batas kelembapan
+axs[0, 1].set_title('Distribusi frekuensi kelembapan')  # Judul panel histogram kelembapan
+axs[1, 0].scatter(main_jk['Temperature'], main_jk['Humidity'], s=12, alpha=0.35, color=C['temp'])  # Sebar hubungan suhu dan kelembapan
+axs[1, 0].set_xlabel('Suhu (C)')  # Label sumbu-x sebaran
+axs[1, 0].set_ylabel('Kelembapan (persen)')  # Label sumbu-y sebaran
+axs[1, 0].set_title('Hubungan suhu dan kelembapan')  # Judul panel sebaran
+axs[1, 1].boxplot([main_jk['Temperature'], main_jk['Humidity']], **{_BOX_LABEL_KW: ['Suhu (C)', 'RH (persen)']})  # Boxplot gabungan suhu dan kelembapan
+axs[1, 1].set_title('Boxplot gabungan suhu dan kelembapan')  # Judul panel boxplot
+fig.suptitle('Distribusi suhu dan kelembapan pasca-kalibrasi (h)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['distribusi_suhu_dan_kelembapan_pasca-kalibrasi_h'] = fig  # Daftarkan figure ke registry ekspor
+
+hourly_jk = main_jk.groupby('Hour')[['Temperature', 'Humidity']].agg(['mean', 'std'])  # Rata-rata dan simpangan tiap jam
+hours = hourly_jk.index.to_numpy()  # Ambil daftar jam yang tersedia
+fig, axs = plt.subplots(2, 2, figsize=(15, 9))  # Buat figure empat panel analisis temporal
+axs[0, 0].errorbar(hours, hourly_jk[('Temperature', 'mean')], yerr=hourly_jk[('Temperature', 'std')], fmt='o-', color=C['temp'], capsize=4)  # Plot suhu rata-rata dengan simpangan
+axs[0, 0].axhline(24, color=C['cold'], ls='--', lw=1.2)  # Garis batas dingin
+axs[0, 0].axhline(28, color=C['warm'], ls='--', lw=1.2)  # Garis batas hangat
+axs[0, 0].set_title('Rata-rata suhu per jam')  # Judul panel suhu per jam
+axs[0, 1].errorbar(hours, hourly_jk[('Humidity', 'mean')], yerr=hourly_jk[('Humidity', 'std')], fmt='s-', color=C['hum'], capsize=4)  # Plot kelembapan rata-rata dengan simpangan
+axs[0, 1].axhline(50, color=C['comfortable'], ls='--', lw=1.2)  # Garis batas kering
+axs[0, 1].axhline(70, color=C['cool'], ls='--', lw=1.2)  # Garis batas lembap
+axs[0, 1].set_title('Rata-rata kelembapan per jam')  # Judul panel kelembapan per jam
+def time_bucket(h):  # Petakan jam numerik menjadi kategori waktu
+    if h < 6:  # Rentang 00 sampai 06
+        return 'Malam (00-06)'  # Kategori malam
+    if h < 12:  # Rentang 06 sampai 12
+        return 'Pagi (06-12)'  # Kategori pagi
+    if h < 18:  # Rentang 12 sampai 18
+        return 'Siang (12-18)'  # Kategori siang
+    return 'Sore/Malam (18-24)'  # Rentang 18 sampai 24
+main_jk['TimeCategory'] = main_jk['Hour'].apply(time_bucket)  # Tambah kolom kategori waktu
+cat_order = ['Pagi (06-12)', 'Siang (12-18)', 'Sore/Malam (18-24)', 'Malam (00-06)']  # Urutan kategori waktu pada boxplot
+sns.boxplot(data=main_jk, x='TimeCategory', y='Temperature', order=cat_order, color=C['temp'], ax=axs[1, 0])  # Boxplot suhu per kategori waktu
+axs[1, 0].set_title('Distribusi suhu per kategori waktu')  # Judul panel boxplot suhu
+sns.boxplot(data=main_jk, x='TimeCategory', y='Humidity', order=cat_order, color=C['hum'], ax=axs[1, 1])  # Boxplot kelembapan per kategori waktu
+axs[1, 1].set_title('Distribusi kelembapan per kategori waktu')  # Judul panel boxplot kelembapan
+fig.suptitle('Distribusi suhu dan kelembapan pasca-kalibrasi (i)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['distribusi_suhu_dan_kelembapan_pasca-kalibrasi_i'] = fig  # Daftarkan figure ke registry ekspor
+
+def cal_pair(df):  # Pasangan kalibrasi DHT11 (sensor) vs HTC-1 (referensi): t_dht, t_ref, h_dht, h_ref
+    td = find_col(df, "Temperatur DHT11 (°C)", "Temperature_DHT11", "Temperatur DHT11")  # Kolom suhu DHT11
+    th = find_col(df, "Temperatur HTC-1 (°C)", "Temperature_HTC1", "Temperatur HTC1")  # Kolom suhu referensi HTC-1
+    hd = find_col(df, "Humidity DHT11 (%)", "Humidity_DHT11", "Humidity DHT11")  # Kolom kelembapan DHT11
+    hh = find_col(df, "Humidity HTC-1 (%)", "Humidity_HTC1", "Humidity HTC1")  # Kolom kelembapan referensi HTC-1
+    out = df[[td, th, hd, hh]].copy()  # Salin data agar tidak mengubah sumber
+    out.columns = ["t_dht", "t_ref", "h_dht", "h_ref"]  # Standarkan nama kolom pasangan kalibrasi
+    return out.apply(pd.to_numeric, errors="coerce").dropna()  # Kembalikan hasil perhitungan
+pre_p, post_p = cal_pair(pre), cal_pair(post)  # Pasangan bersih pra-kalibrasi
+COUNTS["pre_pairs"], COUNTS["post_pairs"] = int(len(pre_p)), int(len(post_p))  # Simpan jumlah baris untuk metadata
+print("Pasangan bersih — pra:", COUNTS["pre_pairs"], "(target", N_PRE, ") | pasca:", COUNTS["post_pairs"], "(target", N_POST, ")")  # Cetak ringkasan ke konsol
+display(post_p.head())  # Tampilkan tabel di notebook
+
+kpi_final = pd.DataFrame({  # Bangun tabel DataFrame
+    "Metrik": ["MAE suhu (°C)", "MAE RH (%)", "Bias suhu (°C)", "Bias RH (%)",  # Daftar metrik pada tabel KPI final
+               "R² suhu (korelasi)", "R² RH (korelasi)", "Jumlah titik"],  # Lanjut daftar metrik KPI
+    "Pra": [f"{MAE_TEMP_PRE:.4f}", f"{MAE_RH_PRE:.4f}", f"{BIAS_TEMP_PRE:+.2f}",  # Nilai KPI pra-kalibrasi (dari konstanta final)
+            f"{BIAS_RH_PRE:+.2f}", "-", "-", N_PRE],  # Sambung nilai KPI pra-kalibrasi
+    "Pasca": [f"{MAE_TEMP_POST:.4f}", f"{MAE_RH_POST:.4f}", "-", "-",  # Nilai KPI pasca-kalibrasi (dari konstanta final)
+              f"{R2_TEMP_POST:.3f}", f"{R2_RH_POST:.3f}", N_POST],  # Sambung nilai KPI pasca-kalibrasi
+})  # Akhiri kumpulan nilai
+display(kpi_final.style.set_caption("KPI final — angka terverifikasi (terkunci)"))  # Tampilkan tabel di notebook
+rows = []  # Kumpulan baris tabel
+for period, frame in [("Pra", pre_p), ("Pasca", post_p)]:  # Iterasi atas kumpulan nilai
+    for var, key in [("Suhu", "t"), ("RH", "h")]:  # Iterasi atas kumpulan nilai
+        m = calibration_metrics(frame[f"{key}_dht"], frame[f"{key}_ref"])  # Metrik/rata-rata sementara
+        rows.append({"Periode": period, "Variabel": var, "n": m["n"],  # Tambahkan entri ke daftar
+                     "Bias": round(m["bias"], 4), "MAE": round(m["mae"], 4),  # Simpan bias hasil hitung ulang
+                     "RMSE": round(m["rmse"], 4), "R2": round(m["r2"], 4),  # Simpan RMSE hasil hitung ulang
+                     "CORREL": round(m["correl"], 4)})  # Simpan korelasi hasil hitung ulang
+kpi_comp = pd.DataFrame(rows)  # Bangun tabel DataFrame
+display(kpi_comp.style.set_caption("KPI dihitung ulang dari sheet saat notebook dijalankan"))  # Tampilkan tabel di notebook
+print(f"Regresi suhu : terkoreksi = {CAL_TEMP_SLOPE} x DHT11 {CAL_TEMP_INTERCEPT:+.3f} °C")  # Cetak ringkasan ke konsol
+print(f"Regresi RH   : terkoreksi = {CAL_RH_SLOPE} x DHT11 {CAL_RH_INTERCEPT:+.3f} %")  # Cetak ringkasan ke konsol
+print("R² pasca 0,828 / 0,964 hanya dilaporkan sebagai korelasi; MAE adalah metrik utama.")  # Cetak ringkasan ke konsol
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6))  # Buat figure dan panel
+panels = [  # Konfigurasi panel scatter kalibrasi
+    (axs[0], "t_dht", "t_ref", CAL_TEMP_SLOPE, CAL_TEMP_INTERCEPT, "Suhu (°C)", "t"),  # Konfigurasi panel kalibrasi
+    (axs[1], "h_dht", "h_ref", CAL_RH_SLOPE, CAL_RH_INTERCEPT, "Kelembapan (%)", "h"),  # Konfigurasi panel kalibrasi
+]  # Akhiri kumpulan nilai
+for ax, xk, yk, slope, intercept, unit, key in panels:  # Iterasi atas kumpulan nilai
+    ax.scatter(pre_p[xk], pre_p[yk], s=28, color=C["pre"], edgecolor="dimgray",  # Gambar titik sebar
+               linewidth=0.5, alpha=0.85, label=f"Pra (n={N_PRE})")  # Sambung label legenda
+    ax.scatter(post_p[xk], post_p[yk], s=34, color=C["post"], edgecolor="white",  # Gambar titik sebar
+               linewidth=0.6, alpha=0.9, label=f"Pasca (n={N_POST})")  # Sambung label legenda
+    lo = min(pre_p[xk].min(), post_p[xk].min()) - 1  # Batas bawah rentang
+    hi = max(pre_p[xk].max(), post_p[xk].max()) + 1  # Batas atas rentang
+    xs = np.linspace(lo, hi, 100)  # Buat grid nilai linier
+    ax.plot(xs, xs, "k--", lw=1.3, label="identitas y = x")  # Gambar garis pada panel
+    ax.plot(xs, slope * xs + intercept, color=C["hot"], lw=2.2,  # Gambar garis pada panel
+            label=f"kalibrasi: {slope}·x {intercept:+.3f}")  # Sambung label legenda
+    ax.set_xlabel(f"DHT11 {unit}")  # Atur label sumbu-x
+    ax.set_ylabel(f"HTC-1 {unit}")  # Atur label sumbu-y
+    ax.set_title("Suhu (°C)" if key == "t" else "Kelembapan (%)")  # Atur judul panel plot
+    ax.legend(loc="upper left")  # Tampilkan legenda plot
+fig.suptitle("Efektivitas kalibrasi sensor DHT11 (a)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["efektivitas_kalibrasi_sensor_dht11_a"] = fig  # Daftarkan figure ke registry ekspor
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 5))  # Buat figure dan panel
+for ax, key, unit, title in [  # Iterasi atas daftar konfigurasi panel
+    (axs[0], "t", "°C", "Suhu (°C)"),  # Konfigurasi panel kalibrasi
+    (axs[1], "h", "%", "Kelembapan (%)"),  # Konfigurasi panel kalibrasi
+]:  # Akhiri daftar konfigurasi panel
+    sns.histplot(pre_p[f"{key}_dht"] - pre_p[f"{key}_ref"], bins=18,  # Plot histogram kepadatan
+                 color=C["pre"], alpha=0.75, kde=True, stat="density",  # Sambung warna atau peta warna
+                 label="Pra", ax=ax)  # Sambung label legenda
+    sns.histplot(post_p[f"{key}_dht"] - post_p[f"{key}_ref"], bins=18,  # Plot histogram kepadatan
+                 color=C["post"], alpha=0.75, kde=True, stat="density",  # Sambung warna atau peta warna
+                 label="Pasca", ax=ax)  # Sambung label legenda
+    ax.axvline(0, color="black", lw=1.2, ls=":")  # Tambah garis vertikal bantu
+    ax.set_title(title)  # Atur judul panel plot
+    ax.set_xlabel(f"Selisih ({unit})")  # Atur label sumbu-x
+    ax.set_ylabel("Kerapatan")  # Atur label sumbu-y
+    ax.legend()  # Tampilkan legenda plot
+fig.suptitle("Efektivitas kalibrasi sensor DHT11 (b)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["efektivitas_kalibrasi_sensor_dht11_b"] = fig  # Daftarkan figure ke registry ekspor
+
+def pair_time(df):  # Definisikan fungsi pair_time
+    tcol = find_col(df, "Timestamp (DHT11)", "Timestamp_DHT11", "Timestamp")  # Kolom timestamp pasangan kalibrasi
+    tt = parse_time(df[tcol])  # Waktu pembacaan pasangan
+    if tt.notna().sum() == 0:  # Cek kondisi sebelum melanjutkan
+        tt = pd.Series(np.arange(len(df)), index=df.index)  # Buat deret indeks
+    return tt  # Kembalikan hasil perhitungan
+pre_t, post_t = pair_time(pre), pair_time(post)  # Ambil waktu pasangan pra dan pasca
+fig, axs = plt.subplots(2, 1, figsize=(14, 7))  # Buat figure dan panel
+for ax, tt, dd, title in [  # Iterasi atas daftar konfigurasi panel
+    (axs[0], pre_t, pre_p, "Pra"),  # Konfigurasi panel kalibrasi
+    (axs[1], post_t, post_p, "Pasca"),  # Konfigurasi panel kalibrasi
+]:  # Akhiri daftar konfigurasi panel
+    ax.plot(tt, dd.t_dht - dd.t_ref, marker="o", ms=3, lw=1, color=C["temp"], label="Delta suhu (°C)")  # Gambar garis pada panel
+    ax.plot(tt, dd.h_dht - dd.h_ref, marker="s", ms=3, lw=1, color=C["hum"], label="Delta RH (%)")  # Gambar garis pada panel
+    ax.axhline(0, color="black", lw=1, alpha=0.6)  # Tambah garis horizontal bantu
+    ax.set_title(title)  # Atur judul panel plot
+    ax.set_ylabel("DHT11 - HTC-1")  # Atur label sumbu-y
+    ax.legend(ncol=2)  # Tampilkan legenda plot
+axs[-1].set_xlabel("Waktu pembacaan")  # Atur label sumbu-x
+fig.suptitle("Efektivitas kalibrasi sensor DHT11 (c)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["efektivitas_kalibrasi_sensor_dht11_c"] = fig  # Daftarkan figure ke registry ekspor
+
+def bland_altman(ax, a, b, title, color, unit):  # Definisikan fungsi bland_altman
+    a, b = np.asarray(a, float), np.asarray(b, float)  # Konversi input menjadi array NumPy bertipe float
+    d, m = a - b, (a + b) / 2  # Selisih antara dua nilai/sampel
+    bias, sd = d.mean(), d.std(ddof=1)  # Rata-rata selisih (bias)
+    lo, hi = bias - 1.96 * sd, bias + 1.96 * sd  # Batas bawah rentang
+    ax.scatter(m, d, s=32, color=color, alpha=0.8, edgecolor="white", linewidth=0.5)  # Gambar titik sebar
+    ax.axhline(bias, color=color, lw=2, label=f"bias {bias:+.3f} {unit}")  # Tambah garis horizontal bantu
+    ax.axhline(lo, color=color, ls="--", lw=1.2, label=f"LoA {lo:.2f} / {hi:.2f}")  # Tambah garis horizontal bantu
+    ax.axhline(hi, color=color, ls="--", lw=1.2)  # Tambah garis horizontal bantu
+    ax.axhline(0, color="black", lw=1, alpha=0.5)  # Tambah garis horizontal bantu
+    ax.fill_between([m.min(), m.max()], lo, hi, color=color, alpha=0.07)  # Isi area di bawah fungsi keanggotaan
+    ax.set_xlabel(f"Rata-rata ({unit})")  # Atur label sumbu-x
+    ax.set_ylabel(f"Selisih ({unit})")  # Atur label sumbu-y
+    ax.set_title(title)  # Atur judul panel plot
+    ax.legend(loc="upper right")  # Tampilkan legenda plot
+fig, axs = plt.subplots(2, 2, figsize=(14, 10))  # Buat figure dan panel
+bland_altman(axs[0, 0], pre_p.t_dht, pre_p.t_ref, "Pra — Suhu", C["pre"], "°C")  # Plot Bland–Altman untuk pasangan pengukuran
+bland_altman(axs[0, 1], pre_p.h_dht, pre_p.h_ref, "Pra — RH", C["pre"], "%")  # Plot Bland–Altman untuk pasangan pengukuran
+bland_altman(axs[1, 0], post_p.t_dht, post_p.t_ref, "Pasca — Suhu", C["post"], "°C")  # Plot Bland–Altman untuk pasangan pengukuran
+bland_altman(axs[1, 1], post_p.h_dht, post_p.h_ref, "Pasca — RH", C["post"], "%")  # Plot Bland–Altman untuk pasangan pengukuran
+fig.suptitle("Efektivitas kalibrasi sensor DHT11 (d)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["efektivitas_kalibrasi_sensor_dht11_d"] = fig  # Daftarkan figure ke registry ekspor
+
+fig, ax = plt.subplots(figsize=(9, 5))  # Buat figure dan panel
+labels = ["MAE suhu (°C)", "MAE RH (%)"]  # Label metrik pada sumbu kategori
+pre_v = [MAE_TEMP_PRE, MAE_RH_PRE]  # Nilai MAE pra-kalibrasi
+post_v = [MAE_TEMP_POST, MAE_RH_POST]  # Nilai MAE pasca-kalibrasi
+x = np.arange(2)  # Buat deret indeks
+w = 0.34  # Lebar batang histogram
+ax.bar(x - w / 2, pre_v, w, color=C["pre"], edgecolor="dimgray", label="Pra")  # Gambar diagram batang
+ax.bar(x + w / 2, post_v, w, color=C["post"], edgecolor="dimgray", label="Pasca")  # Gambar diagram batang
+for i in range(2):  # Iterasi atas kumpulan nilai
+    ax.text(x[i] - w / 2, pre_v[i], f"{pre_v[i]:.4f}", ha="center", va="bottom", fontsize=9)  # Tambah anotasi nilai pada plot
+    ax.text(x[i] + w / 2, post_v[i], f"{post_v[i]:.4f}", ha="center", va="bottom", fontsize=9)  # Tambah anotasi nilai pada plot
+    improvement = (1 - post_v[i] / pre_v[i]) * 100  # Persentase penurunan MAE
+    ax.text(x[i], max(pre_v[i], post_v[i]) * 1.06, f"-{improvement:.1f}%",  # Tambah anotasi nilai pada plot
+            ha="center", fontsize=10, color=C["hot"], fontweight="bold")  # Sambung warna atau peta warna
+ax.set_xticks(x)  # Atur posisi tick sumbu-x
+ax.set_xticklabels(labels)  # Atur label tick sumbu-x
+ax.set_ylabel("MAE")  # Atur label sumbu-y
+ax.set_ylim(0, max(pre_v) * 1.22)  # Atur batas sumbu-y
+ax.set_title("Efektivitas kalibrasi sensor DHT11 (e)")  # Atur judul panel plot
+ax.legend()  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["efektivitas_kalibrasi_sensor_dht11_e"] = fig  # Daftarkan figure ke registry ekspor
+
+metric_rows = []  # Kumpulkan baris metrik kalibrasi
+for period, frame in [('Pra', pre_p), ('Pasca', post_p)]:  # Iterasi periode kalibrasi
+    for key, unit in [('t', 'Suhu'), ('h', 'RH')]:  # Iterasi variabel suhu dan RH
+        m = calibration_metrics(frame[f'{key}_dht'], frame[f'{key}_ref'])  # Hitung metrik pasangan DHT11 dan HTC-1
+        metric_rows.append({'Periode': period, 'Variabel': unit, 'MAE': m['mae'], 'R2': m['r2'], 'Bias': m['bias']})  # Simpan metrik ke daftar baris
+cal_metrics = pd.DataFrame(metric_rows)  # Bangun tabel metrik kalibrasi
+fig, axs = plt.subplots(1, 3, figsize=(17, 5))  # Buat tiga panel efektivitas kalibrasi
+for ax, col, title in [(axs[0], 'MAE', 'MAE'), (axs[1], 'R2', 'R2 sebagai korelasi'), (axs[2], 'Bias', 'Bias absolut')]:  # Iterasi konfigurasi tiga panel
+    pre_val = cal_metrics.loc[cal_metrics['Periode'] == 'Pra', col].abs().values if col == 'Bias' else cal_metrics.loc[cal_metrics['Periode'] == 'Pra', col].values  # Ambil nilai pra-kalibrasi
+    post_val = cal_metrics.loc[cal_metrics['Periode'] == 'Pasca', col].abs().values if col == 'Bias' else cal_metrics.loc[cal_metrics['Periode'] == 'Pasca', col].values  # Ambil nilai pasca-kalibrasi
+    xpos = np.arange(2)  # Posisi dua kategori pada sumbu-x
+    ax.bar(xpos - 0.18, pre_val, 0.36, color=C['pre'], label='Pra')  # Batang nilai pra-kalibrasi
+    ax.bar(xpos + 0.18, post_val, 0.36, color=C['post'], label='Pasca')  # Batang nilai pasca-kalibrasi
+    for i in range(2):  # Iterasi anotasi tiap variabel
+        ax.text(xpos[i] - 0.18, pre_val[i], f'{pre_val[i]:.3f}', ha='center', va='bottom', fontsize=8)  # Label angka pra-kalibrasi
+        ax.text(xpos[i] + 0.18, post_val[i], f'{post_val[i]:.3f}', ha='center', va='bottom', fontsize=8)  # Label angka pasca-kalibrasi
+        improve = (1 - post_val[i] / pre_val[i]) * 100  # Persentase perubahan metrik
+        ax.text(xpos[i], max(pre_val[i], post_val[i]) * 1.08, f'{improve:+.1f}%', ha='center', fontsize=9, color=C['hot'])  # Anotasi perubahan pada batang
+    ax.set_xticks(xpos)  # Atur posisi tick sumbu-x
+    ax.set_xticklabels(['Suhu', 'RH'])  # Label kategori suhu dan RH
+    ax.set_title(title)  # Judul panel metrik
+    ax.legend()  # Tampilkan legenda panel
+fig.suptitle('Efektivitas kalibrasi sensor DHT11 (f)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['efektivitas_kalibrasi_sensor_dht11_f'] = fig  # Daftarkan figure ke registry ekspor
+display(cal_metrics.style.set_caption('Metrik pra dan pasca untuk panel efektivitas'))  # Tampilkan tabel metrik pendukung
+
+grid_t = np.linspace(20, 35, 301)  # Buat grid nilai linier
+fig, ax = plt.subplots(figsize=(11, 5))  # Buat figure dan panel
+colors_t = [C["cold"], C["cool"], C["comfortable"], C["warm"], C["hot"]]  # Warna himpunan suhu
+for (name, (kind, *params)), color in zip(TEMP_MF.items(), colors_t):  # Iterasi atas kumpulan nilai
+    ax.plot(grid_t, mf_values(kind, grid_t, params), lw=2.4, color=color, label=name)  # Gambar garis pada panel
+ax.set_title("Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (a)")  # Atur judul panel plot
+ax.set_xlabel("Suhu terkalibrasi (°C)")  # Atur label sumbu-x
+ax.set_ylabel("Derajat keanggotaan mu")  # Atur label sumbu-y
+ax.legend(ncol=5, loc="upper right")  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_a"] = fig  # Daftarkan figure ke registry ekspor
+
+grid_h = np.linspace(30, 90, 301)  # Buat grid nilai linier
+fig, ax = plt.subplots(figsize=(11, 5))  # Buat figure dan panel
+colors_h = [C["cool"], C["comfortable"], C["warm"]]  # Warna himpunan kelembapan
+for (name, (kind, *params)), color in zip(RH_MF.items(), colors_h):  # Iterasi atas kumpulan nilai
+    ax.plot(grid_h, mf_values(kind, grid_h, params), lw=2.4, color=color, label=name)  # Gambar garis pada panel
+ax.set_title("Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (b)")  # Atur judul panel plot
+ax.set_xlabel("Kelembapan terkalibrasi (%)")  # Atur label sumbu-x
+ax.set_ylabel("Derajat keanggotaan mu")  # Atur label sumbu-y
+ax.legend(ncol=3, loc="upper right")  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_b"] = fig  # Daftarkan figure ke registry ekspor
+
+tg = np.linspace(20, 35, 55)  # Buat grid nilai linier
+hg = np.linspace(30, 90, 55)  # Buat grid nilai linier
+Z = np.array([[mamdani_thermal(t, h) for h in hg] for t in tg])  # Bangun array NumPy
+TT, HH = np.meshgrid(tg, hg)  # Buat grid koordinat untuk permukaan
+fig = plt.figure(figsize=(15, 5.5))  # Buat figure baru
+ax1 = fig.add_subplot(1, 2, 1)  # Tambah panel ke figure
+im = ax1.imshow(Z, origin="lower", extent=[hg[0], hg[-1], tg[0], tg[-1]],  # Tampilkan peta panas skor
+                aspect="auto", cmap="turbo")  # Sambung warna atau peta warna
+ax1.set_title("Skor kenyamanan")  # Atur judul panel plot
+ax1.set_xlabel("Kelembapan (%)")  # Atur label sumbu-x
+ax1.set_ylabel("Suhu (°C)")  # Atur label sumbu-y
+fig.colorbar(im, ax=ax1, label="Skor 0–10")  # Tambah bilangan warna
+ax2 = fig.add_subplot(1, 2, 2, projection="3d")  # Tambah panel ke figure
+ax2.plot_surface(TT, HH, Z.T, cmap="turbo", linewidth=0, alpha=0.92)  # Gambar permukaan respons 3D
+ax2.set_title("Permukaan respons")  # Atur judul panel plot
+ax2.set_xlabel("Suhu (°C)")  # Atur label sumbu-x
+ax2.set_ylabel("RH (%)")  # Atur label sumbu-y
+ax2.set_zlabel("Skor")  # Atur label sumbu-z
+fig.suptitle("Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (c)", y=0.995, fontweight="bold")  # Atur judul utama figure
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_c"] = fig  # Daftarkan figure ke registry ekspor
+
+t_ex, h_ex = 23.5, 73.8  # Contoh nilai suhu
+score_ex, T_ex, H_ex, agg_ex, fired_ex = mamdani_thermal(t_ex, h_ex, return_detail=True)  # Skor centroid pada contoh
+mem = pd.DataFrame({  # Bangun tabel DataFrame
+    "Himpunan suhu": list(T_ex.keys()),  # Daftar himpunan suhu untuk tabel fuzzifikasi
+    "mu suhu": [round(v, 4) for v in T_ex.values()],  # Nilai keanggotaan suhu untuk tabel
+})  # Akhiri kumpulan nilai
+hum_mem = pd.DataFrame({  # Bangun tabel DataFrame
+    "Himpunan RH": list(H_ex.keys()),  # Daftar himpunan RH untuk tabel fuzzifikasi
+    "mu RH": [round(v, 4) for v in H_ex.values()],  # Nilai keanggotaan RH untuk tabel
+})  # Akhiri kumpulan nilai
+act = pd.DataFrame([{"Aturan": f"R{i}", "Suhu": a, "RH": b, "Output": c, "alpha = MIN": s}  # Bangun tabel DataFrame
+                    for i, (a, b, c, s) in enumerate(fired_ex, 1)])  # Bangun baris kekuatan penembakan aturan
+display(mem.style.set_caption(f"Fuzzifikasi suhu — contoh T={t_ex} °C"))  # Tampilkan tabel di notebook
+display(hum_mem.style.set_caption(f"Fuzzifikasi RH — contoh RH={h_ex} %"))  # Tampilkan tabel di notebook
+display(act.style.set_caption("Kekuatan penembakan 8 aturan"))  # Tampilkan tabel di notebook
+fig, ax = plt.subplots(figsize=(11, 5))  # Buat figure dan panel
+for label, strength in agg_ex.items():  # Iterasi atas kumpulan nilai
+    if strength > 0:  # Cek kondisi sebelum melanjutkan
+        a, b, c = OUT_MF[label]  # Skor centroid dari notebook
+        ax.fill_between(Z_GRID, 0, np.minimum(strength, trimf(Z_GRID, a, b, c)),  # Isi area di bawah fungsi keanggotaan
+                        alpha=0.28, color=C[label.lower()], label=f"{label} (alpha={strength:.2f})")  # Sambung label legenda
+ax.axvline(score_ex, color="black", lw=2, ls="--",  # Tambah garis vertikal bantu
+           label=f"centroid = {score_ex:.4f} → {thermal_class(score_ex)}")  # Sambung label legenda
+ax.set_xlim(0, 10)  # Atur batas sumbu-x
+ax.set_ylim(0, 1.05)  # Atur batas sumbu-y
+ax.set_xlabel("Skor kenyamanan (0–10)")  # Atur label sumbu-x
+ax.set_ylabel("Keanggotaan agregat (MAX)")  # Atur label sumbu-y
+ax.set_title("Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (d)")  # Atur judul panel plot
+ax.legend(loc="upper right")  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_d"] = fig  # Daftarkan figure ke registry ekspor
+print(f"Skor akhir: {score_ex:.4f} | Kelas: {thermal_class(score_ex)}")  # Cetak ringkasan ke konsol
+
+val_rows = []  # Baris tabel validasi 15 vektor
+for i, (t, h) in enumerate(VALIDATION_VECTORS, 1):  # Iterasi atas kumpulan nilai
+    s = mamdani_thermal(t, h)  # Kekuatan aturan/vektor uji
+    val_rows.append({"No": i, "Suhu (°C)": t, "RH (%)": h,  # Tambahkan entri ke daftar
+                     "Skor": round(s, 4), "Kelas": thermal_class(s)})  # Simpan skor centroid dan kelas
+val = pd.DataFrame(val_rows)  # Bangun tabel DataFrame
+display(val.style.background_gradient(subset=["Skor"], cmap="viridis")  # Tampilkan tabel di notebook
+        .set_caption("15 vektor uji — 8 aturan tercakup, nilai batas, dan kondisi ekstrem"))  # Beri judul pada tabel tampilan
+
+fig, ax = plt.subplots(figsize=(13, 5))  # Buat figure dan panel
+bar_colors = [C[k.lower()] for k in val["Kelas"]]  # Warna batang sesuai kelas kenyamanan
+ax.bar(val["No"], val["Skor"], color=bar_colors, edgecolor="white", linewidth=0.6)  # Gambar diagram batang
+for bound, label in CLASS_BOUNDS:  # Iterasi atas kumpulan nilai
+    ax.axhline(bound, color="dimgray", ls=":", lw=1.1)  # Tambah garis horizontal bantu
+    ax.text(15.4, bound, f"{label} <= {bound}", va="center", fontsize=8)  # Tambah anotasi nilai pada plot
+ax.set_xticks(val["No"])  # Atur posisi tick sumbu-x
+ax.set_xlabel("Vektor uji")  # Atur label sumbu-x
+ax.set_ylabel("Skor centroid")  # Atur label sumbu-y
+ax.set_ylim(0, 8.5)  # Atur batas sumbu-y
+ax.set_title("Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (e)")  # Atur judul panel plot
+ax.legend(handles=[Patch(color=C[k.lower()], label=k) for k in  # Tampilkan legenda plot
+                   ["COLD", "COOL", "COMFORTABLE", "WARM", "HOT"]], ncol=5, loc="upper left")  # Daftar label kelas untuk legenda
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_e"] = fig  # Daftarkan figure ke registry ekspor
+
+t_cal_post, h_cal_post = apply_calibration(post_p['t_dht'].values, post_p['h_dht'].values)  # Kalibrasi pembacaan DHT11 pasca
+scored_rows = []  # Kumpulkan baris skor kenyamanan
+for t_val, h_val in zip(t_cal_post, h_cal_post):  # Iterasi pasangan suhu dan RH terkalibrasi
+    sc = mamdani_thermal(t_val, h_val)  # Hitung skor centroid Mamdani
+    scored_rows.append({'t_cal': t_val, 'h_cal': h_val, 'score': sc, 'kelas': thermal_class(sc)})  # Simpan skor dan kelas kenyamanan
+thermal_scored = pd.DataFrame(scored_rows)  # Bangun tabel skor kenyamanan
+grid_tf = np.linspace(20, 35, 301)  # Grid suhu untuk kurva keanggotaan
+grid_hf = np.linspace(30, 90, 301)  # Grid kelembapan untuk kurva keanggotaan
+grid_zf = np.linspace(0, 10, 101)  # Grid skor keluaran untuk kurva keanggotaan
+fig, axs = plt.subplots(2, 2, figsize=(15, 10))  # Buat empat panel fungsi keanggotaan
+for (name, (kind, *params)), color in zip(TEMP_MF.items(), [C['cold'], C['cool'], C['comfortable'], C['warm'], C['hot']]):  # Iterasi lima himpunan suhu
+    axs[0, 0].plot(grid_tf, mf_values(kind, grid_tf, params), lw=2.2, color=color, label=name)  # Gambar kurva keanggotaan suhu
+axs[0, 0].scatter(thermal_scored['t_cal'], np.full(len(thermal_scored), 0.02), s=22, color=C['temp'], alpha=0.7, zorder=5, label='data terkalibrasi')  # Tandai data suhu terkalibrasi
+axs[0, 0].set_title('Fungsi keanggotaan suhu')  # Judul panel suhu
+axs[0, 0].legend(fontsize=8)  # Legenda himpunan suhu
+for (name, (kind, *params)), color in zip(RH_MF.items(), [C['cool'], C['comfortable'], C['warm']]):  # Iterasi tiga himpunan kelembapan
+    axs[0, 1].plot(grid_hf, mf_values(kind, grid_hf, params), lw=2.2, color=color, label=name)  # Gambar kurva keanggotaan RH
+axs[0, 1].scatter(thermal_scored['h_cal'], np.full(len(thermal_scored), 0.02), s=22, color=C['hum'], alpha=0.7, zorder=5, label='data terkalibrasi')  # Tandai data RH terkalibrasi
+axs[0, 1].set_title('Fungsi keanggotaan kelembapan')  # Judul panel kelembapan
+axs[0, 1].legend(fontsize=8)  # Legenda himpunan kelembapan
+for name, (a, b, c) in OUT_MF.items():  # Iterasi lima himpunan keluaran
+    axs[1, 0].plot(grid_zf, trimf(grid_zf, a, b, c), lw=2, color=C[name.lower()], label=name)  # Gambar kurva keanggotaan keluaran
+for bound in [2.5, 4.0, 6.0, 7.5]:  # Iterasi batas kelas kenyamanan
+    axs[1, 0].axvline(bound, color='dimgray', ls=':', lw=1.2)  # Garis batas kelas
+axs[1, 0].set_title('Fungsi keanggotaan keluaran')  # Judul panel keluaran
+axs[1, 0].legend(fontsize=8)  # Legenda himpunan keluaran
+point_colors = [C[k.lower()] for k in thermal_scored['kelas']]  # Warna titik sesuai kelas kenyamanan
+axs[1, 1].scatter(thermal_scored['t_cal'], thermal_scored['score'], c=point_colors, s=40, alpha=0.8)  # Sebar skor kenyamanan terhadap suhu
+trend = np.polyfit(thermal_scored['t_cal'], thermal_scored['score'], 1)  # Hitung garis tren linier
+xs_trend = np.sort(thermal_scored['t_cal'].values)  # Urutkan suhu untuk garis tren
+axs[1, 1].plot(xs_trend, np.polyval(trend, xs_trend), ls='--', color=C['hot'], lw=1.6, label='tren')  # Gambar garis tren
+axs[1, 1].set_title('Skor kenyamanan vs suhu terkalibrasi')  # Judul panel skor terhadap suhu
+axs[1, 1].legend(fontsize=8)  # Legenda panel tren
+fig.suptitle('Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (f)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_f'] = fig  # Daftarkan figure ke registry ekspor
+
+def fw_trapmf(x, a, b, c, d):  # Fungsi trapesium diskrit identik firmware
+    if x <= a or x >= d:  # Cek posisi di luar semesta
+        return 1.0 if b <= x <= c else 0.0  # Derajat penuh hanya pada dataran atas
+    if x < b:  # Cek sisi naik trapesium
+        return (x - a) / (b - a) if b > a else 1.0  # Interpolasi sisi naik
+    if x <= c:  # Cek dataran atas
+        return 1.0  # Derajat keanggotaan penuh
+    return (d - x) / (d - c) if d > c else 1.0  # Interpolasi sisi turun
+def fw_trimf(x, a, b, c):  # Fungsi segitiga diskrit identik firmware
+    if x <= a or x >= c:  # Cek posisi di luar semesta
+        return 1.0 if x == b else 0.0  # Derajat penuh hanya di puncak
+    if x <= b:  # Cek sisi naik segitiga
+        return (x - a) / (b - a) if b > a else 1.0  # Interpolasi sisi naik
+    return (c - x) / (c - b) if c > b else 1.0  # Interpolasi sisi turun
+def thermal_firmware_replica(t_cal, h_cal):  # Replika aritmetika fuzzy termal firmware ESP32
+    t = float(np.clip(t_cal, 20.0, 35.0))  # Clamp suhu ke semesta 20 sampai 35 C
+    h = float(np.clip(h_cal, 30.0, 90.0))  # Clamp RH ke semesta 30 sampai 90 persen
+    mu = {  # Hitung derajat keanggotaan semua himpunan
+        'COLD': fw_trapmf(t, 20.0, 20.0, 23.0, 24.5),  # Keanggotaan suhu COLD
+        'COOL': fw_trimf(t, 23.0, 24.5, 26.0),  # Keanggotaan suhu COOL
+        'COMFORTABLE': fw_trimf(t, 24.0, 26.5, 29.0),  # Keanggotaan suhu COMFORTABLE
+        'WARM': fw_trimf(t, 26.0, 28.0, 30.0),  # Keanggotaan suhu WARM
+        'HOT': fw_trapmf(t, 28.0, 29.5, 35.0, 35.0),  # Keanggotaan suhu HOT
+        'DRY': fw_trimf(h, 30.0, 40.0, 50.0),  # Keanggotaan RH DRY
+        'HUMID': fw_trimf(h, 70.0, 80.0, 90.0),  # Keanggotaan RH HUMID
+    }  # Akhiri kamus keanggotaan
+    fired = {k: 0.0 for k in OUT_MF}  # Siapkan agregasi MAX per keluaran
+    for t_label, h_label, out_label in THERMAL_RULES:  # Iterasi delapan aturan termal
+        s = mu.get(t_label, 0.0)  # Ambil kekuatan dari antecedent suhu
+        if h_label:  # Cek keberadaan antecedent RH
+            s = min(s, mu.get(h_label, 0.0))  # Implikasi MIN untuk antecedent ganda
+        fired[out_label] = max(fired[out_label], s)  # Agregasi MAX tiap keluaran
+    num = den = 0.0  # Inisialisasi akumulator centroid
+    for z in Z_GRID:  # Iterasi 101 titik grid skor
+        agg = 0.0  # Nilai agregat pada titik z
+        for label, strength in fired.items():  # Iterasi keluaran yang menyala
+            if strength > 0:  # Lewati kekuatan nol
+                a, b, c = OUT_MF[label]  # Ambil parameter segitiga keluaran
+                agg = max(agg, min(strength, fw_trimf(z, a, b, c)))  # MIN implikasi dan MAX agregasi
+        num += z * agg  # Tambahkan pembilang centroid
+        den += agg  # Tambahkan penyebut centroid
+    return num / den if den else 0.0  # Kembalikan skor centroid diskrit
+fw_rows = []  # Kumpulkan baris validasi replika firmware
+for i, (t_raw, h_raw) in enumerate(VALIDATION_VECTORS, 1):  # Iterasi 15 vektor uji termal
+    t_cal = float(CAL_TEMP_SLOPE * t_raw + CAL_TEMP_INTERCEPT)  # Kalibrasi suhu mentah DHT11
+    h_cal = float(CAL_RH_SLOPE * h_raw + CAL_RH_INTERCEPT)  # Kalibrasi RH mentah DHT11
+    s_soft = mamdani_thermal(t_cal, h_cal)  # Skor dari implementasi software
+    s_fw = thermal_firmware_replica(t_cal, h_cal)  # Skor dari replika firmware
+    fw_rows.append({'No': i, 'T mentah': t_raw, 'RH mentah': h_raw, 'T kal': round(t_cal, 3), 'RH kal': round(h_cal, 3), 'Skor software': round(s_soft, 6), 'Skor firmware': round(s_fw, 6), 'Selisih': abs(s_soft - s_fw), 'Kelas': thermal_class(s_fw)})  # Simpan hasil perbandingan vektor
+thermal_fw_val = pd.DataFrame(fw_rows)  # Bangun tabel validasi 15 vektor
+FW_MAX_DELTA = float(thermal_fw_val['Selisih'].max())  # Selisih centroid maksimum pada 15 vektor
+grid_n = 0  # Penghitung titik grid valid
+grid_mismatch = 0  # Penghitung beda kelas pada grid
+grid_max_delta = 0.0  # Selisih centroid maksimum pada grid
+for t_grid in np.arange(20.0, 35.01, 0.25):  # Sapuan suhu 20 sampai 35 langkah 0,25
+    for h_grid in np.arange(30.0, 89.51, 1.0):  # Sapuan RH 30 sampai 89,5 langkah 1
+        if abs(t_grid - 26.0) < 1e-9 and abs(h_grid - 30.0) < 1e-9:  # Deteksi titik degenerat tanpa aturan menyala
+            continue  # Lewati titik degenerat
+        s_soft = mamdani_thermal(t_grid, h_grid)  # Skor software pada titik grid
+        s_fw = thermal_firmware_replica(t_grid, h_grid)  # Skor replika firmware pada titik grid
+        grid_n += 1  # Tambah hitungan titik valid
+        grid_max_delta = max(grid_max_delta, abs(s_soft - s_fw))  # Perbarui selisih maksimum
+        if thermal_class(s_soft) != thermal_class(s_fw):  # Bandingkan kelas kedua implementasi
+            grid_mismatch += 1  # Tambah ketidaksesuaian kelas
+print(f'15 vektor: selisih maks {FW_MAX_DELTA:.2e}; grid {grid_n} titik, selisih {grid_max_delta:.2e}, beda kelas {grid_mismatch}')  # Laporkan ringkasan validasi firmware
+display(thermal_fw_val.style.format({'Selisih': '{:.2e}'}).set_caption('Validasi replika firmware termal pada 15 vektor terkalibrasi'))  # Tampilkan tabel validasi
+
+fig, ax = plt.subplots(figsize=(12, 5))  # Buat figure perbandingan skor
+ax.plot(thermal_fw_val['No'], thermal_fw_val['Skor software'], 'o-', color=C['normal'], label='Software')  # Garis skor software
+ax.plot(thermal_fw_val['No'], thermal_fw_val['Skor firmware'], 's--', color=C['warm'], label='Replika firmware')  # Garis skor replika firmware
+ax.set_xticks(thermal_fw_val['No'])  # Atur tick nomor vektor
+ax.set_xlabel('Vektor uji')  # Label sumbu-x vektor uji
+ax.set_ylabel('Skor centroid')  # Label sumbu-y skor
+ax.set_ylim(0, 8.5)  # Batas sumbu-y
+ax.set_title('Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (g)')  # Pasang judul TA untuk figure ini
+ax.legend()  # Tampilkan legenda perbandingan
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_g'] = fig  # Daftarkan figure ke registry ekspor
+
+ts_post = pair_time(post).reindex(post_p.index).reset_index(drop=True)  # Selaraskan waktu pasangan kalibrasi dengan data bersih
+thermal_scored['datetime'] = ts_post  # Lampirkan waktu ke tabel skor
+thermal_scored['hour'] = pd.to_datetime(thermal_scored['datetime'], errors='coerce').dt.hour  # Ekstrak jam dari waktu pembacaan
+hourly_comfort = thermal_scored.dropna(subset=['hour']).groupby('hour').agg({'t_cal': 'mean', 'score': 'mean', 'kelas': lambda s: s.mode().iloc[0] if len(s) else '-'})  # Rata-rata dan kelas modus tiap jam
+hourly_comfort = hourly_comfort.reset_index()  # Ubah indeks jam menjadi kolom
+fig, axs = plt.subplots(2, 2, figsize=(14, 9))  # Buat empat panel analisis temporal fuzzy
+axs[0, 0].plot(hourly_comfort['hour'], hourly_comfort['t_cal'], 'o-', color=C['temp'], lw=1.8)  # Plot suhu terkalibrasi per jam
+axs[0, 0].axhline(24, color=C['cold'], ls='--', lw=1.2)  # Garis batas dingin
+axs[0, 0].axhline(28, color=C['warm'], ls='--', lw=1.2)  # Garis batas hangat
+axs[0, 0].set_title('Suhu terkalibrasi per jam')  # Judul panel suhu per jam
+axs[0, 1].plot(hourly_comfort['hour'], hourly_comfort['score'], 's-', color=C['comfortable'], lw=1.8)  # Plot skor kenyamanan per jam
+axs[0, 1].axhline(4, color=C['cool'], ls=':', lw=1.2)  # Garis batas sejuk
+axs[0, 1].axhline(7.5, color=C['hot'], ls=':', lw=1.2)  # Garis batas panas
+axs[0, 1].set_title('Skor kenyamanan per jam')  # Judul panel skor per jam
+class_counts = thermal_scored['kelas'].value_counts()  # Hitung jumlah tiap kategori kenyamanan
+axs[1, 0].bar(class_counts.index, class_counts.values, color=[C[k.lower()] for k in class_counts.index])  # Diagram batang kategori kenyamanan
+axs[1, 0].set_title('Distribusi kategori kenyamanan')  # Judul panel batang kategori
+axs[1, 1].pie(class_counts.values, labels=class_counts.index, autopct='%1.1f%%', startangle=90, colors=[C[k.lower()] for k in class_counts.index])  # Diagram pie kategori kenyamanan
+axs[1, 1].set_title('Proporsi kategori kenyamanan')  # Judul panel pie
+fig.suptitle('Fungsi keanggotaan fuzzy modul kenyamanan termal (suhu, kelembapan, dan keluaran) (h)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['fungsi_keanggotaan_fuzzy_modul_kenyamanan_termal_suhu_kelembapan_dan_keluaran_h'] = fig  # Daftarkan figure ke registry ekspor
+ashrae_n = int(((thermal_scored['t_cal'] >= 23) & (thermal_scored['t_cal'] <= 28)).sum())  # Hitung pembacaan dalam rentang ASHRAE 55-2020
+print(f'ASHRAE 55-2020 (23-28 C): {ashrae_n}/{len(thermal_scored)} pembacaan ({ashrae_n / len(thermal_scored) * 100:.1f} persen)')  # Laporkan cakupan standar kenyamanan
+
+gp = np.linspace(0, 120, 601)  # Buat grid nilai linier
+energy_mfs = power_mfs(gp)  # Derajat keanggotaan daya pada grid
+fig, ax = plt.subplots(figsize=(12, 5.5))  # Buat figure dan panel
+for name, color in [("STANDBY", C["standby"]), ("EKONOMIS", C["ekonomis"]),  # Iterasi status energi beserta warnanya
+                    ("NORMAL", C["normal"]), ("BOROS", C["boros"])]:  # Sambung daftar status energi dan warnanya
+    ax.plot(gp, energy_mfs[name], lw=2.4, color=color, label=name)  # Gambar garis pada panel
+for x, lab in [(0.5, "0,5 W"), (25, "25 W / gate"), (65, "65 W"), (99, "99 W")]:  # Iterasi atas kumpulan nilai
+    ax.axvline(x, color="gray", ls="--", lw=1.2)  # Tambah garis vertikal bantu
+    ax.text(x, 1.02, lab, rotation=90, fontsize=8, color="dimgray", va="bottom")  # Tambah anotasi nilai pada plot
+ax.annotate("R11: PF < 0,85 -> BOROS hanya jika P >= 25 W dan V > 0",  # Tambah anotasi berpanah
+            xy=(25, 0.92), xytext=(52, 0.72), fontsize=9,  # Sambung gaya teks anotasi
+            arrowprops=dict(arrowstyle="->", color=C["hot"]), color=C["hot"])  # Sambung warna atau peta warna
+ax.set_xlim(0, 120)  # Atur batas sumbu-x
+ax.set_ylim(0, 1.12)  # Atur batas sumbu-y
+ax.set_title("Fungsi keanggotaan fuzzy untuk variabel input (a)")  # Atur judul panel plot
+ax.set_xlabel("Daya aktif (W)")  # Atur label sumbu-x
+ax.set_ylabel("Derajat keanggotaan mu")  # Atur label sumbu-y
+ax.legend(ncol=4, loc="upper right")  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_untuk_variabel_input_a"] = fig  # Daftarkan figure ke registry ekspor
+
+cases = [(3, 0.95), (12, 0.90), (25, 0.90), (45, 0.92), (70, 0.90),  # Kasus representatif daya dan PF
+         (45, 0.70), (30, 0.80), (100, 0.60)]  # Kasus uji: daya (W) dan faktor daya
+case_labels = [f"{p} W / {pf:.2f}" for p, pf in cases]  # Label kasus untuk tabel dan sumbu
+rule_ids = [f"R{i}" for i in range(1, N_ENERGY_RULES + 1)]  # Daftar ID 15 aturan energi
+matrix = np.array([[rule_strengths(p, 220, pf, detail=True)[0][r] for p, pf in cases] for r in rule_ids])  # Bangun array NumPy
+rule_df = pd.DataFrame(matrix, index=rule_ids, columns=case_labels)  # Bangun tabel DataFrame
+rule_df.insert(0, "Antecedent", [ENERGY_RULE_TEXT[r] for r in rule_ids])  # Sisipkan kolom ke DataFrame
+display(rule_df.style.background_gradient(subset=case_labels, cmap="YlOrRd")  # Tampilkan tabel di notebook
+        .set_caption("Kekuatan 15 aturan pada 8 kasus representatif (MIN)"))  # Beri judul pada tabel tampilan
+fig, ax = plt.subplots(figsize=(13, 6))  # Buat figure dan panel
+sns.heatmap(matrix, annot=True, fmt=".2f", cmap="YlOrRd", linewidths=0.4,  # Plot peta panas
+            xticklabels=case_labels, yticklabels=rule_ids, ax=ax,  # Sambung label tick
+            cbar_kws={"label": "kekuatan aturan alpha"})  # Sambung label legenda
+for y in [4.5, 9.5]:  # Iterasi atas kumpulan nilai
+    ax.axhline(y, color="white", lw=2)  # Tambah garis horizontal bantu
+ax.set_title("Fungsi keanggotaan fuzzy untuk variabel input (b)")  # Atur judul panel plot
+ax.set_xlabel("Kasus (daya / faktor daya)")  # Atur label sumbu-x
+ax.set_ylabel("Aturan")  # Atur label sumbu-y
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_untuk_variabel_input_b"] = fig  # Daftarkan figure ke registry ekspor
+
+energy_df = window[[C_POW, C_PF, C_VOLT]].copy()  # Salin data agar tidak mengubah sumber
+for c in energy_df.columns:  # Iterasi atas kumpulan nilai
+    energy_df[c] = pd.to_numeric(energy_df[c], errors="coerce")  # Konversi kolom menjadi numerik; galat → NaN
+energy_df = energy_df.dropna(subset=[C_POW, C_PF, C_VOLT])  # Buang baris dengan nilai kosong
+energy_df["Status"] = energy_df.apply(  # Terapkan fungsi ke tiap baris/kolom
+    lambda r: classify_energy(r[C_POW], r[C_VOLT], r[C_PF]), axis=1)  # Terapkan klasifikasi energi ke tiap baris
+status_dist = energy_df["Status"].value_counts().reindex(STATUS_ORDER).fillna(0).astype(int)  # Hitung frekuensi tiap kategori
+COUNTS["status_valid"] = int(len(energy_df))  # Simpan jumlah baris untuk metadata
+fig, ax = plt.subplots(figsize=(9, 5))  # Buat figure dan panel
+bars = ax.bar(status_dist.index, status_dist.values,  # Gambar diagram batang
+              color=[C[s.lower()] for s in status_dist.index], edgecolor="white")  # Sambung warna atau peta warna
+for bar, n in zip(bars, status_dist.values):  # Iterasi atas kumpulan nilai
+    ax.text(bar.get_x() + bar.get_width() / 2, n,  # Tambah anotasi nilai pada plot
+            f"{n:,}\n({n / status_dist.sum() * 100:.1f}%)",  # Sambung teks anotasi nilai
+            ha="center", va="bottom", fontsize=9)  # Sambung gaya teks anotasi
+ax.set_ylabel("Jumlah bacaan")  # Atur label sumbu-y
+ax.set_ylim(0, status_dist.max() * 1.16)  # Atur batas sumbu-y
+ax.set_title("Distribusi dan karakteristik data energi listrik (f)")  # Atur judul panel plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["distribusi_dan_karakteristik_data_energi_listrik_f"] = fig  # Daftarkan figure ke registry ekspor
+print(status_dist.to_string())  # Cetak ringkasan ke konsol
+
+fig, axs = plt.subplots(1, 3, figsize=(18, 5))  # Buat tiga panel distribusi energi
+dist_status = energy_df['Status'].value_counts().reindex(STATUS_ORDER).fillna(0).astype(int)  # Hitung jumlah tiap status energi
+axs[0].pie(dist_status.values, labels=dist_status.index, autopct='%1.1f%%', startangle=140, colors=[C[s.lower()] for s in dist_status.index])  # Diagram pie kategori energi
+axs[0].set_title('Distribusi kategori energi')  # Judul panel pie
+axs[1].scatter(energy_df[C_POW], energy_df[C_PF], c=[C[s.lower()] for s in energy_df['Status']], s=14, alpha=0.5)  # Sebar daya aktif terhadap faktor daya
+axs[1].axhline(PF_BAD, color=C['hot'], ls='--', lw=1.5, label='PLN PF minimal 0,85')  # Garis batas faktor daya PLN
+axs[1].axvline(POWER_ECON, color=C['ekonomis'], ls=':', lw=1.2, label='Ambang 25 W')  # Garis ambang ekonomis ke normal
+axs[1].axvline(POWER_NORMAL, color=C['boros'], ls=':', lw=1.2, label='Ambang 65 W')  # Garis ambang normal ke boros
+axs[1].set_xlim(0, 110)  # Batas sumbu-x daya
+axs[1].set_xlabel('Daya aktif (W)')  # Label sumbu-x daya
+axs[1].set_ylabel('Faktor daya')  # Label sumbu-y faktor daya
+axs[1].set_title('Hubungan daya dan faktor daya')  # Judul panel sebaran
+axs[1].legend(fontsize=8)  # Legenda ambang dan batas
+sns.boxplot(data=energy_df, x='Status', y=C_POW, order=STATUS_ORDER, ax=axs[2])  # Boxplot daya aktif tiap status
+axs[2].set_title('Sebaran daya per status')  # Judul panel boxplot
+fig.suptitle('Distribusi dan karakteristik data energi listrik (g)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['distribusi_dan_karakteristik_data_energi_listrik_g'] = fig  # Daftarkan figure ke registry ekspor
+
+grid_v = np.linspace(190, 250, 401)  # Grid tegangan untuk kurva keanggotaan
+grid_p = np.linspace(0, 120, 601)  # Grid daya aktif untuk kurva keanggotaan
+grid_pf = np.linspace(0, 1, 401)  # Grid faktor daya untuk kurva keanggotaan
+grid_q = np.linspace(0, 120, 401)  # Grid daya reaktif untuk kurva keanggotaan
+fig, axs = plt.subplots(2, 2, figsize=(14, 10))  # Buat empat panel fungsi keanggotaan energi
+axs[0, 0].plot(grid_v, np.clip((200 - grid_v) / 5, 0, 1), lw=2, color=C['cold'], label='Rendah')  # Kurva tegangan rendah
+axs[0, 0].plot(grid_v, trapmf(grid_v, 195, 200, 240, 245), lw=2, color=C['normal'], label='Normal')  # Kurva tegangan normal
+axs[0, 0].plot(grid_v, np.clip((grid_v - 240) / 5, 0, 1), lw=2, color=C['hot'], label='Tinggi')  # Kurva tegangan tinggi
+axs[0, 0].axvline(220, color='dimgray', ls='--', lw=1.2, label='Tegangan ideal 220 V')  # Penanda tegangan ideal
+axs[0, 0].set_title('Fungsi keanggotaan tegangan')  # Judul panel tegangan
+axs[0, 0].legend(fontsize=8)  # Legenda himpunan tegangan
+p_mf_grid = power_mfs(grid_p)  # Hitung keanggotaan daya pada grid
+for name, color in [('STANDBY', C['standby']), ('EKONOMIS', C['ekonomis']), ('NORMAL', C['normal']), ('BOROS', C['boros'])]:  # Iterasi empat himpunan daya
+    axs[0, 1].plot(grid_p, p_mf_grid[name], lw=2, color=color, label=name)  # Gambar kurva keanggotaan daya
+axs[0, 1].set_title('Fungsi keanggotaan daya aktif')  # Judul panel daya
+axs[0, 1].legend(fontsize=8)  # Legenda himpunan daya
+pf_mf_grid = pf_mfs(grid_pf)  # Hitung keanggotaan faktor daya pada grid
+for name, color in [('BURUK', C['boros']), ('CUKUP', C['warm']), ('BAIK', C['ekonomis'])]:  # Iterasi tiga himpunan faktor daya
+    axs[1, 0].plot(grid_pf, pf_mf_grid[name], lw=2, color=color, label=name)  # Gambar kurva keanggotaan faktor daya
+axs[1, 0].axvline(PF_BAD, color=C['hot'], ls='--', lw=1.4, label='PF_BAD 0,85')  # Garis ambang faktor daya buruk
+axs[1, 0].set_title('Fungsi keanggotaan faktor daya')  # Judul panel faktor daya
+axs[1, 0].legend(fontsize=8)  # Legenda himpunan faktor daya
+q_low = trapmf(grid_q, 0.0, 15.0, 25.0, 35.0)  # Keanggotaan daya reaktif rendah pada grid
+q_med = trimf(grid_q, 20.0, 35.0, 55.0)  # Keanggotaan daya reaktif sedang pada grid
+q_high = np.clip((grid_q - 45.0) / 15.0, 0.0, 1.0)  # Keanggotaan daya reaktif tinggi pada grid
+for vals, color, name in [(q_low, C['ekonomis'], 'RENDAH'), (q_med, C['normal'], 'SEDANG'), (q_high, C['boros'], 'TINGGI')]:  # Iterasi tiga himpunan daya reaktif
+    axs[1, 1].plot(grid_q, vals, lw=2, color=color, label=name)  # Gambar kurva keanggotaan daya reaktif
+axs[1, 1].set_title('Fungsi keanggotaan daya reaktif')  # Judul panel daya reaktif
+axs[1, 1].legend(fontsize=8)  # Legenda himpunan daya reaktif
+fig.suptitle('Fungsi keanggotaan fuzzy untuk variabel input (c)', y=0.995, fontweight='bold')  # Pasang judul TA untuk figure ini
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['fungsi_keanggotaan_fuzzy_untuk_variabel_input_c'] = fig  # Daftarkan figure ke registry ekspor
+
+p_range = np.linspace(0, 110, 56)  # Grid daya aktif untuk permukaan keputusan
+pf_range = np.linspace(0.3, 1.0, 56)  # Grid faktor daya untuk permukaan keputusan
+PP, FF = np.meshgrid(p_range, pf_range)  # Bentuk meshgrid daya dan faktor daya
+QQ = np.abs(PP) * np.sqrt(np.clip(1 - FF ** 2, 0, 1))  # Turunkan daya reaktif dari daya dan faktor daya
+surface = np.zeros_like(PP)  # Siapkan matriks status hasil klasifikasi
+cat_num = {'STANDBY': 0, 'EKONOMIS': 1, 'NORMAL': 2, 'BOROS': 3}  # Pemetaan status ke nilai numerik
+for i in range(PP.shape[0]):  # Iterasi baris meshgrid
+    for j in range(PP.shape[1]):  # Iterasi kolom meshgrid
+        surface[i, j] = cat_num[classify_energy(PP[i, j], 220.0, FF[i, j], QQ[i, j])]  # Klasifikasi setiap titik permukaan
+fig, ax = plt.subplots(figsize=(11, 7))  # Buat figure permukaan keputusan
+cf = ax.contourf(PP, FF, surface, levels=[-0.5, 0.5, 1.5, 2.5, 3.5], colors=[C['standby'], C['ekonomis'], C['normal'], C['boros']], alpha=0.75)  # Gambar permukaan keputusan berwarna
+overlay = energy_df[energy_df[C_POW] <= 110]  # Saring data aktual untuk overlay
+ax.scatter(overlay[C_POW], overlay[C_PF], c=[C[s.lower()] for s in overlay['Status']], s=16, alpha=0.7, edgecolor='white', linewidth=0.4)  # Tumpangkan data aktual pada permukaan
+ax.axhline(PF_BAD, color=C['hot'], ls='--', lw=1.6, label='PF_BAD 0,85')  # Garis ambang faktor daya buruk
+ax.axvline(POWER_ECON, color=C['ekonomis'], ls=':', lw=1.3, label='Ambang 25 W')  # Garis ambang 25 W
+ax.axvline(POWER_NORMAL, color=C['boros'], ls=':', lw=1.3, label='Ambang 65 W')  # Garis ambang 65 W
+ax.set_xlabel('Daya aktif (W)')  # Label sumbu-x daya
+ax.set_ylabel('Faktor daya')  # Label sumbu-y faktor daya
+ax.legend(loc='upper right')  # Tampilkan legenda ambang
+ax.set_title('Distribusi dan karakteristik data energi listrik (h)')  # Pasang judul TA untuk figure ini
+fig.colorbar(cf, ax=ax, ticks=[0, 1, 2, 3], label='Status energi')  # Tambah bilangan warna status
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES['distribusi_dan_karakteristik_data_energi_listrik_h'] = fig  # Daftarkan figure ke registry ekspor
+
+def simulate_arduino_energy_fuzzy(voltage, power, pf, q):  # Replika firmware energi 15 aturan; seri menjadi NORMAL
+    p = float(power)  # Konversi daya ke skalar
+    if not np.isfinite(p) or p <= POWER_STANDBY:  # Cek kondisi standby lebih awal
+        return 'STANDBY'  # Kembalikan status standby
+    if p >= POWER_NORMAL:  # Cek batas daya boros 65 W
+        return 'BOROS'  # Kembalikan status boros
+    if float(pf) < PF_BAD and p >= LOAD_GATE and float(voltage) > 0:  # Cek gerbang R11 dengan ambang final
+        return 'BOROS'  # Kembalikan status boros
+    pv = power_mfs(p)  # Derajat keanggotaan daya firmware
+    fv = pf_mfs(pf)  # Derajat keanggotaan faktor daya firmware
+    qv = q_mfs(p, pf, q)  # Derajat keanggotaan daya reaktif firmware
+    v_ok = 1.0 if float(voltage) > 0 else 0.0  # Penanda tegangan valid
+    gate = 1.0 if (p >= LOAD_GATE and float(voltage) > 0) else 0.0  # Penanda gerbang beban
+    v_bad = 1.0 if (float(voltage) > 0 and (float(voltage) < 200 or float(voltage) > 240)) else 0.0  # Penanda tegangan di luar rentang
+    f = lambda x: float(np.asarray(x))  # Konversi nilai keanggotaan ke skalar
+    eco = max(min(f(pv['EKONOMIS']), f(fv['BAIK'])), min(f(pv['EKONOMIS']), f(qv['RENDAH'])), min(f(pv['EKONOMIS']), v_ok), min(f(fv['BAIK']), f(qv['RENDAH'])))  # Agregasi grup EKONOMIS R1 sampai R4
+    norm = max(min(f(pv['NORMAL']), f(fv['CUKUP'])), min(f(pv['NORMAL']), v_ok), min(f(pv['NORMAL']), f(qv['SEDANG'])), min(f(fv['CUKUP']), v_ok), min(f(pv['EKONOMIS']), f(fv['BURUK'])))  # Agregasi grup NORMAL R5 sampai R9
+    boros = max(f(pv['BOROS']), f(fv['BURUK']) * gate, f(qv['TINGGI']), v_bad, min(f(pv['NORMAL']), f(fv['BURUK']), gate), min(f(pv['BOROS']), f(qv['TINGGI'])))  # Agregasi grup BOROS R10 sampai R15
+    best = max(eco, norm, boros)  # Kekuatan aturan terbesar
+    if best <= 0:  # Cek bila tidak ada aturan menyala
+        return 'NORMAL'  # Kembalikan status normal
+    winners = [name for name, val in [('EKONOMIS', eco), ('NORMAL', norm), ('BOROS', boros)] if val >= best - 1e-9]  # Kumpulkan kategori dengan skor maksimum
+    return 'NORMAL' if len(winners) > 1 else winners[0]  # Resolusi seri menjadi normal
+energy_vectors = [  # Definisikan 15 vektor uji energi tetap
+    (229.1, 0.4, 0.07, 5.7), (231.7, 1.6, 0.21, 7.3), (237.1, 2.4, 0.41, 5.6),  # Tiga vektor daya sangat rendah
+    (226.9, 6.2, 0.40, 14.9), (224.8, 6.2, 0.41, 13.8), (233.3, 6.4, 0.40, 14.7),  # Tiga vektor daya rendah
+    (227.1, 10.9, 0.41, 28.2), (230.0, 12.6, 0.43, 26.5), (230.4, 22.7, 0.90, 11.0),  # Vektor menuju ambang 25 W
+    (228.8, 23.0, 0.90, 11.8), (225.5, 26.3, 0.90, 12.7), (232.5, 26.3, 0.52, 40.7),  # Vektor daya menengah dengan PF beragam
+    (231.3, 35.9, 0.58, 50.4), (231.4, 61.8, 0.58, 86.8), (225.1, 67.2, 0.62, 85.0),  # Vektor daya tinggi dan penuh
+]  # Akhiri daftar vektor uji energi
+status_num = {'STANDBY': 0, 'EKONOMIS': 1, 'NORMAL': 2, 'BOROS': 3}  # Pemetaan status ke nilai numerik firmware
+vec_rows = []  # Kumpulkan baris tabel uji energi
+for i, (v, p, pf, q) in enumerate(energy_vectors, 1):  # Iterasi 15 vektor uji energi
+    sw = classify_energy(p, v, pf, q)  # Klasifikasi software dengan ambang final
+    fw = simulate_arduino_energy_fuzzy(v, p, pf, q)  # Klasifikasi replika firmware
+    err = abs(status_num[sw] - status_num[fw]) * 50  # Selisih numerik dalam persen
+    vec_rows.append({'No': i, 'V': v, 'P (W)': p, 'PF': pf, 'Q (VAR)': q, 'Software': sw, 'Arduino': fw, 'Numerik': status_num[fw], 'Error (%)': err})  # Simpan hasil uji per vektor
+energy_test_df = pd.DataFrame(vec_rows)  # Bangun tabel hasil uji energi
+display(energy_test_df.style.set_caption('Tabel 4.3 - 15 vektor uji klasifikasi energi'))  # Tampilkan tabel hasil uji
+ENG_MATCH = int((energy_test_df['Error (%)'] == 0).sum())  # Hitung jumlah vektor yang setara
+print(f'Kesetaraan 15 vektor energi: {ENG_MATCH}/15, error rata-rata {energy_test_df["Error (%)"].mean():.1f} persen')  # Laporkan hasil kesetaraan energi
+
+mapping_df = pd.DataFrame({'Kategori': list(status_num.keys()), 'Nilai numerik': list(status_num.values())})  # Tabel 4.4 pemetaan status ke angka
+display(mapping_df.style.set_caption('Tabel 4.4 - kategori dan nilai numerik firmware'))  # Tampilkan tabel pemetaan
+char_rows = []  # Kumpulkan karakteristik tiap status
+for status in STATUS_ORDER:  # Iterasi status energi
+    sub = energy_df[energy_df['Status'] == status]  # Ambil data menurut status
+    if len(sub):  # Pastikan status memiliki data
+        char_rows.append({'Kategori': status, 'Jumlah': len(sub), 'Persentase': f'{len(sub) / len(energy_df) * 100:.1f} persen', 'Rata-rata P (W)': f'{sub[C_POW].mean():.1f}', 'Rata-rata PF': f'{sub[C_PF].mean():.3f}', 'Rata-rata V': f'{sub[C_VOLT].mean():.1f}'})  # Simpan ringkasan status
+energy_char_df = pd.DataFrame(char_rows)  # Bangun tabel karakteristik status
+display(energy_char_df.style.set_caption('Tabel 4.5 - karakteristik status energi'))  # Tampilkan tabel karakteristik
+pln_df = pd.DataFrame({'Parameter': ['Tegangan (V)', 'Faktor daya'], 'Standar PLN': ['220 plus minus 5 persen (209-231 V)', 'minimal 0,85'], 'Rata-rata terukur': [f'{energy_df[C_VOLT].mean():.1f}', f'{energy_df[C_PF].mean():.3f}']})  # Tabel 4.6 perbandingan standar PLN
+display(pln_df.style.set_caption('Tabel 4.6 - perbandingan dengan standar PLN'))  # Tampilkan tabel perbandingan
+energy_bins = pd.cut(energy_df[C_POW], bins=[0, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120], include_lowest=True)  # Pita daya aktif 0 sampai 120 W
+bin_df = pd.crosstab(energy_bins, energy_df['Status']).reindex(columns=STATUS_ORDER, fill_value=0)  # Hitung distribusi status per pita daya
+display(bin_df.style.set_caption('Tabel 4.7 - distribusi status per pita daya'))  # Tampilkan tabel distribusi pita
+
+demo_cases = [  # Daftar kasus demo gerbang R11
+    (10.0, 220.0, 0.70, 8.0, "PF buruk, daya < 25 W -> gerbang tertutup"),  # Kasus demo: P, V, PF, Q, dan catatan
+    (30.0, 220.0, 0.70, 18.0, "PF buruk, daya >= 25 W & V>0 -> R11 aktif"),  # Kasus demo: P, V, PF, Q, dan catatan
+    (30.0, 0.0, 0.70, 18.0, "V = 0 -> gerbang R11 tertutup"),  # Kasus demo: P, V, PF, Q, dan catatan
+    (25.0, 220.0, 0.85, 12.0, "EKONOMIS = NORMAL = 0,5 -> seri -> NORMAL"),  # Kasus demo: P, V, PF, Q, dan catatan
+    (70.0, 220.0, 0.95, 30.0, "Daya >= 65 W -> BOROS (hard limit)"),  # Kasus demo: P, V, PF, Q, dan catatan
+    (120.0, 220.0, 0.95, 50.0, "Daya >= 99 W -> beban penuh BOROS"),  # Kasus demo: P, V, PF, Q, dan catatan
+]  # Akhiri kumpulan nilai
+demo_rows = []  # Kumpulan baris tabel demo
+for p, v, pf, q, note in demo_cases:  # Iterasi atas kumpulan nilai
+    strengths, agg, gate = rule_strengths(p, v, pf, q, detail=True)  # Kekuatan aturan pada kasus demo
+    demo_rows.append({"P (W)": p, "V": v, "PF": pf, "Gate R11": gate,  # Tambahkan entri ke daftar
+                      "EKONOMIS": round(agg["EKONOMIS"], 3),  # Derajat keanggotaan EKONOMIS pada variabel ini
+                      "NORMAL": round(agg["NORMAL"], 3),  # Derajat keanggotaan NORMAL pada variabel ini
+                      "BOROS": round(agg["BOROS"], 3),  # Derajat keanggotaan BOROS pada variabel ini
+                      "Status": classify_energy(p, v, pf, q), "Catatan": note})  # Simpan status akhir dan catatan kasus
+demo_df = pd.DataFrame(demo_rows)  # Bangun tabel DataFrame
+display(demo_df.style.set_caption("Uji gerbang R11 dan resolusi seri"))  # Tampilkan tabel di notebook
+
+def firmware_reference_thermal(t, h):  # Definisikan fungsi firmware_reference_thermal
+    # Replikasi memakai fungsi piecewise diskrit yang didefinisikan di Bagian 6.
+    return thermal_firmware_replica(t, h)  # Kembalikan skor replika firmware, bukan software
+eq_rows = []  # Baris tabel kesetaraan implementasi
+for i, (t, h) in enumerate(VALIDATION_VECTORS, 1):  # Iterasi atas kumpulan nilai
+    a = mamdani_thermal(t, h)  # Skor centroid dari notebook
+    b = firmware_reference_thermal(t, h)  # Skor centroid referensi firmware
+    eq_rows.append({"No": i, "Suhu (°C)": t, "RH (%)": h,  # Tambahkan entri ke daftar
+                    "Skor notebook": round(a, 6), "Skor firmware": round(b, 6),  # Simpan skor centroid notebook
+                    "|Delta|": float(abs(a - b)), "Kelas": thermal_class(b)})  # Simpan selisih absolut notebook–firmware
+eq = pd.DataFrame(eq_rows)  # Bangun tabel DataFrame
+MAX_DELTA = float(eq["|Delta|"].max())  # Selisih centroid maksimum
+display(eq.style.format({"|Delta|": "{:.2e}"}).set_caption("Perbandingan centroid notebook vs referensi firmware"))  # Tampilkan tabel di notebook
+print(f"Selisih centroid maksimum: {MAX_DELTA:.2e} — ambang kesetaraan 1e-6 -> "  # Cetak ringkasan ke konsol
+      f"{'LOLOS' if MAX_DELTA < 1e-6 else 'PERIKSA KEMBALI'}")  # Sambung hasil uji kesetaraan
+
+fig, ax = plt.subplots(figsize=(11, 4.8))  # Buat figure dan panel
+ax.plot(eq["No"], eq["Skor notebook"], "o-", color=C["normal"], lw=1.8,  # Gambar garis pada panel
+        ms=6, label="Notebook (centroid)")  # Sambung label legenda
+ax.plot(eq["No"], eq["Skor firmware"], "s--", color=C["warm"], lw=1.6,  # Gambar garis pada panel
+        ms=5, alpha=0.85, label="Firmware (referensi)")  # Sambung label legenda
+ax.set_xticks(eq["No"])  # Atur posisi tick sumbu-x
+ax.set_xlabel("Vektor uji")  # Atur label sumbu-x
+ax.set_ylabel("Skor centroid")  # Atur label sumbu-y
+ax.set_ylim(0, 8.5)  # Atur batas sumbu-y
+ax.set_title("Fungsi keanggotaan fuzzy untuk variabel input dan output")  # Atur judul panel plot
+ax.legend()  # Tampilkan legenda plot
+fig.tight_layout()  # Rapikan tata letak figure
+FIGURES["fungsi_keanggotaan_fuzzy_untuk_variabel_input_dan_output"] = fig  # Daftarkan figure ke registry ekspor
+
+saved_images = []  # Daftar berkas figure yang disimpan
+for name, fig in FIGURES.items():  # Iterasi atas kumpulan nilai
+    path = OUT_DIR / f"{name}.png"  # Lokasi berkas figure hasil ekspor
+    fig.savefig(path, dpi=200, bbox_inches="tight")  # Simpan figure ke PNG (dpi 200, bbox tight)
+    saved_images.append(path.name)  # Tambahkan entri ke daftar
+print(f"{len(saved_images)} figure diekspor ke {OUT_DIR}")  # Cetak ringkasan ke konsol
+print("\n".join(saved_images))  # Cetak ringkasan ke konsol
+
+rule_export = rule_df.reset_index().rename(columns={"index": "Aturan"})  # Reset indeks setelah transformasi
+tables = {  # Peta nama berkas ke DataFrame
+    "kpi_final.csv": kpi_final,  # Daftarkan tabel untuk diekspor ke CSV
+    "kpi_dihitung_ulang.csv": kpi_comp,  # Daftarkan tabel untuk diekspor ke CSV
+    "validasi_15_vektor.csv": val,  # Daftarkan tabel untuk diekspor ke CSV
+    "distribusi_status_energi.csv": status_dist.rename("jumlah").reset_index(),  # Daftarkan tabel untuk diekspor ke CSV
+    "uji_gerbang_r11.csv": demo_df,  # Daftarkan tabel untuk diekspor ke CSV
+    "matriks_aturan_energi.csv": rule_export,  # Daftarkan tabel untuk diekspor ke CSV
+    "kesetaraan_firmware.csv": eq,  # Daftarkan tabel untuk diekspor ke CSV
+    "validasi_replika_firmware_termal.csv": thermal_fw_val,  # Daftarkan tabel untuk diekspor ke CSV
+    "tabel_4_3_vektor_energi.csv": energy_test_df,  # Daftarkan tabel untuk diekspor ke CSV
+    "tabel_4_4_pemetaan_status.csv": mapping_df,  # Daftarkan tabel untuk diekspor ke CSV
+    "tabel_4_5_karakteristik_status.csv": energy_char_df,  # Daftarkan tabel untuk diekspor ke CSV
+    "tabel_4_6_standar_pln.csv": pln_df,  # Daftarkan tabel untuk diekspor ke CSV
+    "tabel_4_7_pita_daya.csv": bin_df.reset_index(),  # Daftarkan tabel untuk diekspor ke CSV
+}  # Akhiri peta tabel ekspor
+for filename, frame in tables.items():  # Iterasi atas kumpulan nilai
+    frame.to_csv(OUT_DIR / filename, index=False)  # Ekspor tabel ke berkas CSV
+print(f"{len(tables)} tabel diekspor.")  # Cetak ringkasan ke konsol
+display(kpi_final)  # Tampilkan tabel di notebook
+
+metadata = {  # Objek metadata yang akan ditulis
+    "judul": "Analisis Energi & Kenyamanan Termal — Revisi 2026",  # Judul laporan dalam metadata
+    "penulis": "Danke Hidayat (J0304211049)",  # Identitas penulis dalam metadata
+    "jendela": {"mulai": START, "akhir": END},  # Rentang waktu analisis dalam metadata
+    "sumber": "Google Sheets ekspor publik, tanpa autentikasi",  # Sumber data dalam metadata
+    "sheet_url": SHEET_URL,  # Tautan sheet sumber dalam metadata
+    "baris": {  # Ringkasan jumlah baris dalam metadata
+        "main_total": COUNTS["main_total"],  # Simpan jumlah baris ke metadata
+        "window": COUNTS["window"],  # Simpan jumlah baris ke metadata
+        "pre_raw": COUNTS["pre_raw"],  # Simpan jumlah baris ke metadata
+        "post_raw": COUNTS["post_raw"],  # Simpan jumlah baris ke metadata
+        "pre_pairs": COUNTS["pre_pairs"],  # Simpan jumlah baris ke metadata
+        "post_pairs": COUNTS["post_pairs"],  # Simpan jumlah baris ke metadata
+        "status_valid": COUNTS["status_valid"],  # Simpan jumlah baris ke metadata
+    },  # Akhiri kumpulan nilai
+    "artefak": {"persen_bacaan_le_0_5_w": ARTIFACT_PCT},  # Ringkasan artefak data dalam metadata
+    "kalibrasi": {  # Ringkasan kalibrasi dalam metadata
+        "n_pre": N_PRE, "n_post": N_POST,  # Simpan konstanta final ke metadata
+        "mae_suhu_pre": MAE_TEMP_PRE, "mae_suhu_post": MAE_TEMP_POST,  # Simpan konstanta final ke metadata
+        "mae_rh_pre": MAE_RH_PRE, "mae_rh_post": MAE_RH_POST,  # Simpan konstanta final ke metadata
+        "bias_suhu_pre": BIAS_TEMP_PRE, "bias_rh_pre": BIAS_RH_PRE,  # Simpan konstanta final ke metadata
+        "r2_suhu_post_korelasi": R2_TEMP_POST, "r2_rh_post_korelasi": R2_RH_POST,  # Simpan konstanta final ke metadata
+        "regresi_suhu": {"slope": CAL_TEMP_SLOPE, "intercept": CAL_TEMP_INTERCEPT},  # Simpan koefisien regresi suhu
+        "regresi_rh": {"slope": CAL_RH_SLOPE, "intercept": CAL_RH_INTERCEPT},  # Simpan koefisien regresi RH
+        "catatan": "R2 pasca hanya dilaporkan sebagai korelasi; MAE metrik utama.",  # Catatan penafsiran metrik
+    },  # Akhiri kumpulan nilai
+    "fuzzy_termal": {  # Ringkasan fuzzy termal dalam metadata
+        "himpunan_suhu": {k: list(v) for k, v in TEMP_MF.items()},  # Simpan himpunan suhu ke metadata
+        "himpunan_rh": {k: list(v) for k, v in RH_MF.items()},  # Simpan himpunan RH ke metadata
+        "output_mf": {k: list(v) for k, v in OUT_MF.items()},  # Simpan himpunan keluaran ke metadata
+        "aturan": len(THERMAL_RULES),  # Simpan jumlah aturan termal
+        "implikasi": "MIN", "agregasi": "MAX", "defuzzifikasi": "centroid",  # Metode implikasi fuzzy
+        "grid": {"awal": 0, "akhir": 10, "titik": int(len(Z_GRID))},  # Detail grid centroid
+        "batas_kelas": {lab: b for b, lab in CLASS_BOUNDS},  # Batas kelas kenyamanan
+    },  # Akhiri kumpulan nilai
+    "fuzzy_energi": {  # Ringkasan fuzzy energi dalam metadata
+        "ambang_w": {"standby": POWER_STANDBY, "ekonomis": POWER_ECON,  # Ambang daya pada metadata
+                     "normal": POWER_NORMAL, "penuh": POWER_FULL},  # Simpan konstanta final ke metadata
+        "load_gate_w": LOAD_GATE, "pf_bad": PF_BAD,  # Simpan konstanta final ke metadata
+        "jumlah_aturan": N_ENERGY_RULES, "resolusi_seri": "NORMAL",  # Jumlah aturan energi pada metadata
+        "catatan": "Tidak ada perhitungan biaya; keluaran berupa status energi.",  # Catatan penafsiran metrik
+    },  # Akhiri kumpulan nilai
+    "kesetaraan": {"max_delta_centroid": MAX_DELTA, "ambang": 1e-6,  # Ringkasan kesetaraan implementasi
+                   "jenis": "verifikasi implementasi, bukan validasi akurasi"},  # Jenis verifikasi
+    "validasi_tambahan": {"titik_grid_termal": grid_n,  # Jumlah kombinasi grid yang diuji
+                          "selisih_grid_termal": grid_max_delta,  # Selisih centroid maksimum pada grid
+                          "selisih_15_vektor_termal": FW_MAX_DELTA,  # Selisih centroid maksimum 15 vektor
+                          "vektor_energi_setara": ENG_MATCH},  # Jumlah vektor energi yang setara
+    "ekspor": {"gambar": len(saved_images), "tabel": len(tables),  # Ringkasan berkas yang diekspor
+               "folder": str(OUT_DIR)},  # Lokasi folder ekspor
+}  # Akhiri metadata ekspor
+meta_path = OUT_DIR / "metadata.json"  # Lokasi berkas metadata.json
+meta_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")  # Tulis metadata ke berkas JSON
+print("Metadata ditulis:", meta_path)  # Cetak ringkasan ke konsol
+display(pd.DataFrame({"kunci": list(metadata.keys()),  # Tampilkan tabel di notebook
+                      "tipe": [type(v).__name__ for v in metadata.values()]}))  # Sambung daftar tipe nilai metadata
+\end{lstlisting}}

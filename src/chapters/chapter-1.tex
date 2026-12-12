@@ -1,71 +1,58 @@
 % =============================================================================
-% BAB I PENDAHULUAN -- teks panduan templat Skripsi Sain-Tek-Kes 2026
-% Ganti seluruh teks panduan dengan isi skripsi.
+% BAB I PENDAHULUAN
 % =============================================================================
 
 \chapter{PENDAHULUAN}
 
-Bab pendahuluan memuat latar belakang atau justifikasi dipilihnya topik karya
-ilmiah tugas akhir, perumusan atau pendekatan penyelesaian masalah, tujuan,
-manfaat, dan ruang lingkup. Di dalam pendahuluan dijelaskan perumusan atau
-pendekatan penyelesaian masalah dan alasan pemilihan metode yang digunakan.
-Merujuk pada proses perumusan masalah tugas akhir, bagian Kerangka Pikir dan
-Hipotesis dapat ditulis di sini, tidak ditulis dalam bab tersendiri. Untuk
-membantu mengikuti alur pikir secara skematis, dapat juga dibuat bagan alir
-kerangka proses dan rumusan masalah serta pencapaian tujuan tugas akhir.
-
 \section{Latar Belakang}
 
-Latar belakang berisi penjelasan alasan memilih topik dan pentingnya kajian
-tugas akhir itu dilakukan berdasarkan alasan teoretis dan praktis, serta
-bagaimana masalah tersebut dapat diatasi dan manfaat dari penyelesaian masalah.
-Paparan tidak berbelit-belit atau dimulai dengan latar belakang yang umum.
-Pernyataan mengenai apa yang diteliti dan apa yang diharapkan diawali dengan
-pemikiran logis. Pemaparan latar belakang harus sistematis, logis, serta
-disertai data, informasi, dan telaah pustaka dari sumber primer, mutakhir, dan
-relevan yang dapat dipertanggungjawabkan secara ilmiah. Masalah penelitian
-yang lebih spesifik dirumuskan pada bagian rumusan masalah.
+Listrik merupakan kebutuhan dasar yang menopang hampir seluruh aktivitas manusia, mulai dari penerangan, transportasi, dan komunikasi, hingga pengoperasian peralatan industri serta perkantoran. Ketergantungan yang tinggi terhadap listrik menjadikan efisiensi penggunaannya persoalan penting, karena pemborosan energi tidak hanya meningkatkan biaya operasional tetapi juga menambah beban penyediaan energi nasional.
+
+Pemantauan konsumsi energi listrik telah berkembang dari pencatatan manual menuju sistem otomatis berbasis \textit{Internet of Things} (\textit{IoT}). \citet{Chen2018} menunjukkan bahwa penerapan sistem pemantauan berbasis \textit{IoT} pada \textit{workshop} manufaktur memungkinkan identifikasi pemborosan energi secara lebih rinci dibandingkan pencatatan konvensional. Sejalan dengan itu, \citet{Henao2019} menegaskan bahwa audit energi yang didukung data pengukuran berkelanjutan memberikan dasar yang lebih kuat untuk menentukan langkah konservasi energi dibandingkan audit berbasis data sesaat. Pada skala kota, \citet{Alavi2018} memetakan perkembangan pemanfaatan \textit{IoT} untuk kota pintar, dengan pengelolaan energi gedung sebagai salah satu penerapan utamanya.
+
+Pada lingkup ruangan, \citet{ElKhozondar2024} merancang sistem pemantauan energi listrik menggunakan mikrokontroler \textit{ESP32} yang mengintegrasikan pengukuran daya dengan penyajian data secara daring. \citet{Kustija2023} menggunakan modul \textit{PZEM-004T} bersama mikrokontroler untuk membaca parameter daya, kemudian menerapkan logika \textit{fuzzy} dalam memperbaiki klasifikasi kualitas faktor daya. Kedua penelitian tersebut menunjukkan bahwa kombinasi sensor energi berbiaya rendah dan mikrokontroler telah menjadi pendekatan yang lazim dalam pemantauan energi listrik skala ruangan.
+
+Pendekatan \textit{fuzzy} banyak dipilih karena mampu menangani batas kategori yang tidak tegas. \citet{Ohia2024} menunjukkan bahwa fungsi keanggotaan dan basis aturan memungkinkan penilaian kondisi operasional secara bertingkat, tidak sekadar lolos atau tidak lolos. \citet{Rodrigues2025} membandingkan klasifikasi efisiensi energi bangunan yang hanya memiliki lima tingkat dengan klasifikasi \textit{fuzzy} yang mampu menghasilkan lima belas sub-tingkat, sehingga perbedaan kinerja antar bangunan dapat dibedakan lebih halus. Temuan tersebut menjadi dasar pemilihan logika \textit{fuzzy} \textit{Mamdani} dalam penelitian ini.
+
+Secara umum, industri cenderung lebih aktif mengadopsi berbagai langkah konservasi energi untuk mengurangi biaya pembelian energi sekaligus meminimalkan pemborosan energi \citep{Chen2018}. Salah satu metode yang paling dikenal untuk konservasi energi di industri adalah dengan melakukan audit energi. Audit energi ini bertujuan untuk mengidentifikasi berbagai kerugian energi pada peralatan dan mesin yang menggunakan energi dalam jumlah yang besar. Dengan adanya audit energi, industri dapat memperoleh informasi terperinci mengenai konsumsi energinya. Hal ini dapat diterapkan juga pada ruangan perkantoran, seperti memperoleh informasi konsumsi energi pada ruangan peladen. Dengan menganalisis laporan audit energi, maka industri atau perkantoran dapat menentukan langkah-langkah yang diperlukan untuk menghemat energi \citep{Henao2019}. Penggunaan sistem otomatis secara efektif untuk memantau konsumsi energi lebih baik daripada pengumpulan data secara manual, hal ini tidak hanya menghemat waktu tetapi juga memungkinkan analisis pola penggunaan energi secara langsung. Dalam hal ini, perangkat yang terintegrasi dengan \textit{Internet of Things} dapat menjalankan tugas tersebut dengan lebih efisien \citep{Alavi2018}.
+
+Berdasarkan uraian tersebut, penelitian ini merancang dan mengimplementasikan sistem pemantauan energi listrik dan suhu ruangan secara \textit{real-time} berbasis \textit{IoT} untuk lingkungan perkantoran. Sistem dibangun menggunakan modul \textit{PZEM-004T} untuk mengukur tegangan, arus, daya, dan energi listrik, serta sensor \textit{DHT11} untuk mengukur suhu dan kelembapan udara. Data hasil pengukuran diolah menggunakan logika \textit{fuzzy} \textit{Mamdani} untuk mengklasifikasikan status konsumsi energi listrik dan tingkat kenyamanan termal ruangan, kemudian ditampilkan melalui aplikasi \textit{Blynk}. Tujuan penelitian ini adalah menghasilkan sistem yang mampu menyajikan kondisi konsumsi energi dan kenyamanan ruangan secara langsung, sehingga pemborosan energi dapat dikenali lebih cepat dan keputusan pengelolaan energi dapat diambil berdasarkan data.
+
+Meski audit energi dan pemantauan berbasis \textit{IoT} telah diterapkan di sektor industri dan gedung, penerapannya pada ruangan perkantoran masih terbatas pada pencatatan konsumsi agregat dan belum menghubungkan penggunaan energi dengan kenyamanan termal secara bersamaan \citep{Chen2018,Alavi2018}. Kajian pada skala ruangan menunjukkan bahwa sensor energi berbiaya rendah dan mikrokontroler telah menjadi pendekatan yang lazim \citep{ElKhozondar2024,Kustija2023}, namun klasifikasi status energi masih sering bersifat biner dan belum mempertimbangkan ambang daya aktual beban perkantoran. Di sisi lain, logika \textit{fuzzy} mampu memberikan gradasi kategori yang lebih halus daripada klasifikasi tunggal \citep{Ohia2024,Rodrigues2025}. Oleh karena itu, penelitian ini menggabungkan pemantauan energi listrik dan suhu ruangan dalam satu sistem \textit{IoT}, menerapkan logika \textit{fuzzy} \textit{Mamdani} untuk mengklasifikasikan status konsumsi energi dan tingkat kenyamanan termal, serta mengevaluasi akurasi pembacaan sensor setelah kalibrasi.
 
 \section{Rumusan Masalah}
 
-Rumusan masalah merupakan pernyataan ringkas mengenai masalah yang akan
-diselesaikan dan cara mengatasinya untuk menjawab tujuan tugas akhir. Masalah
-yang diteliti dapat dirumuskan karena berbagai sebab, seperti adanya
-kesenjangan (\textit{gap}), tantangan, kesangsian, ketidakjelasan, dan
-keingintahuan secara akademik yang berkaitan dengan fenomena alam, sosial, dan
-ekonomi. Dalam pernyataan ringkas tersebut harus tercakup pendekatan yang
-digunakan dalam perumusan masalah.
+Berdasarkan latar belakang tersebut, rumusan masalah penelitian ini adalah:
+
+\begin{enumerate}
+\item Bagaimana merancang sistem pemantauan energi listrik dan suhu ruangan berbasis \textit{IoT} menggunakan modul \textit{PZEM-004T} dan sensor \textit{DHT11}?
+\item Bagaimana menerapkan logika \textit{fuzzy} \textit{Mamdani} untuk mengklasifikasikan status konsumsi energi listrik dan tingkat kenyamanan termal ruangan?
+\item Seberapa akurat pembacaan sensor suhu dan kelembapan setelah kalibrasi dibandingkan alat ukur pembanding?
+\item Bagaimana kinerja sistem dalam menyajikan data pemantauan secara \textit{real-time} melalui aplikasi \textit{Blynk}?
+\end{enumerate}
 
 \section{Tujuan}
 
-Pernyataan tujuan tugas akhir ialah pernyataan singkat dan jelas tentang tujuan
-yang akan dicapai sebagai upaya pemecahan masalah maupun memahami gejala
-(fenomena) yang dijelaskan dalam latar belakang. Tujuan merupakan pemandu atau
-arah untuk merencanakan dan melaksanakan kajian tugas akhir. Tujuan penelitian
-ditulis dengan memilih kata kerja yang hasilnya dapat diukur dan dilihat,
-seperti: menguraikan, menerangkan, membuktikan, menjajaki, menguji,
-membuktikan, atau menerapkan suatu gejala, konsep atau dugaan, atau bahkan
-membuat suatu prototipe. Jangan menggunakan kata kerja mengetahui atau
-memahami. Masalah dan tujuan penelitian harus terkait dan konsisten.
+Tujuan penelitian ini adalah:
+
+\begin{enumerate}
+\item Merancang dan mengimplementasikan sistem pemantauan energi listrik dan suhu ruangan berbasis \textit{IoT} untuk lingkungan perkantoran.
+\item Menerapkan logika \textit{fuzzy} \textit{Mamdani} dalam mengklasifikasikan status konsumsi energi listrik dan tingkat kenyamanan termal ruangan.
+\item Mengevaluasi akurasi pembacaan sensor suhu dan kelembapan setelah kalibrasi.
+\item Menyajikan data pemantauan secara \textit{real-time} melalui aplikasi \textit{Blynk} sebagai dasar pengelolaan energi.
+\end{enumerate}
 
 \section{Manfaat}
 
-Manfaat merupakan dampak positif (kegunaan) dari hasil karya ilmiah tugas akhir
-bagi bidang ipteks, pembangunan, dan masyarakat. Manfaat utama dari hasil tugas
-akhir adalah menambah khasanah ilmu pengetahuan dalam bentuk pustaka sebagai
-sumber acuan/referensi untuk pengembangan ipteks, para pengambil keputusan baik
-di industri maupun pemerintah dan lembaga untuk menyusun kebijakan baru, serta
-masyarakat umum. Manfaat dinyatakan dengan kata kerja yang lugas dan logis.
+Hasil dari penelitian ini memberikan berbagai manfaat yang dapat diaplikasi dalam berbagai aspek, yaitu:
 
-\section{Ruang Lingkup (opsional)}
+\begin{enumerate}
+\item Sistem ini membantu perkantoran dalam mengidentifikasi potensi pemborosan energi dan mengoptimalkan penggunaan energi listrik.
+\item Menjadi acuan penerapan logika \textit{fuzzy} dalam pemantauan energi dan kenyamanan ruangan, yang dapat diadopsi pada ruangan lain dengan karakteristik beban serupa.
+\item Pemantauan yang akurat dan efisien melalui sistem ini mengurangi kebutuhan tenaga kerja manual dalam proses pengumpulan data, sehingga waktu dan sumber daya dapat dialihkan ke tugas-tugas lain yang lebih strategis.
+\item Dengan adanya data konsumsi energi yang tersaji dalam waktu nyata melalui aplikasi \textit{Blynk}, pengelola perkantoran dapat mengambil keputusan penghematan energi secara lebih cepat dan terukur.
+\end{enumerate}
 
-Tugas akhir sering kali dihadapkan pada keterbatasan data, dana, waktu, metode,
-bahkan teori. Oleh karena itu, tugas akhir perlu dengan tegas menunjukkan ruang
-lingkup dengan mempertimbangkan keterbatasan tersebut.
+\section{Ruang Lingkup}
 
-\section{Hipotesis (opsional)}
-
-Hipotesis dapat ditulis secara eksplisit atau tersirat sesuai bidang ipteks yang
-relevan. Hipotesis dapat menjadi bagian dari pendahuluan (untuk bidang sains,
-teknik, dan kesehatan), atau merupakan bagian akhir dari tinjauan pustaka
-(untuk bidang sosial, ekonomi, dan humaniora).
+Penelitian ini berfokus pada pengembangan sistem pemantauan energi listrik berbasis \textit{Internet of Things} (\textit{IoT}) yang ditujukan untuk ruangan perkantoran. Ruang lingkup penelitian mencakup penggunaan sensor \textit{DHT11} untuk mengukur suhu ruangan serta sensor \textit{PZEM-004T} untuk memantau parameter listrik seperti tegangan, arus, daya, dan energi. Sistem ini dirancang untuk memantau konsumsi energi secara \textit{real-time} dan menampilkan data melalui aplikasi \textit{blynk}. Batas penelitian meliputi: (1) pengembangan sistem sensor untuk membaca parameter suhu ruangan dan konsumsi listrik pada perangkat elektronik perkantoran; (2) integrasi perangkat keras dan perangkat lunak untuk memastikan data yang dapat diakses melalui aplikasi berbasis \textit{IoT}; dan (3) pengujian prototipe dalam kondisi simulasi ruangan perkantoran pada satu titik soket di lingkungan kerja dengan tingkat konsumsi energi menengah. Skala penelitian terbatas pada pengujian prototipe untuk memberikan gambaran awal kinerja sistem yang dikembangkan.

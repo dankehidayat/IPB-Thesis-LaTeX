@@ -164,28 +164,32 @@
 \DeclareCaptionFormat{ipbhangonehalf}{%
   \hangindent=1.5cm\hangafter=1 \makebox[1.5cm][l]{#1#2}#3\par}
 \captionsetup{
-  format=hang,
+  format=plain,
+  justification=centering,
   labelformat=ipblabel,
   labelsep=space,
   font=normalsize,
   labelfont={},
   textfont={},
-  justification=justified,
+  justification=centering,
   singlelinecheck=false,
   skip=3pt
 }
 \captionsetup[figure]{
   name=Gambar,
   position=below,
-  format=ipbhangtwo,
-  justification=justified,
+  format=plain,
+  justification=centering,
   singlelinecheck=false,
   skip=8.35pt
 }
 \captionsetup[table]{
   name=Tabel,
   position=above,
-  justification=justified
+  format=plain,
+  justification=centering,
+  singlelinecheck=false,
+  skip=3pt
 }
 
 % -----------------------------------------------------------------------------
@@ -247,7 +251,6 @@
 \newcommand{\ipblistheading}[3][12pt]{%
   \par\vspace{17pt}%
   {\centering\fontsize{14pt}{17pt}\selectfont\bfseries #2\par}%
-  {\centering\fontsize{12pt}{14pt}\selectfont\color{red} #3\par}%
   \vspace{#1}%
 }
 \newcommand{\ipblistoftables}{%

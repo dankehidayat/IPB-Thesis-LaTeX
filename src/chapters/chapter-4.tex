@@ -1,197 +1,177 @@
 % =============================================================================
-% BAB IV HASIL DAN PEMBAHASAN -- teks dan contoh dari templat Sain-Tek-Kes
+% BAB IV HASIL DAN PEMBAHASAN
 % =============================================================================
 
-\chapter{HASIL DAN PEMBAHASAN (terpisah atau gabung)}
+\chapter{HASIL DAN PEMBAHASAN}
 
-Dalam penulisan hasil dan pembahasan dapat dipisah sebagai bab Hasil dan bab
-Pembahasan, atau digabung menjadi bab Hasil dan Pembahasan. Bila Hasil dan
-Pembahasan disatukan dalam satu bab, data/temuan disajikan dahulu, diberi
-penjelasan yang cukup untuk temuan yang penting, dilanjutkan dengan penafsiran,
-kemudian dengan pembahasan.
+\section{Prototipe}
 
-\section{Hasil}
-
-Hasil menampilkan data/temuan dan dapat dibagi dalam beberapa subbab sesuai
-dengan tujuan. Data dapat disajikan dengan ilustrasi dalam bentuk Tabel atau
-Gambar (peta, denah, foto, diagram). Ilustrasi harus mampu berdiri sendiri,
-artinya mudah dipahami pembaca tanpa harus merujuk teks. Tujuannya adalah
-membantu pembaca memahami data dan menarik informasi penting dengan cepat
-(\textit{storytelling with data}). Semua ilustrasi harus diletakkan
-sedekat-dekatnya dengan teks yang menyatakan keberadaannya. Perujukan pada
-ilustrasi dinyatakan di dalam paragraf sebelum tabel atau gambar. Kata
-\enquote{tabel} dan \enquote{gambar} diawali dengan huruf kapital bila diikuti
-dengan nomor. Nomor tabel atau gambar berurut sesuai dengan urutan kemunculannya
-dalam tubuh tulisan. Contohnya adalah sebagai berikut:
-
-\noindent\ldots{} seperti ditunjukkan pada Gambar 5.\par
-\noindent\ldots{} mendekati bentuk sigmoid (Gambar 5).\par
-\noindent\ldots{} meningkat dengan pesat (Tabel 3).\par
-\noindent\ldots{} (lihat Lampiran 1).\par
-
-Perujukan pada ilustrasi yang tidak disertai dengan keterangan harus
-dihindari.\par
-\noindent Misalnya:\par
-\noindent \enquote{Hasilnya dapat dilihat pada Tabel 1} atau
-\enquote{Hasilnya disajikan pada Tabel 1}.\par
-\noindent Pernyataan yang lebih baik ialah\par
-\noindent \enquote{Pada Tabel 1 ditunjukkan bahwa kacang hijau lebih banyak
-memancarkan spektrum biru daripada kacang tanah}.
-
-\vspace{-4pt}
-\begin{table}[htbp]
-  \captionsetup{justification=centering,singlelinecheck=true}
-  \caption{Judul tabel biasanya pendek tanpa diakhiri tanda titik$^{\mathrm{a}}$}
-  \label{tab:contoh-struktur}
-  {\fontsize{11pt}{13pt}\selectfont
-  \renewcommand{\arraystretch}{1.15}%
-  \begin{tabular}{@{}p{3.47cm}@{}*{4}{>{\centering\arraybackslash}p{2.63cm}@{}}}
-    \toprule
-    \multirow{2}{3.47cm}{\centering\textbf{Judul kolom\newline pertama}}
-      & \multicolumn{2}{c}{\textbf{Judul kolom$^{\mathrm{b}}$}}
-      & \multicolumn{2}{c}{\textbf{Judul kolom$^{\mathrm{b}}$}} \\
-    \cmidrule(lr){2-3}\cmidrule(l){4-5}
-      & \hspace{5.2pt}\textbf{Subjudul\newline kolom}
-      & \hspace{5.2pt}\textbf{Subjudul\newline kolom}
-      & \hspace{5.2pt}\textbf{Subjudul\newline kolom}
-      & \hspace{5.2pt}\textbf{Subjudul\newline kolom} \\
-    \specialrule{\lightrulewidth}{0pt}{2pt}
-    & \multicolumn{4}{c}{[area informasi]} \\
-    Judul baris$^{\mathrm{c}}$ & & & & \\
-    \quad Subjudul baris & & & & \\
-    \quad Subjudul baris & & & & \\
-    Judul baris & & & & \\
-    \quad Subjudul baris & & & & \\
-    \quad Subjudul baris & & & & \\
-    & \multicolumn{4}{c}{[area informasi]} \\
-    \bottomrule
-  \end{tabular}
-  }
-  \ipbtablenote{$^{\mathrm{a}}$[catatan kaki] [titik] Sumber [jika ada]: xxxx
-    xxxx [titik] $^{\mathrm{b}}$[catatan kaki] xxxx xxxx [titik]
-    $^{\mathrm{c}}$[catatan kaki] xxxx xxxx [titik]}
-\end{table}
-
-\noindent Catatan kaki diketik dengan font Times New Roman 10 pt. Antara baris pertama
-catatan kaki dan garis dasar tabel diberi jarak 3 pt.
-
-\clearpage
-
-\begin{table}[H]
-  \captionsetup{format=ipbhangonehalf,justification=justified,
-    singlelinecheck=false}
-  \caption[Tingkat kekerasan dan kandungan gula buah pisang ambon pada suhu
-    simpan yang berbeda dan pemberian putresina]{Tingkat kekerasan dan
-    kandungan gula buah pisang ambon pada suhu
-    simpan yang berbeda dan pemberian putresina
-    \textbf{(Jika judul tabel lebih dari satu baris, maka baris selanjutnya
-    sejajar dengan kata pertama pada judul tabel)}}
-  \label{tab:pisang-ambon}
-  {\fontsize{11pt}{12pt}\selectfont
-  \begin{tabularx}{13.63cm}{@{}Xccc@{}}
-    \toprule
-    \multirow{2}{*}{\textbf{Perlakuan}}
-      & \multicolumn{3}{c}{\textbf{Kekerasan buah dan kandungan gula pada hari ke-}} \\
-    \cmidrule(l){2-4}
-      & \textbf{0} & \textbf{7} & \textbf{14} \\
-    \midrule
-    & \multicolumn{3}{c}{Kekerasan buah (mm 50 g$^{-1}$ detik$^{-1}$)$^{\mathrm{a}}$} \\
-    Suhu simpan & & & \\
-    \quad $15\,^{\circ}\mathrm{C}$ & 10,20$^{\mathrm{a}}$ & 13,40$^{\mathrm{a}}$ & 11,83$^{\mathrm{a}}$ \\
-    \quad $28\,^{\circ}\mathrm{C}$ & 10,64$^{\mathrm{a}}$ & 14,22$^{\mathrm{a}}$ & 88,43$^{\mathrm{b}}$ \\
-    Putresina & & & \\
-    \quad Dengan putresina & 11,07$^{\mathrm{a}}$ & 13,23$^{\mathrm{a}}$ & 21,19$^{\mathrm{a}}$ \\
-    \quad Tanpa putresina & 10,76$^{\mathrm{a}}$ & 14,40$^{\mathrm{a}}$ & 41,82$^{\mathrm{b}}$ \\
-    \midrule
-    & \multicolumn{3}{c}{Gula (\%)$^{\mathrm{a}}$} \\
-    Suhu simpan & & & \\
-    \quad $15\,^{\circ}\mathrm{C}$ & 0,38$^{\mathrm{a}}$ & 0,56$^{\mathrm{a}}$ & 0,73$^{\mathrm{a}}$ \\
-    \quad $28\,^{\circ}\mathrm{C}$ & 0,55$^{\mathrm{a}}$ & 1,82$^{\mathrm{a}}$ & 14,41$^{\mathrm{b}}$ \\
-    Putresina & & & \\
-    \quad Dengan putresina & 0,53$^{\mathrm{a}}$ & 0,87$^{\mathrm{a}}$ & 6,98$^{\mathrm{a}}$ \\
-    \quad Tanpa putresina & 0,40$^{\mathrm{a}}$ & 1,52$^{\mathrm{a}}$ & 6,91$^{\mathrm{a}}$ \\
-    \bottomrule
-  \end{tabularx}
-  }
-  \ipbtablenote{$^{\mathrm{a}}$Angka-angka pada kolom yang sama yang diikuti
-    oleh huruf yang sama tidak berbeda nyata pada taraf uji 5\% (uji selang
-    berganda Duncan).}
-\end{table}
+Prototipe sistem yang berhasil dikembangkan telah berfungsi sesuai dengan desain yang direncanakan. Prototipe ini melibatkan komponen-komponen utama yaitu sensor \textit{PZEM-004T}, sensor \textit{DHT11}, \textit{ESP32} \textit{DevKit}, \textit{LCD} \textit{I2C} 16x2, dan aplikasi \textit{blynk}.
 
 \begin{figure}[H]
   \centering
-  \vspace{0.65cm}
-  \fbox{\parbox[c][6.4cm][c]{0.92\textwidth}{\centering
-    Sisipkan diagram batang; gunakan warna dan motif yang tetap terbaca}}
-  \caption[Pemilihan warna dan motif batang pada diagram batang yang jelas
-    menunjukkan keterbacaan \textit{error bar}]{Pemilihan warna dan motif
-    batang pada diagram batang yang jelas
-    menunjukkan keterbacaan \textit{error bar}, (a) dua batang dengan penanda
-    signifikansi (*), (b) beberapa batang dengan variasi warna yang ramah buta
-    warna dan motif yang berbeda namun mudah dibaca. Penanda statistika
-    (asteriks atau huruf) dapat diletakkan langsung di atas balok. Notasi pada
-    tiap batang sudah jelas sehingga legenda tidak dicantumkan. Legenda atau
-    keterangan lain dapat dicantumkan di judul gambar. Data pada diagram adalah
-    \textit{random} dan dibuat dengan Microsoft Excel for Mac Version 16.89.}
-  \label{fig:diagram-batang}
+  \includegraphics[width=8.99cm]{gambar30}
+  \caption{Prototipe sistem}
+  \label{fig:30}
 \end{figure}
 
-\clearpage
+\subsection{Rancangan desain model 3D}
 
-Penempatan ilustrasi (tabel dan gambar) di dalam teks memerlukan perhatian
-khusus untuk memastikan kualitas visualisasi ilmiah, keterbacaan, dan estetika.
-Pengaturan yang tepat menjamin pembaca dapat dengan mudah menghubungkan teks
-dengan ilustrasi yang disajikan. Berikut adalah panduan umum tentang penempatan
-ilustrasi.
+Perancangan desain model 3D dilakukan untuk menyesuaikan bentuk casing dengan komponen elektronik yang digunakan, yaitu \textit{ESP32} \textit{DevKit}, modul \textit{PZEM-004T}, sensor \textit{DHT11}, \textit{LCD} \textit{I2C} 16x2, dan ekstensi terminal. Desain dibuat dalam dua tampilan, yaitu desain kotak casing dan tampak belakang casing. Kedua desain tidak memiliki lubang ventilasi, sehingga kotak tertutup dan komponen terlindungi dari paparan langsung.
 
-\begin{enumerate}[label=\alph*.,leftmargin=0.75cm,labelwidth=0.5cm,
-  labelsep=0.25cm,align=left,itemsep=0pt,parsep=0pt,topsep=0pt,partopsep=0pt]
-  \item Kedekatan dengan teks rujukan: Setiap ilustrasi ditempatkan
-    sedekat mungkin setelah kalimat di dalam teks yang merujuk atau membahas
-    ilustrasi tersebut. Hal ini akan meminimalkan gangguan alur baca dan
-    memudahkan pembaca mengaitkan informasi.
-  \item Posisi peletakan ideal: Ilustrasi diletakkan di tengah
-    halaman secara horizontal, memanfaatkan ruang yang tersedia. Ilustrasi
-    diposisikan sedemikian rupa sehingga judul ilustrasi berada di satu halaman
-    yang sama. Penting juga untuk tidak meninggalkan ruang kosong setelah
-    ilustrasi dan memastikan ada teks/paragraf yang mengikutinya.
-  \item Efisiensi ruang dan orientasi: Ilustrasi disajikan dan
-    diatur agar muat dalam satu halaman. Jika diperlukan, orientasi halaman
-    bisa diubah menjadi lanskap untuk mengakomodasi ilustrasi yang lebar.
-    Untuk tabel, format yang pendek dan lebar lebih disukai daripada yang
-    panjang dan sempit. Apabila tabel dengan baris yang banyak tidak dapat
-    dihindari, judul kolom berulang (\textit{repeat header row}) bisa
-    digunakan, sehingga tiap halaman sambungan memiliki judul kolom.
-\end{enumerate}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11.68cm]{gambar28}
+  \caption{Desain kotak casing}
+  \label{fig:28}
+\end{figure}
 
-\vspace{13pt}
+Pada sisi depan casing disediakan tempat untuk \textit{LCD} \textit{I2C} 16x2 agar nilai tegangan, daya, suhu, dan kelembapan dapat dibaca langsung. Sampai samping dan belakang casing digunakan untuk meletakkan koneksi kabel daya dan jalur komunikasi antar modul.
 
-\section{Pembahasan}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11.68cm]{gambar29}
+  \caption{Tampak belakang casing}
+  \label{fig:29}
+\end{figure}
 
-Pembahasan merupakan interpretasi atau penjelasan atas data hasil kegiatan
-tugas akhir. Dalam pembahasan, atau penjelasan tersebut harus dikaitkan dengan
-pustaka, terutama yang mutakhir, primer, dan kredibel. Pernyataan-pernyataan
-dalam paragraf dikemas dengan baik, dimulai dari pendapat sendiri di awal
-paragraf, diikuti dengan dukungan pustaka, dan diakhiri dengan kalimat
-penyimpulan. Argumentasi dikemukakan secara singkat dan logis yang difokuskan
-untuk menjawab tujuan dan menguji hipotesis (jika ada). Argumentasi dikemukakan
-untuk menunjukkan persamaan, membahas perbedaan, dan penyebab timbulnya
-perbedaan, dikaitkan dengan teori dan temuan-temuan sebelumnya yang relevan.
-Pembahasan berupaya menunjukkan aspek-aspek baru yang ditemukan dan merupakan
-satu kesatuan. Pembahasan juga dapat mengemukakan keterbatasan dalam kegiatan
-tugas akhir yang dilaksanakan.
+Desain ini menjadi acuan pembuatan prototipe yang ditampilkan pada Gambar~\ref{fig:30}. Penyesuaian dimensi dilakukan dengan mempertimbangkan ruang untuk adaptor serta akses perawatan komponen melalui penutup yang dapat dibuka.
 
-Terdapat tiga tingkatan kedalaman dalam pembahasan hasil penelitian, yaitu
-menunjukkan kejadian, pola, dan struktur. Dalam menunjukkan kejadian, peneliti
-hanya membaca fakta-fakta hasil penelitian/kajian yang diperoleh. Dalam
-menunjukkan pola, peneliti memperhatikan keteraturan atau kecenderungan dari
-fakta-fakta hasil penelitian/kajian. Dalam menunjukkan struktur, peneliti
-menjelaskan lebih lanjut dari pola dengan menjawab pertanyaan mengapa pola itu
-terjadi, dan faktor apa yang menyebabkan pola itu terjadi. Pembahasan dengan
-menunjukkan struktur memerlukan dukungan teori atau rujukan hasil-hasil
-penelitian/kajian terdahulu yang telah teruji secara ilmiah. Pendapat peneliti
-terdahulu yang sudah diringkas dalam bab Pendahuluan atau bab Tinjauan Pustaka
-tidak perlu diulang lagi, tetapi diacu saja seperlunya. Sebaiknya, dalam
-pembahasan juga dapat diberikan implikasi penerapan temuan baru dan segi-segi
-lain yang perlu diteliti lebih lanjut. Pembahasan diakhiri dengan kalimat
-positif, tegas, dan kuat.
+Proses dimulai saat \textit{ESP32} melakukan koneksi ke jaringan \textit{Wi-Fi}. Setelah berhasil terhubung, sistem menginisialisasi sensor \textit{PZEM-004T} dan \textit{DHT11} untuk mulai membaca data parameter listrik serta suhu dan kelembapan lingkungan secara \textit{real-time}. Data tersebut kemudian diproses menggunakan logika \textit{fuzzy} metode \textit{Mamdani} melalui tahapan fuzzifikasi, \textit{inference system}, dan defuzzifikasi untuk menghasilkan representasi status energi. Hasil dari keseluruhan proses ini ditampilkan pada \textit{LCD} 16x2 sekaligus dikirimkan ke aplikasi \textit{blynk} sehingga pemantauan dapat dilakukan baik secara lokal maupun melalui jaringan.
+
+\section{Hasil Pengujian Perangkat Keras}
+
+Hasil pengujian perangkat keras dilakukan dengan memeriksa koneksi kabel secara menyeluruh pada rangkaian untuk memastikan semua komponen terhubung dengan baik. Didapatkan data dari hasil pengukuran nilai tegangan yang mengalir dari \textit{ESP32} ke setiap komponen yang dapat dilihat pada tabel berikut.
+
+\input{tables/tabel04}
+
+Tabel tersebut menunjukkan nilai tegangan yang diberikan oleh \textit{ESP32} ke masing-masing komponen, dibandingkan dengan hasil pengukuran menggunakan multimeter digital. Pada \textit{PZEM-004T}, tegangan yang terukur adalah 3,11 volt dari nilai yang seharusnya 5 volt. Pada \textit{DHT11}, multimeter mencatat tegangan sebesar 0,11 volt dari nilai yang seharusnya 3,30 volt. Sementara itu, \textit{LCD} \textit{I2C} 16x2 menerima tegangan sebesar 3,31 volt, sedikit di atas nilai yang diberikan yaitu 3,30 volt.
+
+\section{Hasil Pengujian Perangkat Lunak}
+
+\subsection{Pengujian aplikasi \textit{Blynk}}
+
+Gambar~\ref{fig:31} merupakan hasil tampilan dasbor aplikasi \textit{blynk}, halaman utama berada di tab \textit{basic view} yang meliputi nilai data sensor dan visualisasi grafik untuk voltase, arus, dan energi yang mudah dibaca.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=7.30cm]{gambar31}
+  \caption{Dasbor aplikasi \textit{blynk}}
+  \label{fig:31}
+\end{figure}
+
+Kemudian pada tab \textit{detailed view}, pengguna dapat melihat grafik data untuk energi dan suhu udara.
+
+\subsection{Pengujian pada \textit{Google Sheets}}
+
+Hasil pengujian kinerja perangkat lunak ini merupakan proses pengujian yang melibatkan dengan aplikasi, \textit{database}, dan integrasi keduanya. Terdapat dua sistem \textit{database} yang digunakan, yang pertama dari server \textit{blynk} dan \textit{google sheets}. Untuk pengujian kali ini kita menggunakan \textit{google sheets} untuk penampungan data dari sensor.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.00cm]{gambar32}
+  \caption{Nilai data sensor pada \textit{google sheets}}
+  \label{fig:32}
+\end{figure}
+
+Gambar~\ref{fig:32} menunjukkan tabel data yang berisi nilai-nilai sensor dari \textit{DHT11} dan \textit{PZEM-004T}, data yang diambil berupa Voltase, Arus, Energi, \textit{Cos} Phi, daya aktual, total energi, frekuensi, daya reaktif, temperatur, dan kelembapan. Pengumpulan data melalui \textit{google sheets} dilakukan dengan membuat kode program pada \textit{Apps Script} yang dapat dilihat di lampiran.
+
+\section{Hasil Pengujian Mekanik}
+
+Tahap pengujian mekanik dilakukan untuk memverifikasi bahwa rancangan fisik perangkat mampu menampung seluruh komponen elektronik secara aman dan terorganisir. Casing berbahan plastik dengan dimensi 18,3 x 11,5 x 6,2 cm dipilih sebagai wadah utama dan menjadi objek utama evaluasi pada tahap ini.
+
+\input{tables/tabel05}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=8.67cm]{gambar33}
+  \caption{Rangkaian alat}
+  \label{fig:33}
+\end{figure}
+
+Evaluasi ini dilakukan untuk memvalidasi bahwa setiap komponen, mulai dari mikrokontroler \textit{ESP32} hingga layar \textit{LCD}, dapat dipasang dengan presisi di dalam casing. Dapat dilihat pada gambar tersebut bahwa seluruh komponen terpasang di dalam project box dengan rapi dan aman. Posisi rangkaian diatur dengan menyisakan ruang kosong yang cukup agar proses wiring tidak berdesakan dengan komponen lain. Layar \textit{LCD} diletakkan pada sisi kiri casing untuk memberikan ruang pada sisi kanan apabila di kemudian hari diperlukan penambahan modul lain.
+
+\section{Hasil Pengujian Logika \textit{Fuzzy}}
+
+Tahap pengujian ini dilakukan untuk menjamin setiap proses dalam sistem logika \textit{fuzzy} berjalan sebagaimana mestinya. Validasi dilakukan dengan membandingkan keluaran sistem \textit{fuzzy} pada perangkat lunak simulasi (Google colab dengan pustaka scikit-\textit{fuzzy}) terhadap keluaran implementasi \textit{firmware} pada \textit{ESP32} (\textit{Arduino IDE}) menggunakan 15 vektor uji terdokumentasi untuk masing-masing modul. Kedua implementasi menggunakan fungsi keanggotaan, basis aturan, dan metode defuzzifikasi yang identik.
+
+\input{tables/tabel06}
+
+Berdasarkan hasil pengujian yang ditampilkan pada Tabel~\ref{tab:06}, sistem logika \textit{fuzzy} yang dirancang memetakan kenyamanan termal ke dalam lima kategori (\textit{Cold}, \textit{Cool}, \textit{Comfortable}, \textit{Warm}, \textit{Hot}) dengan skor \textit{centroid} 0--10. Pengujian dilakukan terhadap 15 vektor uji \textit{DHT11} dengan rentang suhu 23,5$^\circ$C hingga 28,1$^\circ$C dan kelembapan 46,8\% hingga 73,8\%. Sesuai perilaku perangkat, setiap pembacaan terlebih dahulu dikalibrasi dengan persamaan regresi (T\_kalibrasi = 0,923$\times$T $-$ 1,618; RH\_kalibrasi = 0,926$\times$RH + 18,052) sehingga \textit{input} efektif sistem \textit{fuzzy} berada pada rentang suhu 20,07$^\circ$C hingga 24,32$^\circ$C dan kelembapan 61,39\% hingga 86,39\%. Seluruh vektor uji setelah kalibrasi berada di bawah zona nyaman (\textit{Cold} atau \textit{Cool}); komposisi ini mencerminkan vektor uji yang terdokumentasi, bukan sampel representatif dari seluruh kondisi ruangan. Tabel~\ref{tab:06} berfungsi sebagai verifikasi kesetaraan implementasi \textit{Colab}--\textit{firmware} (selisih \textit{centroid} $<$ $10^{-6}$), bukan validasi akurasi terhadap alat ukur referensi.
+
+Pola pengelompokannya memperlihatkan pengaruh kalibrasi secara jelas. Sebelum kalibrasi, pembacaan \textit{DHT11} cenderung lebih tinggi sekitar 3,84$^\circ$C dan kelembapannya lebih rendah 14,18\% dari referensi, sehingga sebagian sampel tampak berada di zona nyaman. Setelah dikalibrasi, kombinasi suhu dan kelembapan terkalibrasi menggeser seluruh vektor uji ke kategori \textit{Cold} atau \textit{Cool} secara konsisten. Hal ini menunjukkan bahwa fungsi keanggotaan dan delapan basis aturan yang dirancang bekerja secara deterministik dan sesuai dengan yang diharapkan.
+
+Seluruh sampel pada pengujian suhu dan kelembapan menunjukkan error 0\% antara \textit{output} \textit{software} \textit{google colab} dan \textit{firmware} \textit{ESP32}. Nilai error nol ini dicapai secara nyata karena kedua implementasi menggunakan logika yang identik: fungsi keanggotaan piecewise yang sama, delapan aturan \textit{Mamdani} dengan implikasi \textit{MIN} dan agregasi \textit{MAX}, serta defuzzifikasi \textit{centroid} pada grid skor 0--10 dengan langkah 0,1 (selisih skor maksimum kedua implementasi hanya 9,24$\times$10$^{-4}$ akibat diskritisasi grid). Dengan rata-rata error 0\%, sistem ini dapat diandalkan untuk aplikasi \textit{monitoring} kenyamanan termal secara \textit{real-time} tanpa perbedaan interpretasi antara perancangan dan implementasi.
+
+\input{tables/tabel07}
+
+Berdasarkan hasil pengujian yang ditampilkan pada Tabel~\ref{tab:07}, sistem logika \textit{fuzzy} yang dirancang mengklasifikasikan konsumsi energi listrik ke dalam empat status: \textit{Standby}, Ekonomis, Normal, dan Boros. Pengujian dilakukan terhadap 15 vektor uji dengan rentang tegangan 224,8 V hingga 237,1 V, daya aktif 0,4 W sampai 67,2 W, faktor daya 0,07 hingga 0,9, serta daya reaktif 5,6 \textit{VAR} sampai 86,8 \textit{VAR}. Dari keseluruhan vektor uji, sebanyak 3 vektor masuk kategori Ekonomis, 8 vektor Normal, dan 4 vektor Boros; tidak ada vektor yang masuk status \textit{Standby} pada rentang uji ini. Komposisi ini mencerminkan vektor uji yang terdokumentasi, bukan sampel representatif dari seluruh beban. Aturan R11 kini hanya aktif pada daya $\geq$ 25 W dan tegangan $>$ 0 V.
+
+Komposisi 3 Ekonomis, 8 Normal, dan 4 Boros tidak boleh diartikan sebagai distribusi beban perkantoran, melainkan sebagai hasil dari vektor uji yang sengaja dipilih untuk mencakup batas himpunan dan kondisi ekstrem. Ambang faktor daya 0,85 yang dipakai dalam aturan R11 sejalan dengan \citep{Sukardinal2025}, yang menunjukkan bahwa pelanggan dengan faktor daya di bawah 0,85 berisiko dikenakan denda. Penambahan gate daya minimal 25 W mencegah aturan tersebut mengklasifikasikan beban ringan sebagai Boros hanya karena faktor daya rendah.
+
+Salah satu capaian penting dari pengujian ini adalah kesetaraan implementasi: tidak ditemukan perbedaan \textit{output} antara simulasi \textit{software} (\textit{Google Colab}) dan implementasi \textit{firmware} (\textit{ESP32}) pada seluruh 15 vektor uji untuk masing-masing modul \textit{fuzzy} (selisih \textit{centroid} $<$ $10^{-6}$). Hal ini menunjukkan bahwa 8 aturan klasifikasi kenyamanan termal dan 15 aturan klasifikasi konsumsi energi, beserta resolusi seri ke kategori Normal, telah diimplementasikan secara ekuivalen pada kedua \textit{platform}. Ini bukan validasi akurasi terhadap alat ukur referensi. Pada modul energi, vektor uji terdistribusi menjadi 3 Ekonomis, 8 Normal, dan 4 Boros.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.07cm]{gambar34}
+  \caption{Distribusi dan karakteristik data energi listrik}
+  \label{fig:34}
+\end{figure}
+
+Untuk melengkapi hasil pengujian pada Tabel~\ref{tab:07}, Gambar~\ref{fig:34} menampilkan distribusi data energi listrik, hubungan antara daya aktif dan faktor daya, serta box plot daya sebagai ringkasan statistik beban. Visualisasi ini menegaskan dominasi beban berdaya kecil dengan faktor daya rendah pada lokasi pengujian. Kekeliruan penamaan error 0\% pada pembahasan sebelumnya perlu diluruskan: angka tersebut mengukur kesetaraan implementasi antara simulasi \textit{Colab} dan \textit{firmware} \textit{ESP32} (selisih \textit{centroid} $<$ $10^{-6}$), bukan validasi akurasi terhadap alat ukur referensi. Baris beban rendah dengan faktor daya buruk yang sebelumnya dapat terklasifikasi sebagai Boros kini dibatasi oleh aturan beban minimum (R11 hanya aktif pada daya $\geq$ 25 W dengan tegangan $>$ 0). Komposisi 3/8/4 mencerminkan vektor uji yang terdokumentasi, bukan sampel representatif.
+
+\section{Hasil Pengujian Sensor}
+
+\subsection{Sensor Energi Meter}
+
+Pengujian sensor \textit{PZEM-004T} dilakukan melalui observasi langsung terhadap data yang tercatat secara otomatis pada \textit{google sheets} selama periode pengambilan data pada tanggal 9 Maret 2026. Sensor ini mengukur tujuh parameter kelistrikan secara simultan, yaitu tegangan (V), arus (A), daya aktif (W), faktor daya (\textit{cos} $\phi$), daya semu (VA), daya reaktif (\textit{VAR}), frekuensi (Hz), dan total energi kumulatif (kWh). Seluruh data yang terkumpul dapat dilihat pada Tabel~\ref{tab:08}.
+
+\input{tables/tabel08}
+
+Berdasarkan data tersebut, tegangan jaringan terbaca secara konsisten pada rentang 225,2V hingga 230,6V. Rentang ini masih berada dalam batas toleransi tegangan \textit{PLN} sebesar $\pm$5\% dari tegangan nominal 220V, yaitu antara 209V hingga 231V. Frekuensi jaringan tercatat stabil di angka 50 Hz sepanjang seluruh periode pengujian, sesuai dengan standar frekuensi sistem kelistrikan Indonesia. Total energi kumulatif menunjukkan pertambahan yang proporsional terhadap daya aktif yang terukur di setiap interval, mengonfirmasi bahwa mekanisme akumulasi energi pada sensor berjalan sebagaimana mestinya.
+
+Dari sisi profil beban harian, data memperlihatkan variasi konsumsi yang mencerminkan aktivitas nyata di ruangan. Pada periode pagi pukul 09:40 hingga 11:40, daya aktif tercatat sangat rendah di kisaran 0W hingga 1,8W yang merepresentasikan kondisi \textit{standby} peralatan. Lonjakan konsumsi pertama terjadi pada periode siang pukul 12:10 hingga 13:10 dengan daya aktif mencapai 105,3W hingga 130,3W, yang kemungkinan berkaitan dengan penggunaan peralatan berbeban besar seperti pendingin ruangan. Setelah periode tersebut, konsumsi daya menurun dan berfluktuasi pada rentang 6,6W hingga 25,5W sepanjang sore hari, sebelum kembali meningkat pada periode malam pukul 17:40 hingga 18:40 dengan daya 53,2W hingga 98,8W. Menjelang akhir malam pukul 20:10 hingga 22:10, konsumsi daya kembali turun signifikan ke kisaran 0,6W hingga 7,9W, mengindikasikan sebagian besar peralatan telah dinonaktifkan.
+
+Terdapat beberapa baris data yang mencatat nilai tegangan sebesar 0V meskipun parameter arus dan daya masih terbaca, yaitu pada pembacaan pukul 11:10, 13:10, dan 14:10. Kondisi ini diduga disebabkan oleh gangguan sementara pada komunikasi \textit{UART} antara \textit{ESP32} dan modul \textit{PZEM-004T}, bukan kegagalan pembacaan sensor secara keseluruhan, mengingat parameter lain seperti arus, daya, dan frekuensi masih menampilkan nilai yang wajar pada baris yang sama. Berdasarkan rekapitulasi data pengujian pada jendela 3 Oktober 2025--9 Maret 2026 (n=10.250), sebanyak 6.397 baris (62,41\%) mencatat daya aktif $\leq$ 0,5 W dan 7.473 baris (72,91\%) $\leq$ 5 W. Baris dengan tegangan nol tersebut bertepatan dengan gangguan komunikasi (\textit{zeroIfNan}), bukan kehilangan tegangan jala-jala yang sesungguhnya. Baris-baris ini tetap dipertahankan, tetapi dikecualikan dari analisis beban aktif, yang hanya mencakup 803 baris dengan daya $>$ 5 W dan tegangan $>$ 0. Kondisi ini menjadi catatan perbaikan untuk pengembangan sistem selanjutnya dalam hal penambahan mekanisme validasi dan penanganan error komunikasi serial.
+
+\subsection{Validasi Pembacaan \textit{PZEM-004T} Berbasis Rujukan}
+
+Karena tidak tersedia \textit{clamp wattmeter} sebagai alat ukur referensi, kalibrasi langsung terhadap \textit{PZEM-004T} tidak dapat dilakukan dalam penelitian ini. Validasi pembacaan dilakukan dengan merujuk pada studi perbandingan yang telah dipublikasikan. \citet{Antara2021} membandingkan \textit{PZEM-004T} dengan \textit{clamp meter} dan melaporkan galat 0,29\% untuk tegangan, 4,63\% untuk arus, 4,92\% untuk daya aktif, 1,36\% untuk faktor daya, dan 3,3\% untuk energi. \citet{Andriana2019} melaporkan angka galat yang sama pada konfigurasi \textit{PZEM-004T} dengan \textit{NodeMCU} ESP8266 dan antarmuka \textit{Android}; karena angka dan konfigurasi identik, kedua publikasi ini dipandang sebagai satu rujukan yang saling terkait, bukan dua validasi independen. \citet{Prabowo2023} melaporkan galat tegangan 1,8--1,9\% dan arus 9,4--9,9\%, dengan kesimpulan penulis sekitar 2\% untuk tegangan, 10\% untuk arus, dan 5\% untuk daya, serta mencatat bahwa galat arus meningkat pada beban rendah.
+
+Rentang galat yang dilaporkan dalam literatur tersebut menunjukkan bahwa pembacaan \textit{PZEM-004T} dapat diterima untuk pemantauan tren energi, tetapi tidak setara dengan pengukuran referensi laboratorium. Kenaikan galat arus pada beban rendah menjadi catatan penting karena sebagian besar data dalam penelitian ini justru berada di bawah 5 W. Dengan demikian, pembacaan daya pada kondisi \textit{standby} lebih tepat dipahami sebagai batas resolusi dan gangguan komunikasi \textit{UART}, bukan sebagai konsumsi energi nyata. Hal ini memperkuat keputusan untuk mengecualikan 72,91\% baris berdaya $\leq$ 5 W dari analisis beban aktif.
+
+Karakteristik tersebut konsisten dengan beban yang dominan kecil pada pengujian ini. Oleh karena itu, pembacaan \textit{PZEM-004T} digunakan sebagai indikator relatif/kualitatif, dengan batasan eksplisit: akurasi absolut tidak ditetapkan dalam penelitian ini.
+
+\subsection{Sensor Suhu}
+
+Sensor \textit{DHT11} yang digunakan pada sistem ini telah melalui proses kalibrasi menggunakan metode regresi linear terhadap alat ukur referensi \textit{HTC-1}. Data set kalibrasi terdiri atas 33 titik data pra-kalibrasi yang dikumpulkan pada 3--4 Oktober 2025 untuk membentuk persamaan koreksi, serta 35 titik data pasca-kalibrasi yang dikumpulkan pada 4 dan 16 Oktober 2025 dan disisihkan sebagai data validasi. Dari proses tersebut diperoleh dua persamaan koreksi sebagai berikut:
+
+\input{equations/persamaan01}
+\input{equations/persamaan02}
+
+Sebelum kalibrasi diterapkan, sensor \textit{DHT11} menunjukkan bias sistematis yang cukup besar, yaitu membaca suhu rata-rata 3,84$^\circ$C lebih tinggi dan kelembapan rata-rata 14,18\% lebih rendah dibandingkan alat referensi \textit{HTC-1}, dengan error maksimum masing-masing mencapai 4,8$^\circ$C dan 18\%. Nilai korelasi Pearson pre-kalibrasi sebesar 0,979 untuk suhu dan 0,988 untuk kelembapan menunjukkan bahwa meskipun terdapat bias, pola pembacaan \textit{DHT11} bersifat konsisten dan linear terhadap referensi, sehingga metode regresi linear layak digunakan sebagai model koreksi.
+
+Setelah persamaan kalibrasi ditanamkan langsung ke dalam \textit{firmware} \textit{ESP32}, validasi dilakukan menggunakan 35 titik data pasca-kalibrasi yang disisihkan sebagai data uji. Hasil pengujian pasca-kalibrasi menunjukkan penurunan error yang signifikan, yaitu \textit{MAE} suhu turun dari 3,84$^\circ$C menjadi 0,63$^\circ$C dan \textit{MAE} kelembapan turun dari 14,18\% menjadi 1,56\%. Error maksimum suhu setelah kalibrasi tercatat sebesar 1,40$^\circ$C dan kelembapan sebesar 4,8\%. Perbandingan performa sebelum dan sesudah kalibrasi dapat dilihat pada tautan berikut (https://ipb.link/\textit{energy}-temperature-\textit{monitoring}-data).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.01cm]{gambar35}
+  \caption{Efektivitas kalibrasi sensor \textit{DHT11}}
+  \label{fig:35}
+\end{figure}
+
+Efektivitas proses kalibrasi tersebut divisualisasikan pada Gambar~\ref{fig:35} melalui perbandingan metrik \textit{MAE}, bias, dan R$^2$ sebelum serta sesudah kalibrasi. Terlihat perbaikan keselarasan yang substansial terhadap alat ukur referensi \textit{HTC-1}, dengan \textit{MAE} suhu menurun dari 3,84$^\circ$C menjadi 0,63$^\circ$C dan \textit{MAE} kelembapan dari 14,18\% menjadi 1,56\%. Perlu dicatat bahwa R$^2$ merupakan ukuran korelasi; metrik utama akurasi adalah \textit{MAE}, bukan R$^2$.
+
+\input{tables/tabel09}
+
+Berdasarkan data yang tersimpan pada \textit{Google Sheets} dan pada Tabel~\ref{tab:09} selama periode pengujian, suhu ruangan yang terukur berada pada rentang 22,2$^\circ$C hingga 23,9$^\circ$C sepanjang hari. Nilai ini konsisten dengan kondisi ruang ber-\textit{AC} di iklim tropis. Kelembapan relatif tercatat antara 70,8\% hingga 76,4\%, yang tergolong cukup lembap namun masih dalam rentang yang umum dijumpai pada lingkungan perkantoran di wilayah dengan curah hujan tinggi. Setelah dikalibrasi, suhu efektif menjadi 18,87$^\circ$C hingga 20,44$^\circ$C (dibatasi pada batas bawah semesta 20$^\circ$C) dan kelembapan efektif menjadi 83,61\% hingga 88,80\%, sehingga \textit{output} klasifikasi \textit{fuzzy} kenyamanan termal secara konsisten menampilkan kategori \textit{Cold} atau \textit{Cool} sepanjang periode pengujian, bukan status hangat seperti pembacaan mentah. Hasil ini menunjukkan bahwa ruangan ber-\textit{AC} cenderung terlalu dingin dengan kelembapan yang relatif tinggi; perbaikan sirkulasi udara atau penyesuaian setelan \textit{AC} dapat dilakukan untuk mendekati zona nyaman. Perlu dicatat bahwa R$^2$ merupakan ukuran korelasi, bukan akurasi; metrik utama akurasi adalah \textit{MAE}.
+
+Hasil ini menunjukkan bahwa keluaran \textit{fuzzy} tidak hanya menggambarkan suhu, tetapi juga memberikan arahan operasional: penurunan setelan \textit{AC} atau perbaikan sirkulasi udara perlu dipertimbangkan. Penggunaan lima kategori termal memberikan resolusi yang lebih halus dibandingkan klasifikasi tiga tingkat; \citep{Rodrigues2025} menunjukkan bahwa pendekatan \textit{fuzzy} dapat menghasilkan sub-tingkat yang lebih rinci daripada klasifikasi konvensional. Dengan demikian, perbedaan antara pembacaan mentah dan pembacaan terkalibrasi tidak hilang dalam proses defuzzifikasi.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=13.89cm]{gambar36}
+  \caption{Distribusi suhu dan kelembapan pasca-kalibrasi}
+  \label{fig:36}
+\end{figure}
+
+Visualisasi distribusi nilai suhu dan kelembapan pasca-kalibrasi pada seluruh titik pengukuran ditunjukkan pada Gambar~\ref{fig:36}. Kedua parameter terkoreksi terlihat terkonsentrasi pada rentang suhu rendah dan kelembapan tinggi, konsisten dengan karakteristik ruangan ber-\textit{AC} yang dingin dan lembap selama periode pengujian.

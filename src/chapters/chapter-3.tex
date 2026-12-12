@@ -1,71 +1,406 @@
 % =============================================================================
-% BAB III METODE -- teks panduan templat Sain-Tek-Kes 2026
+% BAB III METODE
 % =============================================================================
 
 \chapter{METODE}
 
-Bab ini dapat diawali dengan kerangka pendekatan studi. Metode dapat berupa
-percobaan laboratorium, percobaan lapangan, dan survei lapangan yang dirancang
-sesuai dengan tujuan atau jenis penelitian, seperti: eksploratif, deskriptif,
-koreksional, kausal, komparatif, eksperimen, tindakan
-(\textit{action research}), pemodelan, analisis suatu teori, atau kombinasi
-dari berbagai jenis penelitian. Judul Subbab pada Metode disesuaikan dengan
-bidang keilmuan. Untuk tugas akhir yang menggunakan metode kualitatif, jelaskan
-pendekatan yang digunakan, proses pengumpulan dan analisis informasi, dan
-proses penafsiran hasil tugas akhir. Maksud dari perincian ini ialah untuk
-menjamin keterulangan hasil. Berikut contoh subbab metode penelitian.
+Penelitian ini merupakan penelitian eksperimen terapan dengan pendekatan kuantitatif deskriptif. Objek penelitian adalah sistem pemantauan energi listrik dan suhu ruangan berbasis \textit{ESP32} yang menerapkan logika \textit{fuzzy} \textit{Mamdani}. Penelitian tidak melakukan intervensi terhadap instalasi listrik gedung, melainkan mengamati profil beban pada satu titik soket dengan perangkat yang dicolokkan sehari-hari.
 
-\section[Waktu dan Tempat]{Waktu dan Tempat (Judul subbab disesuaikan dengan bidang keilmuan)}
+Variabel \textit{input} meliputi tegangan, arus, daya aktif, faktor daya, suhu, dan kelembapan. Proses terdiri atas fuzzifikasi, inferensi \textit{Mamdani}, dan defuzzifikasi. Variabel \textit{output} berupa status konsumsi energi (\textit{Standby}, Ekonomis, Normal, dan Boros) serta kategori kenyamanan termal (\textit{Cold}, \textit{Cool}, \textit{Comfortable}, \textit{Warm}, dan \textit{Hot}). Pengukuran referensi untuk kalibrasi suhu dan kelembapan menggunakan \textit{HTC-1}.
 
-Deskripsi\dotfill
+Kerangka konseptual penelitian dirangkum dalam alur pada Gambar~\ref{fig:13}, yaitu studi literatur, analisis kebutuhan, perancangan perangkat keras dan perangkat lunak, implementasi, pengujian, serta perbaikan dan pengujian ulang apabila ditemukan ketidaksesuaian. Studi literatur menghasilkan keputusan pemilihan logika \textit{Mamdani}, pemilihan sensor \textit{PZEM-004T} dan \textit{DHT11}, serta dasar penentuan ambang klasifikasi. Analisis kebutuhan menetapkan fungsi pemantauan tegangan, daya, faktor daya, suhu, dan kelembapan secara berkala.
 
-\noindent\dotfill
+\section{Lokasi dan Waktu}
 
-\noindent\dotfill
+Penelitian dengan judul ``Implementasi Logika \textit{Fuzzy} \textit{Mamdani} untuk Pemantauan Energi Listrik dan Suhu Ruangan Secara \textit{Real-Time} Berbasis \textit{IoT}'' dilaksanakan dalam beberapa tahap dari Agustus 2024 hingga Maret 2026. Perancangan dan perakitan awal sistem dilakukan di PT. Global Kreatif Inovasi, Jl. Sultan Hasanuddin Dalam No. 18 Lt. 3A, RT.03/RW.1, Melawai, Kec. Kebayoran Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12160, selama periode magang peneliti pada Agustus--Desember 2024. Data historis pada dasbor \textit{Blynk} untuk periode 2 Oktober--31 Desember 2024 kemudian dihapus setelah seminar hasil karena \textit{DHT11} belum dikalibrasi dan kode \textit{Arduino} masih mengalami beberapa pembaruan. Setelah masa magang, prototipe dibawa ke hunian peneliti di Perumahan D'Arjuna \textit{Residence} Kav. A6 RT 03/RW 12, Jalan Cagar Alam Selatan, Ratu Jaya, Cipayung, Depok 16439, untuk pengujian pendahuluan. Pengambilan data yang dianalisis dalam penelitian ini dilakukan di PT. Labdha Teknika Nusantara, Jl. Parigi Indah No.7, Ciwaruga, Kec. Parongpong, Kabupaten Bandung Barat, Jawa Barat 40559, pada satu titik soket dengan profil beban perangkat komputasi dan komunikasi yang setara dengan \textit{workstation} kantor. Pengambilan data dimulai kembali pada 1 Oktober 2025 setelah peneliti pindah ke Bandung untuk bekerja; entri pertama yang tersimpan di \textit{Google Sheets} adalah 3 Oktober 2025 pukul 12.53.08. Pengambilan data yang dianalisis berlangsung dari 3 Oktober 2025 hingga 9 Maret 2026, dengan kalibrasi sensor \textit{DHT11} pada 3--16 Oktober 2025 dan pengujian akhir sistem pada Maret 2026. Data yang terkumpul sebelum 3 Oktober 2025 tidak digunakan karena berasal dari konfigurasi lama yang telah dihapus. Peneliti kembali ke hunian di Depok sekitar sehari sebelum Idul Fitri 2026; pencatatan pada dasbor berlanjut, tetapi data setelah 9 Maret 2026 tidak disertakan dalam analisis agar konfigurasi pengukuran tetap konsisten. Seluruh pengukuran yang dianalisis dilakukan dengan konfigurasi alat yang sama dan dicatat otomatis melalui \textit{Google Sheets}.
 
-\section[Alat dan Bahan]{Alat dan Bahan (Judul subbab disesuaikan dengan bidang keilmuan)}
+Penelitian ini dilakukan berdasarkan dengan tiga pendekatan yaitu:
 
-Deskripsi\dotfill
+\begin{enumerate}
+\item Wawancara adalah metode pengumpulan data kualitatif melalui percakapan langsung antara peneliti dan responden. Tujuannya untuk menggali pandangan, pengalaman, dan opini responden secara mendalam. Metode ini dapat dilaksanakan secara terstruktur atau fleksibel, memungkinkan peneliti memperoleh informasi yang luas, mengklarifikasi jawaban, serta menangkap hal-hal yang mungkin terlewat dalam kuesioner.
+\item Observasi merupakan teknik pengumpulan data dengan mengamati objek penelitian secara langsung di lingkungan relevan. Metode ini memberikan gambaran autentik dan objektif tentang fenomena yang diteliti, karena peneliti bertindak sebagai pengamat tanpa terlibat langsung. Observasi dapat bersifat berpartisipasi atau non-partisipasi, dan keunggulannya terletak pada kemampuan mencatat perilaku atau peristiwa yang sulit diungkap melalui wawancara, sehingga menghasilkan data yang kontekstual dan mendalam.
+\item Studi literatur dalam penelitian ini berfokus pada eksplorasi perkembangan teknologi \textit{Internet of Things} (\textit{IoT}) dan sistem pemantauan. Penelusuran dilakukan dengan mengutip jurnal dan buku terkait kemajuan \textit{IoT}, distribusi listrik, serta integrasi perangkat pintar. Sumber-sumber tersebut memberikan pemahaman mendalam tentang cara perangkat \textit{IoT} mengumpulkan dan memproses data secara \textit{real-time}, serta perannya dalam mendukung sistem pemantauan yang komprehensif.
+\end{enumerate}
 
-\noindent\dotfill
+Dengan pendekatan tersebut, telah diperoleh data yang cukup untuk menentukan kebutuhan fungsional alat yang akan digunakan dalam pengembangan alat pemantauan energi listrik dan suhu ruangan secara otomatis. Hasil analisis kebutuhan tersebut kemudian digunakan sebagai dasar dalam perancangan perangkat keras, perangkat lunak, dan logika \textit{fuzzy} sistem pemantauan.
 
-\noindent\dotfill
+Dalam penelitian ini, analisis data dilakukan dengan menggunakan metode campuran, yaitu gabungan antara pendekatan kuantitatif, kualitatif, dan deskriptif.
 
-\section[Prosedur Kerja]{Prosedur Kerja (Judul subbab disesuaikan dengan bidang keilmuan)}
+\begin{enumerate}
+\item Secara kualitatif, metode ini berfokus pada pemahaman terhadap fenomena yang diteliti dengan cara menggali data yang bersifat deskriptif, seperti opini, pengalaman, atau persepsi responden. Teknik ini lebih menekankan pada kualitas informasi daripada kuantitasnya, sehingga memberikan wawasan yang lebih kontekstual dan mendalam mengenai objek penelitian. Analisis data kualitatif dilakukan dengan cara mengidentifikasi tema, pola, atau kategori yang muncul dari data yang dikumpulkan melalui wawancara, observasi, atau dokumentasi. Teknik ini memungkinkan peneliti untuk mengeksplorasi makna di balik informasi yang diperoleh, serta memahami perspektif subjektif dari responden yang tidak bisa dijelaskan hanya dengan angka.
+\item Secara kuantitatif, metode ini digunakan untuk menganalisis data dalam bentuk angka atau statistik. Teknik berfokus pada pengukuran, perhitungan, dan perhitungan antar variabel secara objektif. Dengan menggunakan metode kuantitatif, peneliti dapat menggambarkan fenomena yang diteliti secara numerik dan melakukan analisis statistik untuk menguji hipotesis yang telah ditetapkan. Metode ini sering digunakan untuk mengidentifikasi pola yang dapat digeneralisasi dari sampel yang diteliti, serta untuk mengukur tingkat hubungan antar variabel secara lebih akurat.
+\item Secara deskriptif, metode ini bertujuan untuk meringkas dan mendeskripsikan karakteristik utama dari suatu kumpulan data. Metode ini mengandalkan perhitungan nilai tengah (misalnya rata-rata, median, modus) serta ukuran variasi data (seperti jangkauan, varian, dan deviasi standar) guna mengungkap pola atau kecenderungan yang terkandung dalam data. Visualisasi berbentuk grafik (histogram, diagram, atau bagan lingkaran) atau tabel frekuensi juga menjadi bagian integral dari analisis ini, memudahkan peneliti dalam menafsirkan sebaran dan keterkaitan antar variabel.
+\end{enumerate}
 
-\subsection{Judul Sub-subbab (Kata dalam judul diawali huruf kapital dan dicetak tidak tebal)}
+Hasil analisis untuk alat dan bahan yang digunakan di penelitian ini terdiri dari komponen utama mikrokontroler, komponen sensor, dan komponen tambahan, dijelaskan pada Tabel~\ref{tab:01}.
 
-\begin{ipbsubsubcontent}
-Berikut adalah contoh uraian dengan deskripsi pada sub-subbab. Pada sub-subbab
-ini posisi paragraf lebih menjorok 0,5 cm dari paragraf di subbab. \dotfill
+\input{tables/tabel01}
 
-\noindent\dotfill
+Setelah mengetahui kebutuhan fungsionalitas alat, langkah selanjutnya adalah menentukan kebutuhan perangkat lunak yang digunakan di penelitian ini terdiri dari beberapa perangkat lunak utama, yang dijelaskan di Tabel~\ref{tab:02}.
 
-\noindent\dotfill
+\input{tables/tabel02}
 
-\noindent\dotfill
+Tahapan prosedur kerja yang digunakan dalam pembuatan proyek akhir ini adalah sebagai berikut:
 
-\noindent\dotfill
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=13.00cm]{gambar13}
+  \caption{Prosedur kerja}
+  \label{fig:13}
+\end{figure}
 
-\noindent\dotfill
+Prosedur kerja penelitian ini dimulai dari studi literatur, dilanjutkan analisis kebutuhan, perancangan perangkat keras dan perangkat lunak, implementasi, lalu pengujian. Studi literatur menghasilkan pemilihan logika \textit{fuzzy} \textit{Mamdani}, pemilihan sensor \textit{PZEM-004T} dan \textit{DHT11}, serta dasar penentuan ambang klasifikasi. Analisis kebutuhan menetapkan fungsi pemantauan tegangan, arus, daya, faktor daya, suhu, dan kelembapan secara berkala. Perancangan menghasilkan skematika rangkaian, flowchart sistem, dan basis aturan \textit{fuzzy}. Implementasi mencakup perakitan, pemrograman, serta konfigurasi \textit{Blynk} dan \textit{Google Sheets}. Pengujian meliputi perangkat lunak, perangkat keras, mekanik, logika \textit{fuzzy}, rangkaian, dan sensor. Apabila hasil pengujian menunjukkan ketidaksesuaian, dilakukan perbaikan dan pengujian ulang; apabila seluruh kriteria terpenuhi, prosedur dinyatakan selesai. Alur lengkap ditunjukkan pada Gambar~\ref{fig:13}.
 
-\noindent Contoh penulisan formula
+\section{Perancangan}
 
-\begin{equation*}
-  f(x)=a_{0}+\sum_{n=1}^{\infty}
-  \left(a_{n}\cos\frac{n\pi x}{L}
-  +b_{n}\sin\frac{n\pi x}{L}\right)
-\end{equation*}
+Tahap perancangan diawali dengan pembuatan desain skematika sistem secara keseluruhan dan identifikasi komponen-komponen yang diperlukan. Selanjutnya, pada bagian perangkat keras, dilakukan pemeriksaan konektivitas kabel dan verifikasi kode program.
 
-\noindent Keterangan:
+\subsection{Perancangan \textit{Hardware}}
 
-\noindent Berikan deskripsi pada setiap notasi formula di atas.
-\end{ipbsubsubcontent}
+Pada tahap perancangan hardware, dilakukan pemeriksaan terhadap seluruh konektivitas kabel serta verifikasi program melalui proses kompilasi. Program yang telah terverifikasi kemudian diunggah ke modul \textit{ESP32} memanfaatkan \textit{software} \textit{Arduino IDE}.
 
-\section{Analisis Data}
+\subsection{Blok Diagram}
 
-Deskripsi\dotfill
+Dalam arsitektur sistem yang dirancang, blok diagram terdiri dari beberapa komponen utama dengan fokus pada pengukuran dan pemantauan parameter kelistrikan serta ruangan. Sensor \textit{PZEM-004T} dan \textit{DHT11} berperan sebagai \textit{input} utama sistem, dengan \textit{PZEM-004T} berfungsi untuk mengukur parameter kelistrikan seperti arus, tegangan, daya, dan energi listrik, sementara \textit{DHT11} digunakan untuk mengukur suhu dan kelembapan ruangan. Modul \textit{ESP32} bertindak sebagai unit pengolah data sentral yang menerima dan memproses informasi dari kedua sensor tersebut.
 
-\noindent\dotfill
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=10.96cm]{gambar14}
+  \caption{Blok diagram}
+  \label{fig:14}
+\end{figure}
 
-\noindent\dotfill
+Sistem ini menghasilkan dua \textit{output} utama: pertama, tampilan informasi ringkas pada \textit{LCD} 16x2 yang menampilkan beberapa parameter kunci, dan kedua, aplikasi mobile \textit{blynk} yang menyediakan antarmuka komprehensif. Melalui aplikasi \textit{blynk}, pengguna dapat mengakses informasi terperinci mencakup arus listrik, voltase, daya nyata, daya reaktif, suhu ruangan, kelembapan, dan berbagai parameter tambahan secara \textit{real-time}. Desain blok diagram ini memungkinkan pemantauan yang efisien dan akurat terhadap kondisi kelistrikan dan ruangan dengan fleksibilitas aksesibilitas melalui dua media \textit{output} yang berbeda.
+
+\subsection{Flowchart}
+
+Flowchart pada sistem ini menjelaskan tahapan proses yang dijalankan oleh \textit{ESP32} dalam melakukan pemantauan data sensor.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11.53cm]{gambar15}
+  \caption{Flowchart}
+  \label{fig:15}
+\end{figure}
+
+Gambar di atas menunjukkan alur kerja sistem pemantauan energi listrik dan ruangan berbasis \textit{ESP32} yang dimulai saat perangkat dinyalakan. Langkah pertama adalah proses koneksi perangkat ke jaringan \textit{Wi-Fi}. Sistem akan melakukan pengecekan untuk memastikan perangkat telah berhasil terhubung. Jika koneksi belum berhasil, sistem akan terus mengulang proses tersebut hingga perangkat berhasil terhubung ke jaringan.
+
+Jika koneksi berhasil, sistem akan melanjutkan ke tahap inisialisasi komponen utama yang meliputi sensor \textit{PZEM-004T} untuk memantau parameter listrik serta sensor \textit{DHT11} untuk mengukur suhu dan kelembapan lingkungan.
+
+Setelah inisialisasi selesai, sistem memasuki loop operasional di mana data sensor dibaca secara terus-menerus. Data hasil pembacaan tersebut menjadi masukan bagi proses logika \textit{fuzzy} metode \textit{Mamdani} yang diawali dengan tahap fuzzifikasi untuk mengubah nilai numerik sensor menjadi derajat keanggotaan himpunan \textit{fuzzy}, dilanjutkan dengan \textit{inference system} menggunakan aturan-aturan \textit{fuzzy} yang telah ditentukan, dan diakhiri dengan defuzzifikasi untuk menghasilkan nilai tegas sebagai representasi status energi.
+
+Berdasarkan hasil proses tersebut, sistem menampilkan informasi energi listrik, suhu, dan status \textit{fuzzy}. Setelah itu, data dikirimkan ke aplikasi \textit{blynk} dan \textit{google sheets} sehingga seluruh parameter dapat dipantau secara \textit{real-time} baik melalui perangkat lokal maupun aplikasi berbasis jaringan.
+
+\subsection{Skematika Rangkaian}
+
+Dalam tahap perancangan melibatkan pembuatan skema bentuk rangkaian elektronik. Untuk rancangan yang sudah dibuat menggunakan aplikasi fritzing yang bisa dilihat pada Gambar~\ref{fig:16}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=12.28cm]{gambar16}
+  \caption{Skema rangkaian}
+  \label{fig:16}
+\end{figure}
+
+\input{tables/tabel03}
+
+Tahap awal perancangan dimulai dengan membuat desain skematika rangkaian, yang berfungsi untuk menentukan komponen-komponen yang dibutuhkan agar memudahkan proses pembelian. Pembuatan skematika ini dibuat menggunakan aplikasi fritzing.
+
+Setelah skematika selesai dibuat, dilanjutkan dengan membeli komponen secara daring melalui \textit{e-commerce}. Proses perakitan memakan waktu sekitar 2 minggu. Proses perangkaian dimulai dari dengan menghubungkan komponen-komponen dan sensor ke mikrokontroler \textit{ESP32} dengan kabel \textit{jumper}. Sensor \textit{PZEM-004T} di hubungkan ke ESP pada pin D17 dan D16. Lalu sensor suhu \textit{DHT11} dihubungkan ke \textit{ESP32} pada pin D27. Lalu \textit{LCD} juga dihubungkan ke \textit{ESP32} di pin D22 dan D21 untuk menampilkan data hasil pengukuran.
+
+\subsection{Perancangan \textit{Software}}
+
+Setelah rangkaian perangkat keras selesai dirakit, tahap berikutnya adalah pengembangan kode program untuk mengintegrasikan pembacaan sensor energi listrik multifungsi serta sensor suhu dan kelembapan. Kode program ini dikembangkan menggunakan \textit{software} \textit{Arduino IDE}, yang memungkinkan pengendalian perangkat berbasis mikrokontroler \textit{ESP32}.
+
+\subsection{Kode program inisiasi pin}
+
+Tahap inisialisasi adalah langkah pertama yang dijalankan saat perangkat dinyalakan. Pada bagian ini program melakukan konfigurasi pin \textit{input} dan \textit{output} untuk semua komponen yang terhubung ke \textit{ESP32}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11.52cm]{gambar17}
+  \caption{Kode inisialisasi}
+  \label{fig:17}
+\end{figure}
+
+Program juga melakukan insialisasi library yang diperlukan untuk sensor suhu (DHT), sensor energi multi-fungsi (PZEM004Tv30), \textit{LCD}, dan konektivitas \textit{Wi-Fi}. Setelah semua komponen siap maka program akan menghubungkan perangkat ke jaringan \textit{Wi-Fi} dan data dapat diakses melalui aplikasi \textit{blynk}.
+
+\subsection{Kode program inisiasi \textit{Wi-Fi} portal}
+
+Tahapan pengodean dimulai dengan membuat program untuk inisiasi \textit{Wi-Fi} portal pada \textit{ESP32}. Portal ini memungkinkan perangkat untuk terhubung ke jaringan \textit{Wi-Fi} di sekitar, yang nantinya digunakan untuk mengirim data hasil pengukuran ke aplikasi \textit{blynk}. Inisiasi ini dirancang agar pengguna dapat dengan mudah mengatur konektivitas jaringan tanpa memerlukan pengaturan manual yang kompleks.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.00cm]{gambar18}
+  \caption{Kode untuk inisiasi portal \textit{Wi-Fi}}
+  \label{fig:18}
+\end{figure}
+
+Setelah koneksi jaringan selesai diatur, langkah berikutnya adalah menulis kode untuk membaca data dari setiap sensor yang digunakan dalam sistem. Sensor energi listrik multifungsi bertugas membaca parameter seperti voltase, arus, daya, dan energi, sedangkan sensor suhu dan kelembapan (\textit{DHT11}) mengukur nilai temperatur serta kelembapan udara. Kode untuk membaca data ini ditulis dengan memperhatikan kompatibilitas antara sensor dan mikrokontroler \textit{ESP32}.
+
+\subsection{Kode program untuk inisialisasi \textit{blynk}, \textit{PZEM-004T}, dan \textit{DHT11}}
+
+Dalam penelitian ini digunakan peladen lokal \textit{IoT} Kota Serang dengan alamat iot.serangkota.go.id dan port 8080 untuk koneksi \textit{blynk}, karena masih mendukung versi lawas aplikasi \textit{blynk} serta memastikan kestabilan koneksi.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.00cm]{gambar19}
+  \caption{Kode inisalisasi \textit{blynk}, sensor \textit{PZEM-004T}, dan \textit{DHT11}}
+  \label{fig:19}
+\end{figure}
+
+Pada kode di atas, fungsi hwSerial.begin() digunakan untuk menginisialisasi komunikasi serial antara \textit{ESP32} dan sensor \textit{PZEM-004T}. Parameter 9600 menyatakan \textit{baud rate} atau kecepatan komunikasi data sebesar 9600 bit per detik, yang merupakan kecepatan standar yang digunakan oleh \textit{PZEM-004T}. Parameter SERIAL\_8N1 menunjukkan format data yaitu 8 bit data, tanpa paritas, dan 1 \textit{bit stop}. Adapun parameter 16 dan 17 masing-masing adalah nomor pin \textit{GPIO} pada \textit{ESP32} yang digunakan untuk \textit{RX} (\textit{receive}) dan \textit{TX} (\textit{transmit}), di mana pin 16 berfungsi sebagai \textit{RX} (menerima data dari PZEM) dan pin 17 sebagai \textit{TX} (mengirim data ke PZEM).
+
+\subsection{Pembacaan Nilai Sensor \textit{PZEM-004T} dan \textit{DHT11}}
+
+Pada sistem ini, nilai sensor dibaca dari dua jenis sensor, yaitu \textit{PZEM-004T} dan \textit{DHT11}. Proses pembacaan masing-masing sensor dilakukan secara independen untuk mendapatkan data yang diperlukan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.00cm]{gambar20}
+  \caption{Kode untuk pembacaan nilai sensor}
+  \label{fig:20}
+\end{figure}
+
+Sensor \textit{PZEM-004T} digunakan untuk memantau parameter listrik yang mencakup beberapa variabel penting. Proses pembacaan data dilakukan melalui fungsi-fungsi yang disediakan oleh pustaka PZEM di \textit{Arduino IDE}. Variabel-variabel yang dibaca meliputi tegangan (\textit{voltage}), arus (\textit{current}), daya aktif (\textit{power}), energi (\textit{energyWh}), frekuensi (\textit{frequency}), faktor daya (pf, \textit{power factor}).
+
+Dalam kode program, nilai-nilai kelistrikan dari sensor \textit{PZEM-004T} dibaca menggunakan metode yang sesuai dengan pustaka, seperti \textit{pzem.voltage()} untuk tegangan, \textit{pzem.current()} untuk arus, \textit{pzem.power()} untuk daya aktif, \textit{pzem.energy()} untuk energi, \textit{pzem.frequency()} untuk frekuensi, dan \textit{pzem.pf()} untuk faktor daya. Sementara itu, sensor \textit{DHT11} digunakan untuk mengukur dua parameter ruangan, yaitu suhu melalui fungsi \textit{dht.readTemperature()} dalam satuan derajat celcius ($^\circ$C) dan kelembapan melalui fungsi \textit{dht.readHumidity()} dalam satuan persen (\%).
+
+Untuk memastikan keandalan data, dilakukan penanganan khusus terhadap nilai \textit{NaN} (\textit{Not a Number}) yang dapat terjadi jika sensor gagal mengirimkan data yang valid. Nilai \textit{NaN} tersebut diatasi menggunakan fungsi \textit{zeroIfNan()} yang menggantinya dengan nilai nol (0) sebagai antisipasi ketika terjadi pembacaan tidak valid. Setelah data terbaca, dilakukan kalibrasi suhu dan kelembapan menggunakan metode regresi linear melalui fungsi \textit{calibrateTemperature}() dan \textit{calibrateHumidity}().
+
+Data yang telah terkumpul kemudian diproses lebih lanjut untuk menghitung daya semu (\textit{apparentPower}) dan daya reaktif (\textit{reactivePower}) menggunakan rumus matematika yang melibatkan faktor daya. Selanjutnya, fungsi \textit{updateBlynkFuzzyStatus}() dipanggil untuk mengirimkan hasil klasifikasi \textit{fuzzy} (kenyamanan termal dan konsumsi energi) ke server \textit{blynk}. Fungsi \textit{recordCalibrationError}() juga digunakan untuk mencatat selisih antara hasil koreksi metode regresi dan metode bias sebagai diagnostik internal \textit{firmware}.
+
+Tahap berikutnya adalah menampilkan data hasil pembacaan sensor ke layar \textit{LCD}. \textit{LCD} berfungsi sebagai antarmuka lokal yang menampilkan informasi penting secara langsung kepada pengguna. Proses ini dilakukan dengan sistem pergantian \textit{mode} tampilan (\textit{displayMode}) yang berisi 5 \textit{mode} berbeda, yaitu: tegangan dan arus, daya dan frekuensi, energi dan faktor daya, suhu dan kelembapan, serta status \textit{fuzzy} (kenyamanan termal dan konsumsi energi). Setiap \textit{mode} ditampilkan secara bergantian setiap 3 detik sesuai dengan interval pembacaan sensor yang telah ditentukan.
+
+\subsection{Menampilkan Nilai Dari Sensor ke \textit{LCD}}
+
+Setelah data berhasil ditampilkan di layar \textit{LCD}, langkah terakhir adalah menyinkronkan nilai-nilai sensor dengan peladen \textit{blynk}. Data dari sensor dikirimkan secara berkala ke peladen untuk diproses dan ditampilkan melalui aplikasi \textit{blynk} pada perangkat pengguna.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=14.00cm]{gambar21}
+  \caption{Kode untuk menampilkan nilai sensor ke \textit{LCD}}
+  \label{fig:21}
+\end{figure}
+
+Kode ini berfungsi untuk menampilkan hasil pembacaan sensor pada layar \textit{LCD} dengan empat tampilan berbeda yang berganti secara otomatis. Data yang ditampilkan mencakup informasi mengenai tegangan, arus, daya, frekuensi, energi, faktor daya, suhu, kelembapan, dan \textit{fuzzy}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=6.74cm]{gambar22}
+  \caption{Nilai voltase dan arus listrik}
+  \label{fig:22}
+\end{figure}
+
+Pada tampilan pertama, layar akan menampilkan tegangan listrik dalam satuan volt dan arus listrik dalam satuan ampere. Tampilan berikutnya menampilkan daya listrik dalam satuan watt serta frekuensi listrik dalam satuan hertz. Kemudian, pada tampilan ketiga, layar menunjukkan energi listrik dalam satuan \textit{Kilowatt-hour} (\textit{Kwh}) dan faktor daya yang menggambarkan efisiensi pemakaian listrik.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=6.74cm]{gambar23}
+  \caption{Nilai suhu dan kelembapan udara}
+  \label{fig:23}
+\end{figure}
+
+Selanjutnya, tampilan terakhir memperlihatkan suhu udara dalam satuan derajat celsius dan kelembapan udara dalam satuan persen. Setelah satu jenis tampilan selesai ditampilkan, layar akan berpindah ke tampilan berikutnya secara bergantian. Proses ini terus berulang sehingga seluruh informasi dari sensor dapat dipantau oleh pengguna secara bergiliran tanpa perlu melakukan pengaturan tambahan.
+
+\subsection{Pengiriman Data Sensor ke \textit{Blynk}}
+
+Kode ini digunakan untuk mengirimkan data yang diperoleh dari sensor ke aplikasi \textit{blynk}, sehingga pengguna dapat memantau data secara langsung melalui perangkat mereka. Data yang diambil, seperti tegangan, arus, daya, faktor daya, daya semu, energi, frekuensi, dan daya reaktif, dikirim menggunakan fungsi \textit{Blynk.virtualWrite()} ke saluran virtual tertentu, seperti V0, V1, dan seterusnya.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=12.45cm]{gambar24}
+  \caption{Kode untuk mengirim data ke aplikasi \textit{blynk}}
+  \label{fig:24}
+\end{figure}
+
+Selain itu, informasi yang diperoleh dari sensor \textit{DHT11}, yaitu suhu dan kelembapan, juga dikirim ke aplikasi \textit{blynk} melalui saluran virtual V8 dan V9. Dengan cara ini, seluruh data hasil pembacaan sensor akan diteruskan ke aplikasi \textit{blynk}, sehingga pengguna bisa melihat data tersebut secara \textit{real-time} di ponsel mereka. Hasil akhir berupa tampilan pada aplikasi \textit{blynk}, di mana data dari sensor ditampilkan secara interaktif sesuai desain antarmuka yang dibuat sebelumnya. Tampilan aplikasi ini dapat dilihat pada Gambar~\ref{fig:31}. Melalui tahapan ini, sistem menjadi lengkap dengan kemampuan membaca data dari sensor, menampilkan hasilnya secara lokal melalui \textit{LCD}, dan menyinkronkannya dengan mengirim data ke peladen \textit{IoT} Kota Serang lalu datanya dikirim melalui aplikasi \textit{blynk}.
+
+\subsection{Perancangan \textit{Fuzzy}}
+
+Sistem \textit{fuzzy} \textit{Mamdani} pada penelitian ini terdiri atas dua modul yang saling independen, yaitu modul kenyamanan termal dan modul efisiensi energi listrik. \textit{Input} modul kenyamanan termal adalah parameter lingkungan (suhu dan kelembapan), sedangkan \textit{input} modul efisiensi energi adalah parameter kelistrikan (tegangan \textit{AC}, daya aktif, faktor daya, dan daya reaktif). Kedua modul tidak saling memengaruhi; hasilnya dihitung secara terpisah dan ditampilkan secara berdampingan pada antarmuka pemantauan. Berdasarkan optimasi kenyamanan termal, variabel suhu diklasifikasikan ke dalam lima fungsi keanggotaan:
+
+\begin{enumerate}
+\item \textit{Cold}: Representasi suhu rendah dengan rentang [20, 20, 23, 24.5] $^\circ$C (fungsi trapesium).
+\item \textit{Cool}: Transisi menuju nyaman dengan rentang [23, 24.5, 26] $^\circ$C.
+\item \textit{Comfortable}: Kondisi ideal dalam ruangan dengan rentang [24, 26.5, 29] $^\circ$C.
+\item \textit{Warm}: Peningkatan suhu termal dengan rentang [26, 28, 30] $^\circ$C.
+\item \textit{Hot}: Suhu tinggi yang memerlukan tindakan pendinginan dengan rentang [28, 29.5, 35, 35] $^\circ$C (fungsi trapesium).
+\end{enumerate}
+
+Untuk variabel kelembapan, klasifikasi dibagi menjadi tiga kategori untuk menjaga stabilitas udara ruangan:
+
+\begin{enumerate}
+\item \textit{Dry}: Kelembapan rendah dengan rentang [30, 40, 50]\%.
+\item \textit{Comfortable}: Kelembapan ideal [45, 60, 75]\%.
+\item \textit{Humid}: Kelembapan tinggi yang berisiko menimbulkan ketidaknyamanan [70, 80, 90]\%.
+\end{enumerate}
+
+Sedangkan untuk perancangan pada parameter energi listrik, klasifikasi fungsi keanggotaan disusun untuk mendeteksi kualitas daya dan perilaku konsumsi energi pada \textit{workstation} sebagai berikut:
+
+Tegangan (V): Memastikan kestabilan suplai listrik dengan kategori Rendah [190, 190, 200, 210] V (fungsi trapesium), Normal [205, 220, 235] V, dan Tinggi [230, 235, 250, 250] V (fungsi trapesium).
+
+Daya Aktif (W): Menentukan tingkat pemakaian beban dengan kategori \textit{Standby} [0, 0, 0.3, 0.5] W, Ekonomis [0.5, 12, 25, 30] W, Normal [25, 45, 65, 70] W, dan Boros [65, 99, 150, 150] W (fungsi trapesium).
+
+Nilai ambang tersebut diturunkan dari sensus beban yang teramati dan rating perangkat, bukan dari kalibrasi \textit{wattmeter} langsung: 0,5 W dari standar \textit{IEC} 62301 untuk \textit{mode} siaga; 25 W dari rating pengisi daya \textit{Samsung S20 FE} (15-25 W); 65 W dari persentil ke-95 daya (63,6 W) ditambah konsumsi \textit{MacBook Pro M1} (65-96 W); 99 W dari persentil ke-99 (98,79 W); nilai maksimum 543,3 W diperlakukan sebagai pencilan (\textit{outlier}). Ambang ini merupakan ambang desain berbasis data, bukan kalibrasi \textit{wattmeter} langsung.
+
+Faktor Daya: Mengukur efisiensi penggunaan arus terhadap daya nyata dengan kategori Buruk [0, 0, 0.5, 0.6] (fungsi trapesium), Cukup [0.55, 0.7, 0.85], dan Baik [0.8, 0.9, 1.0, 1.0] (fungsi trapesium). Nilai 0.85 menjadi titik acuan sesuai standar regulasi faktor daya.
+
+Daya Reaktif (\textit{VAR}): Mengidentifikasi kerugian daya akibat beban induktif dengan kategori Rendah [0, 0, 15, 25] \textit{VAR} (fungsi trapesium), Sedang [20, 37.5, 55] \textit{VAR}, dan Tinggi [45, 60, 150, 150] \textit{VAR} (fungsi trapesium).
+
+Sistem ini menggunakan aturan \textit{fuzzy} \textit{IF-THEN} sebanyak 8 aturan untuk modul kenyamanan termal dan 15 aturan untuk modul efisiensi energi. Kedua modul bekerja secara independen: klasifikasi konsumsi energi tidak dipengaruhi oleh status kenyamanan termal, demikian pula sebaliknya. Sebagai contoh, modul energi dapat mengidentifikasi kondisi ``boros'' apabila daya aktif dan daya reaktif terukur tinggi dengan faktor daya yang buruk, terlepas dari kondisi suhu dan kelembapan ruangan saat itu.
+
+\subsection{Fuzzifikasi}
+
+Tahap fuzzifikasi mengonversi nilai \textit{input} tegas (\textit{crisp}) menjadi derajat keanggotaan \textit{fuzzy}. Proses ini membagi variabel ke dalam beberapa himpunan \textit{fuzzy} guna menangani ketidakpastian data sensor. Validitas data \textit{input} didukung oleh hasil kalibrasi sensor \textit{DHT11} terhadap alat ukur referensi \textit{HTC-1}: persamaan regresi linear yang dibentuk dari 33 titik data pra-kalibrasi mencapai koefisien determinasi (R²) sebesar 0,958 untuk suhu dan 0,977 untuk kelembapan, sedangkan pengujian terhadap 35 titik data pasca-kalibrasi yang disisihkan sebagai data validasi menghasilkan R² sebesar 0,828 untuk suhu dan 0,964 untuk kelembapan dengan \textit{MAE} 0,63$^\circ$C dan 1,56\%. Kedua hasil tersebut menandakan bahwa data yang diproses oleh mesin \textit{fuzzy} telah memiliki tingkat akurasi yang memadai.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=11.24cm]{gambar25}
+  \caption{Fungsi keanggotaan \textit{fuzzy} untuk variabel \textit{input} dan \textit{output}}
+  \label{fig:25}
+\end{figure}
+
+Fungsi keanggotaan suhu dan kelembapan pada gambar 26 (a) dan (b), variabel suhu menggunakan kombinasi fungsi bahu dan segitiga untuk mencakup rentang 20$^\circ$C hingga 35$^\circ$C. Pembagian menjadi lima level bertujuan agar sistem lebih sensitif terhadap perubahan suhu kecil di lingkungan kantor. Sementara pada Gambar~\ref{fig:26}, kelembapan dikategorikan menjadi \textit{dry}, \textit{comfortable}, dan \textit{humid} untuk memastikan transisi gradual, di mana nilai tengah 60\% ditetapkan sebagai titik keanggotaan penuh untuk kondisi nyaman. Pada pemantauan energi listrik, klasifikasi disesuaikan dengan skala kantor kecil (\textit{workstation}). Tegangan \textit{AC} dikategorikan menjadi Rendah, Normal, dan Tinggi. Daya aktif dikalibrasi ulang untuk mendeteksi beban rendah secara akurat:
+
+\begin{enumerate}
+\item \textit{Standby}: $<$ 0,5 W (derajat keanggotaan penuh pada $\leq$ 0,3 W).
+\item Ekonomis: 0,5-25 W.
+\item Normal: 25-65 W (puncak pada 45 W), merepresentasikan penggunaan \textit{laptop} atau \textit{PC} aktif secara wajar.
+\item Boros: $\geq$ 65 W (derajat keanggotaan penuh pada $\geq$ 99 W), mengindikasikan beban berlebih pada satu titik \textit{workstation} atau adanya pemborosan daya reaktif yang signifikan.
+\end{enumerate}
+
+\textit{Output} dari proses fuzzifikasi modul kenyamanan termal dipetakan ke dalam \textit{Output} Comfort Score (skala 0--10) seperti terlihat pada Gambar~\ref{fig:26} dengan lima fungsi keanggotaan \textit{output}: \textit{Cold} [0, 2, 4], \textit{Cool} [2, 3.5, 5], \textit{Comfortable} [4, 5.5, 7], \textit{Warm} [5.5, 7, 8.5], dan \textit{Hot} [7, 8.5, 10]. Skor yang rendah merepresentasikan kondisi dingin, skor 4--6 merepresentasikan kondisi nyaman, dan skor yang tinggi merepresentasikan kondisi hangat hingga panas. Skor tersebut dipetakan ke lima kategori: skor $\leq$ 2,5 menjadi \textit{Cold}; 2,5--4 menjadi \textit{Cool}; 4--6 menjadi \textit{Comfortable}; 6--7,5 menjadi \textit{Warm}; dan di atas 7,5 menjadi \textit{Hot}. Modul efisiensi energi tidak menggunakan skor \textit{centroid}; keluarannya langsung berupa empat status, yaitu \textit{Standby} ($<$ 0,5 W), Ekonomis (0,5--25 W), Normal (25--65 W), dan Boros ($\geq$ 65 W).
+
+Selanjutnya, fungsi keanggotaan untuk parameter elektrik pada Gambar~\ref{fig:27} (a) hingga (d) dirancang untuk memantau kualitas dan efisiensi daya pada \textit{workstation}. Pada variabel Tegangan (V), himpunan \textit{fuzzy} dibagi menjadi tiga kategori: rendah ($\leq$ 210 V, keanggotaan penuh pada $\leq$ 200 V), normal (205--235 V), dan tinggi ($\geq$ 230 V, keanggotaan penuh pada $\geq$ 235 V). Titik puncak keanggotaan penuh untuk kategori normal ditetapkan pada 220 V, yang merupakan tegangan nominal ideal menurut standar \textit{PLN}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=13.46cm]{gambar26}
+  \caption{Fungsi keanggotaan \textit{fuzzy} untuk variabel \textit{input}}
+  \label{fig:26}
+\end{figure}
+
+Transisi gradual antara himpunan dilakukan untuk mengantisipasi fluktuasi tegangan yang sering terjadi pada instalasi listrik perkantoran. Variabel daya aktif (W) diklasifikasikan berdasarkan beban kerja perangkat elektronik kantor. Kategori \textit{Standby} ($\leq$ 0,5 W) merepresentasikan perangkat dalam \textit{mode} siaga. Kategori Ekonomis (0,5-25 W) merepresentasikan beban ringan seperti pengisi daya ponsel. Kategori Normal (25-65 W) mencerminkan konsumsi daya \textit{laptop} atau \textit{PC} dalam aktivitas kerja wajar. Kategori Boros ($\geq$ 65 W, penuh pada $\geq$ 99 W) mengindikasikan beban berat atau pemborosan energi. Aspek kualitas daya juga ditentukan oleh faktor daya dan daya reaktif (\textit{VAR}). Variabel Faktor Daya menggunakan titik kritis 0,85 sebagai standar minimal \textit{PLN} \citep{Sukardinal2025}, di mana nilai $\leq$ 0,5 dikategorikan sebagai buruk (hingga 0,6), nilai antara 0,55 hingga 0,85 sebagai cukup, dan nilai $\geq$ 0,8 sebagai baik (penuh pada $\geq$ 0,9). Melengkapi hal tersebut, variabel daya reaktif membagi beban menjadi rendah ($\leq$ 25 \textit{VAR}, penuh pada $\leq$ 15 \textit{VAR}), sedang (20--55 \textit{VAR}), dan tinggi ($\geq$ 45 \textit{VAR}, penuh pada $\geq$ 60 \textit{VAR}). Aturan R11 (faktor daya buruk menghasilkan status Boros) hanya aktif pada daya $\geq$ 25 W dan tegangan $>$ 0, karena pada beban rendah resolusi seri sudah mengarah ke Normal. Integrasi kedua parameter ini sangat krusial, karena meskipun daya aktif rendah, faktor daya yang buruk atau daya reaktif yang tinggi tetap akan memicu sistem untuk menurunkan skor efisiensi energi secara keseluruhan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=15.00cm]{gambar27}
+  \caption{Fungsi keanggotaan \textit{fuzzy} modul kenyamanan termal (suhu, kelembapan, dan keluaran)}
+  \label{fig:27}
+\end{figure}
+
+Visualisasi fungsi keanggotaan modul kenyamanan termal yang dibangkitkan dari lingkungan \textit{google colab} ditunjukkan pada Gambar~\ref{fig:27}, yang terdiri atas lima himpunan suhu pada panel (a), tiga himpunan kelembapan pada panel (b), dan lima himpunan skor keluaran kenyamanan pada panel (c). Gambar ini menegaskan kesesuaian antara perancangan pada bagian sebelumnya dengan implementasi pada perangkat lunak analisis.
+
+\subsection{Fungsi Implikasi}
+
+Sistem ini menerapkan metode logika \textit{fuzzy} \textit{Mamdani} yang terdiri atas dua modul independen: modul kenyamanan termal (\textit{input} suhu dan kelembapan) dan modul efisiensi energi listrik (\textit{input} tegangan, daya aktif, faktor daya, dan daya reaktif). Fungsi implikasi menggunakan operator \textit{MIN} untuk memproses derajat keanggotaan dari setiap variabel \textit{input} guna mendapatkan kekuatan setiap aturan; untuk anteseden tunggal, kekuatan aturan sama dengan derajat keanggotaan himpunan antesedennya. Aturan implikasi kenyamanan termal (8 aturan):
+
+Aturan kenyamanan termal dirancang berdasarkan karakteristik iklim tropis, dengan kelembapan berperan sebagai faktor korektif pada zona suhu nyaman:
+
+\begin{enumerate}
+\item R1: \textit{IF} Suhu = \textit{Cold} \textit{THEN} Kenyamanan = \textit{Cold}.
+\item R2: \textit{IF} Suhu = \textit{Cool} \textit{THEN} Kenyamanan = \textit{Cool}.
+\item R3: \textit{IF} Suhu = \textit{Comfortable} \textit{AND} Kelembapan = \textit{Comfortable} \textit{THEN} Kenyamanan = \textit{Comfortable}.
+\item R4: \textit{IF} Suhu = \textit{Comfortable} \textit{AND} Kelembapan = \textit{Dry} \textit{THEN} Kenyamanan = \textit{Cool}.
+\item R5: \textit{IF} Suhu = \textit{Comfortable} \textit{AND} Kelembapan = \textit{Humid} \textit{THEN} Kenyamanan = \textit{Warm}.
+\item R6: \textit{IF} Suhu = \textit{Warm} \textit{THEN} Kenyamanan = \textit{Warm}.
+\item R7: \textit{IF} Suhu = \textit{Hot} \textit{THEN} Kenyamanan = \textit{Hot}.
+\item R8: \textit{IF} Suhu = \textit{Cold} \textit{AND} Kelembapan = \textit{Humid} \textit{THEN} Kenyamanan = \textit{Cool}.
+\end{enumerate}
+
+Aturan implikasi energi listrik disusun untuk pemantauan kualitas daya pada skala beban \textit{workstation} kantor dan standar tegangan \textit{PLN} (220 V). Berbeda dengan modul termal, modul energi menggunakan empat variabel \textit{input} sehingga aturannya dikelompokkan menjadi empat status keluaran: \textit{Standby}, Ekonomis, Normal, dan Boros.
+
+Kategori Ekonomis (4 aturan):
+
+\begin{enumerate}
+\item R1: \textit{IF} Daya = Ekonomis \textit{AND} Faktor Daya = Baik \textit{THEN} Konsumsi = Ekonomis.
+\item R2: \textit{IF} Daya = Ekonomis \textit{AND} Daya Reaktif = Rendah \textit{THEN} Konsumsi = Ekonomis.
+\item R3: \textit{IF} Daya = Ekonomis \textit{AND} Tegangan = Normal \textit{THEN} Konsumsi = Ekonomis.
+\item R4: \textit{IF} Faktor Daya = Baik \textit{AND} Daya Reaktif = Rendah \textit{THEN} Konsumsi = Ekonomis.
+\end{enumerate}
+
+Kategori Normal (5 aturan):
+
+\begin{enumerate}
+\item R5: \textit{IF} Daya = Normal \textit{AND} Faktor Daya = Cukup \textit{THEN} Konsumsi = Normal.
+\item R6: \textit{IF} Daya = Normal \textit{AND} Tegangan = Normal \textit{THEN} Konsumsi = Normal.
+\item R7: \textit{IF} Daya = Normal \textit{AND} Daya Reaktif = Sedang \textit{THEN} Konsumsi = Normal.
+\item R8: \textit{IF} Faktor Daya = Cukup \textit{AND} Tegangan = Normal \textit{THEN} Konsumsi = Normal.
+\item R9: \textit{IF} Daya = Ekonomis \textit{AND} Faktor Daya = Buruk \textit{THEN} Konsumsi = Normal (aturan kompensasi: beban kecil dengan faktor daya buruk tidak langsung dihukum sebagai boros).
+\end{enumerate}
+
+Kategori Boros (6 aturan):
+
+\begin{enumerate}
+\item R10: \textit{IF} Daya = Boros \textit{THEN} Konsumsi = Boros.
+\item R11: \textit{IF} Faktor Daya = Buruk \textit{AND} Daya $\geq$ 25 W \textit{THEN} Konsumsi = Boros (batas beban minimum untuk menghindari penalti pada beban \textit{standby}).
+\item R12: \textit{IF} Daya Reaktif = Tinggi \textit{THEN} Konsumsi = Boros.
+\item R13: \textit{IF} Tegangan = Rendah OR Tegangan = Tinggi \textit{THEN} Konsumsi = Boros.
+\item R14: \textit{IF} Daya = Normal \textit{AND} Faktor Daya = Buruk \textit{THEN} Konsumsi = Boros.
+\item R15: \textit{IF} Daya = Boros \textit{AND} Daya Reaktif = Tinggi \textit{THEN} Konsumsi = Boros.
+\end{enumerate}
+
+Proses pengambilan keputusan akhir dilakukan dengan menggabungkan seluruh aturan tersebut ke dalam mesin inferensi. Sebagai contoh, pada modul kenyamanan termal, sampel 14 Tabel~\ref{tab:06} dengan suhu terkalibrasi 24,32$^\circ$C dan kelembapan 68,15\% menghasilkan skor kenyamanan 3,52 sehingga diklasifikasikan sebagai \textit{Cool}. Pada modul energi, sampel 14 Tabel~\ref{tab:07} dengan daya aktif 61,8 W, faktor daya 0,58, dan daya reaktif 86,8 \textit{VAR} mengaktifkan aturan R10, R11, dan R12 dengan aturan R12 yang dominan sehingga diklasifikasikan sebagai Boros. Kedua hasil tersebut dihitung secara terpisah oleh modulnya masing-masing.
+
+Pada modul energi, apabila tegangan normal namun faktor daya buruk dan daya reaktif tinggi, aturan-aturan kategori Boros (misalnya R11 dan R12) akan mendominasi agregasi, sesuai dengan prinsip penalti daya reaktif yang diterapkan pada fungsi fuzzyEnergyConsumption di dalam \textit{firmware} \textit{ESP32}. Seluruh aturan pada modul kenyamanan termal kemudian diolah melalui tahap defuzzifikasi metode \textit{centroid} untuk menghasilkan skor kenyamanan pada skala 0--10, sedangkan modul energi menggunakan defuzzifikasi keanggotaan maksimum dengan resolusi seri ke kategori Normal. Nilai akhir kedua modul ditampilkan pada antarmuka pemantauan.
+
+\subsection{Komposisi Aturan}
+
+Tahap komposisi aturan \textit{fuzzy} bertujuan untuk mengintegrasikan seluruh kontribusi dari aturan-aturan \textit{fuzzy} yang telah ditentukan dalam sistem inferensi \textit{Mamdani}. Pada tahap ini, setiap aturan \textit{fuzzy} yang memiliki bentuk \textit{if-then} dievaluasi dengan memanfaatkan nilai keanggotaan variabel \textit{input} hasil proses fuzzifikasi. Evaluasi tersebut menghasilkan derajat keanggotaan tertentu yang digunakan untuk membentuk himpunan \textit{fuzzy} pada variabel \textit{output}.
+
+Dalam metode \textit{Mamdani}, operator \textit{AND} digunakan untuk mengambil nilai terkecil dari derajat keanggotaan variabel \textit{input} pada setiap aturan. Nilai tersebut kemudian digunakan untuk memotong fungsi keanggotaan \textit{output} berdasarkan aturan yang berlaku. Selanjutnya, hasil implikasi dari semua aturan \textit{fuzzy} digabungkan menggunakan metode max (union) untuk mendapatkan satu himpunan \textit{fuzzy} akhir pada variabel \textit{output}. Proses ini memastikan bahwa semua aturan \textit{fuzzy} berperan dalam menentukan himpunan \textit{fuzzy} \textit{output} yang akan diproses lebih lanjut pada tahap defuzzifikasi guna menghasilkan nilai \textit{output} yang tegas (\textit{crisp}).
+
+\subsection{Defuzzifikasi}
+
+Pada tahap ini, himpunan \textit{fuzzy} yang diperoleh akan dikonversi kembali menjadi bentuk tegas atau \textit{crisp}. Dalam metode \textit{Mamdani}, terdapat beberapa teknik untuk proses penegasan atau defuzzifikasi, namun penelitian ini menggunakan metode \textit{centroid}, yang juga dikenal sebagai \textit{Center of Gravity} (CoG). Rumus yang digunakan adalah sebagai berikut:
+
+\input{equations/persamaan05}
+
+Pemilihan metode \textit{centroid} didasarkan pada kemampuannya untuk menghasilkan nilai yang seimbang dan stabil karena memperhitungkan kontribusi seluruh aturan yang terbakar. Pada modul efisiensi energi, defuzzifikasi dilakukan dengan metode keanggotaan maksimum (\textit{max-membership}); apabila terdapat lebih dari satu kategori dengan kekuatan aturan maksimum yang sama besar (seri), sistem memilih kategori Normal sebagai keluaran \textit{default} sesuai implementasi pada \textit{firmware} \textit{ESP32}.
+
+\subsection{Perancangan Aplikasi \textit{Blynk}}
+
+Perancangan pada aplikasi \textit{blynk} adalah proses menyeluruh yang mencakup berbagai tahapan mulai dari perencanaan desain hingga implementasi struktur dan konten aplikasi. Pada tahap perencanaan, langkah pertama yang sangat penting adalah menentukan fitur utama yang akan menjadi inti dari aplikasi \textit{blynk}. Selain itu, dalam perancangan ini juga perlu dipertimbangkan fitur tambahan yang akan melengkapi aplikasi, sehingga dapat mendukung kebutuhan pengguna secara efektif. Proses ini melibatkan pemilihan elemen-elemen antarmuka pengguna (UI) yang intuitif dan memastikan pengalaman pengguna.
+
+\section{Implementasi}
+
+Implementasi merupakan tahap pemasangan dan pengoperasian sistem hasil perancangan. Perangkat keras dirakit dengan menempatkan \textit{ESP32} \textit{DevKit}, modul \textit{PZEM-004T}, sensor \textit{DHT11}, \textit{LCD} \textit{I2C} 16x2, dan ekstensi terminal di dalam casing. Modul \textit{PZEM-004T} dihubungkan pada pin D17 (\textit{RX}) dan D16 (\textit{TX}), sensor \textit{DHT11} pada pin D27, serta \textit{LCD} \textit{I2C} pada pin D22 (SDA) dan D21 (SCL).
+
+Perangkat lunak diunggah ke \textit{ESP32} melalui \textit{Arduino IDE}. Program melakukan inisialisasi \textit{Wi-Fi}, pembacaan sensor setiap 3 detik, penampilan nilai pada \textit{LCD}, klasifikasi \textit{fuzzy}, dan pengiriman data ke \textit{Blynk}. Pencatatan data ke \textit{Google Sheets} dilakukan oleh \textit{Apps Script} setiap 30 menit melalui virtual pin V0 sampai V11.
+
+Konfigurasi \textit{Blynk} menggunakan template \textit{Energy Monitor}. Dasbor menampilkan tegangan, arus, daya, faktor daya, energi, suhu, kelembapan, status energi, dan kategori kenyamanan. Data kalibrasi serta hasil pengujian disimpan pada lembar kerja terpisah di \textit{Google Sheets}.
+
+Tahap implementasi dilakukan sebelum pengujian kinerja agar setiap pengujian berjalan pada konfigurasi sistem yang final. Setiap perubahan pada perangkat keras maupun perangkat lunak dicatat dan diikuti pengujian ulang.
+
+\section{Pengujian Kinerja}
+
+Pengujian kinerja sistem dilakukan untuk mengevaluasi kemampuan seluruh komponen dalam menjalankan fungsinya sesuai dengan skenario operasional yang telah ditetapkan. Pengujian ini terbagi menjadi lima bagian utama: (1) Pengujian Perangkat Lunak, (2) Pengujian Perangkat Keras, (3) Pengujian Mekanik, (4) Pengujian Logika \textit{Fuzzy}, dan (5) Pengujian Sensor.
+
+\subsection{Pengujian Perangkat Lunak}
+
+Pengujian perangkat lunak bertujuan untuk memverifikasi fungsionalitas program pada \textit{ESP32}. Pengujian mencakup evaluasi terhadap inisiasi koneksi \textit{Wi-Fi}, pembacaan data dari sensor \textit{PZEM-004T} dan \textit{DHT11}, serta pengiriman data ke server.
+
+\subsection{Pengujian Perangkat Keras}
+
+Pengujian perangkat keras dilakukan untuk memastikan seluruh komponen elektronik berfungsi sesuai spesifikasi. Verifikasi dilakukan berdasarkan blok diagram sistem untuk mengevaluasi peran masing-masing komponen sebagai unit \textit{input}, proses, dan \textit{output}. Selain itu, dilakukan pula validasi alur kerja sistem berdasarkan flowchart yang telah dirancang, mulai dari tahap inisiasi hingga proses pengolahan data.
+
+\subsection{Pengujian Mekanik}
+
+Pengujian mekanik dilakukan untuk mengevaluasi aspek fungsional dan ergonomis desain enclosure sistem. Casing yang digunakan memiliki dimensi 18.3 cm $\times$ 11.5 cm $\times$ 6.2 cm dengan material plastik. Parameter yang diuji meliputi kesesuaian dimensi internal terhadap komponen elektronik, kemudahan akses perawatan komponen melalui penutup yang dapat dibuka, serta ketahanan material terhadap deformasi.
+
+\subsection{Pengujian \textit{Fuzzy}}
+
+Pengujian logika \textit{fuzzy} \textit{Mamdani} dilakukan untuk memvalidasi implementasi sistem inferensi dalam menganalisis efisiensi energi. Metode testing mencakup verifikasi fungsi keanggotaan \textit{input} dan \textit{output}, evaluasi \textit{rule base} yang telah ditetapkan, serta validasi hasil defuzzifikasi terhadap berbagai skenario kondisi ruangan.
+
+\subsection{Pengujian Rangkaian}
+
+Pengujian rangkaian elektronik bertujuan memverifikasi integrasi dan konektivitas seluruh komponen berdasarkan diagram skematika. Testing meliputi pemeriksaan koneksi pin antar modul, pengukuran tegangan kerja pada setiap titik kritis, serta evaluasi stabilitas sistem selama operasi berkelanjutan.
+
+\subsection{Pengujian Sensor}
+
+Pengujian sensor dilakukan untuk memverifikasi akurasi pembacaan data dari sensor \textit{PZEM-004T} dan \textit{DHT11}. Pengujian \textit{PZEM-004T} mencakup observasi konsistensi pembacaan parameter kelistrikan terhadap kondisi beban nyata di ruangan. Sementara pengujian \textit{DHT11} dilakukan dengan membandingkan pembacaan sensor terhadap alat ukur referensi \textit{HTC-1} menggunakan metode regresi linear, yang hasilnya dievaluasi berdasarkan nilai \textit{MAE} dan bias rata-rata sebelum dan sesudah kalibrasi.
+
+\section{Batasan Penelitian}
+
+Penelitian ini memiliki beberapa batasan yang perlu diperhatikan dalam menafsirkan hasilnya. Pengambilan data dilakukan pada satu titik soket di PT. Labdha Teknika Nusantara, Bandung, dengan profil beban yang setara dengan \textit{workstation} kantor, yaitu \textit{MacBook Pro M1} (sekitar 65--96 W) dan \textit{Samsung S20 FE} (sekitar 15--25 W), sehingga hasilnya belum mewakili konsumsi energi multi-titik pada lingkungan perkantoran sesungguhnya. Karena tidak tersedia \textit{clamp wattmeter} sebagai alat ukur referensi, akurasi absolut \textit{PZEM-004T} tidak diverifikasi secara langsung; validasi hanya dilakukan dengan merujuk pada literatur dan pembacaan digunakan sebagai indikator relatif. Selain itu, sekitar 62,41\,\% pembacaan daya berada di bawah 0,5 W akibat gangguan komunikasi \textit{UART} yang ditangani melalui fungsi \textit{zeroIfNan()}, sehingga baris tersebut dikecualikan dari analisis beban aktif. Terakhir, label kenyamanan termal pada data historis hanya tersedia dalam empat kelas dan jendela analisis diakhiri pada 9 Maret 2026 meskipun pencatatan dasbor berlanjut; kelas \textit{Cool} pada rancangan lima kelas dengan demikian merupakan keputusan desain yang belum tervalidasi terhadap data historis. Data historis \textit{Blynk} pada periode 2 Oktober--31 Desember 2024 juga tidak disertakan karena berasal dari konfigurasi sebelum kalibrasi dan telah dihapus.

@@ -1,31 +1,88 @@
 % =============================================================================
-% BAB V SIMPULAN DAN SARAN -- teks panduan templat Sain-Tek-Kes 2026
+% BAB V SIMPULAN DAN SARAN
 % =============================================================================
 
 \chapter{SIMPULAN DAN SARAN}
 
 \section{Simpulan}
 
-Simpulan ditulis dalam bentuk paragraf yang efektif sesuai dengan tujuan
-penelitian. Simpulan merupakan jawaban dari tujuan yang sudah ditentukan dan
-tidak dimaksudkan sebagai ringkasan hasil. Simpulan merupakan hasil penelitian
-yang boleh jadi telah dikemukakan dalam perumusan masalah dan telah diberi
-jawaban sementara berupa hipotesis. Dalam menulis simpulan, penulis harus
-membedakan dugaan, temuan, dan simpulan hasil studi. Pernyataan simpulan harus
-dilakukan secara cermat dan hati-hati. Penyampaian simpulan ini dapat dilakukan
-sebanyak 3 kali, yakni dalam pembahasan, simpulan, dan abstrak sehingga
-diperlukan kecermatan untuk menyajikannya dengan ungkapan yang berbeda-beda.
+Berdasarkan hasil perancangan, implementasi, dan pengujian sistem yang telah
+dilakukan, dapat ditarik beberapa kesimpulan sebagai berikut. Pertama, sistem
+pemantauan energi listrik dan suhu ruangan berbasis \textit{IoT} berhasil dirancang dan
+diimplementasikan menggunakan mikrokontroler \textit{ESP32} yang mengintegrasikan sensor
+\textit{PZEM-004T} untuk pengukuran parameter kelistrikan dan sensor \textit{DHT11} untuk
+pemantauan kondisi termal ruangan, dengan akuisisi data, transmisi \textit{Wi-Fi},
+serta visualisasi pada \textit{LCD} 16x2 dan aplikasi \textit{Blynk} berfungsi secara terintegrasi.
+
+Kedua, sistem menyajikan data konsumsi energi melalui dua \textit{platform} dengan peran
+berbeda: aplikasi \textit{Blynk} sebagai dasbor \textit{real-time} dengan penyegaran setiap 3
+detik, dan \textit{Google Sheets} sebagai pencatatan riwayat (history logging) setiap 30
+menit untuk analisis jangka panjang; \textit{Google Sheets} bukan dasbor \textit{real-time}.
+
+Ketiga, implementasi logika \textit{fuzzy} \textit{Mamdani} menunjukkan kesetaraan implementasi
+antara simulasi \textit{Colab} dan \textit{firmware}: selisih \textit{centroid} $<$ $10^{-6}$ pada 15 vektor uji
+per modul; ini bukan validasi akurasi. Modul kenyamanan termal menggunakan 8
+aturan dan modul konsumsi energi menggunakan 15 aturan. \textit{Output} termal
+menggunakan 5 kelas (\textit{Cold}, \textit{Cool}, \textit{Comfortable}, \textit{Warm}, \textit{Hot}) sebagai keputusan
+desain; data historis pada \textit{Google Sheets} hanya memuat 4 kelas sehingga kelas
+COOL tidak divalidasi terhadap data historis.
+
+Keempat, sensor \textit{DHT11} yang digunakan telah melalui proses kalibrasi menggunakan
+metode regresi linear terhadap alat referensi \textit{HTC-1} dengan 33 titik data
+pra-kalibrasi untuk pembentukan persamaan koreksi dan 35 titik data
+pasca-kalibrasi sebagai data validasi. Kalibrasi menghasilkan penurunan \textit{MAE}
+suhu dari 3,84 $^\circ$C menjadi 0,63 $^\circ$C dan \textit{MAE} kelembapan dari 14,18\% menjadi
+1,56\%, dengan error maksimum pasca-kalibrasi 1,40 $^\circ$C untuk suhu dan 4,8\%
+untuk kelembapan. R$^2$ (0,958 menjadi 0,828) adalah ukuran korelasi, bukan
+akurasi, dan menurun karena rentang terkalibrasi menyempit; \textit{MAE} adalah metrik
+akurasi utama.
+
+Kelima, validasi \textit{PZEM-004T} dilakukan berbasis rujukan (tanpa \textit{clamp meter})
+sehingga akurasi absolut tidak ditetapkan dalam penelitian ini; pembacaan
+digunakan sebagai indikator relatif/kualitatif sebagaimana dijelaskan pada
+subbab validasi.
 
 \section{Saran}
 
-Saran sebaiknya mengarah ke implikasi atau tindakan lanjutan yang harus
-dilakukan sehubungan dengan temuan atau simpulan penulis. Saran yang
-dikemukakan harus berkaitan dengan pelaksanaan atau hasil penelitian. Dengan
-demikian saran ini mengemukakan hal-hal yang perlu diteliti lebih lanjut
-terutama untuk memperbaiki kelemahan atau kekurangan dalam penelitian yang
-dilakukan atau perbaikan asumsi yang diambil sehingga didapatkan hasil yang
-lebih baik. Jadi, saran tersebut harus diuraikan secara spesifik. Jangan
-menyarankan hal-hal yang tidak dianalisis dan dibahas dalam penelitian serta
-terkesan menggurui atau memuaskan keinginan peneliti. Untuk penelitian yang
-berkaitan dengan permasalahan kebijakan, tidak perlu menyarankan kebijakan yang
-tidak berkaitan dengan hasil penelitian.
+Berdasarkan hasil penelitian, terdapat beberapa saran untuk pengembangan sistem
+ke depannya.
+Pertama, perlu ditambahkan mekanisme validasi dan penanganan error pada
+komunikasi \textit{UART} antara \textit{ESP32} dan modul \textit{PZEM-004T}. Selama pengujian ditemukan
+sejumlah pembacaan tegangan yang bernilai 0V meskipun parameter lain masih
+terbaca normal, sehingga diperlukan logika pengecekan data sebelum
+dikirimkan ke server untuk menjaga integritas data yang tersimpan.
+
+Kedua, akurasi sensor \textit{DHT11} masih dapat ditingkatkan dengan mempertimbangkan
+penggantinya menggunakan sensor kelas yang lebih tinggi seperti SHT31 atau
+SHT40 yang memiliki akurasi bawaan lebih baik, sehingga kebutuhan kalibrasi
+berkala dapat diminimalkan. Selain itu, untuk validasi sensor \textit{PZEM-004T}
+disarankan pada penelitian selanjutnya untuk melakukan perbandingan pembacaan
+dengan alat ukur terstandar agar akurasi sensor energi juga dapat
+dikuantifikasi secara objektif.
+
+Ketiga, cakupan pengujian logika \textit{fuzzy} perlu diperluas pada penelitian
+selanjutnya. Vektor uji yang digunakan saat ini seluruhnya berasal dari
+kondisi ruangan ber-\textit{AC} yang relatif dingin dan lembap sehingga \textit{output} modul
+kenyamanan termal belum menyentuh kategori Nyaman, Hangat, maupun Panas;
+pengujian dengan kondisi suhu yang lebih hangat dan rentang beban yang lebih
+luas diperlukan untuk memverifikasi seluruh kategori klasifikasi. Selain itu,
+durasi pengambilan data yang lebih panjang serta pengujian di beberapa lokasi
+berbeda akan menghasilkan profil konsumsi energi dan kondisi termal yang lebih
+representatif.
+
+Keempat, sistem logika \textit{fuzzy} dapat dikembangkan lebih lanjut dengan menambahkan
+kemampuan kontrol otomatis, misalnya integrasi dengan \textit{relay} untuk mengendalikan
+perangkat berdasarkan \textit{output} klasifikasi \textit{fuzzy}. Dengan demikian sistem tidak
+hanya bersifat \textit{monitoring} pasif, tetapi juga dapat memberikan respons otomatis
+ketika kondisi energi terdeteksi boros atau suhu ruangan berada di luar batas
+kenyamanan.
+
+Kelima, interval pengambilan data yang saat ini ditetapkan setiap 30 menit
+dapat dikonfigurasi menjadi lebih dinamis, misalnya dengan interval lebih rapat
+pada jam operasional aktif dan lebih jarang pada jam non-produktif, untuk
+menghasilkan profil konsumsi energi harian yang lebih representatif sekaligus
+menghemat kuota pengiriman data. Sistem juga dapat dikembangkan menuju
+pengiriman data berbasis protokol \textit{MQTT} serta pembaruan \textit{firmware} secara
+\textit{over-the-air} (\textit{OTA}) agar pemantauan jarak jauh dan pemeliharaan perangkat
+menjadi lebih mudah; seiring pengembangan tersebut, rotasi kredensial akses
+\textit{platform} \textit{IoT} secara berkala perlu diterapkan untuk menjaga keamanan sistem.
