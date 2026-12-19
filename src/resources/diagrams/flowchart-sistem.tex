@@ -11,7 +11,7 @@
 
     % Akuisisi data dan pemrosesan
     \node[io, below=1.35cm of inisialisasi] (baca) {Baca PZEM-004T\\dan DHT11};
-    \node[subproc, below=of baca] (fuzzy) {Klasifikasikan\\Fuzzy Mamdani};
+    \node[subproc, below=of baca] (fuzzy) {Klasifikasikan\\\textit{Fuzzy} Mamdani};
 
     % Output dan komunikasi
     \node[io, below=1.35cm of fuzzy] (lcd) {Tampilkan data\\di LCD};
@@ -25,7 +25,7 @@
     \end{scope}
     \node[grouplabel, anchor=south west] at ([yshift=2pt]g1.north east) {Inisialisasi Sistem};
     \node[grouplabel, anchor=south west] at ([yshift=2pt]g2.north east) {Akuisisi Data dan Pemrosesan};
-    \node[grouplabel, anchor=south west] at ([yshift=2pt]g3.north east) {Output dan Komunikasi};
+    \node[grouplabel, anchor=south west] at ([yshift=2pt]g3.north east) {\textit{Output} dan Komunikasi};
 
     % Alur utama
     \draw[arrow] (mulai) -- (wifi);
@@ -45,6 +45,6 @@
          (loop-r |- baca.west) coordinate (loop-l)
       -- (baca.west);
   \end{tikzpicture}
-  \caption{Flowchart sistem}
+  \caption{\textit{Flowchart} sistem}
   \label{fig:15}
 \end{figure}

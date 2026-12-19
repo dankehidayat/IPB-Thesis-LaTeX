@@ -11,15 +11,15 @@ Untuk mengatasi masalah ini, sistem pemantauan energi berbasis \textit{Internet 
 \begin{figure}[H]
   \centering
   \includegraphics[width=9.89cm]{gambar01}
-  \caption{State of the art penelitian}
+  \caption{\textit{State of the art} penelitian}
   \label{fig:01}
 \end{figure}
 
-Pada Gambar~\ref{fig:01} ditunjukkan diagram \textit{state of the art} pemantauan energi listrik dan suhu. Perkembangannya bergerak dari metode manual, \textit{spreadsheet}, dan SCADA, menuju pemantauan berbasis IoT dan logika \textit{fuzzy}. Pada awalnya, energi listrik dilakukan secara manual dengan menggunakan log book yang diisi oleh operator. Metode ini memungkinkan pencatatan langsung data konsumsi energi di lapangan tanpa memerlukan perangkat tambahan. Keunggulannya terletak pada kesederhanaan proses, tetapi metode ini memiliki keterbatasan signifikan seperti ketergantungan pada tenaga manusia, potensi kesalahan pencatatan, dan kesulitan dalam analisis data jangka panjang. Metode ini lebih cocok untuk sistem kecil karena tidak efisien dalam sistem berskala besar \citep{Hasan2022}.
+Pada Gambar~\ref{fig:01} ditunjukkan diagram \textit{state of the art} pemantauan energi listrik dan suhu. Perkembangannya bergerak dari metode manual, \textit{spreadsheet}, dan SCADA, menuju pemantauan berbasis IoT dan logika \textit{fuzzy}. Pada awalnya, energi listrik dilakukan secara manual dengan menggunakan \textit{log book} yang diisi oleh operator. Metode ini memungkinkan pencatatan langsung data konsumsi energi di lapangan tanpa memerlukan perangkat tambahan. Keunggulannya terletak pada kesederhanaan proses, tetapi metode ini memiliki keterbatasan signifikan seperti ketergantungan pada tenaga manusia, potensi kesalahan pencatatan, dan kesulitan dalam analisis data jangka panjang. Metode ini lebih cocok untuk sistem kecil karena tidak efisien dalam sistem berskala besar \citep{Hasan2022}.
 
-Kemudian, perkembangan teknologi memperkenalkan penggunaan \textit{spreadsheet} seperti Microsoft Excel untuk mencatat dan menganalisis data energi. Spreadsheet memungkinkan penyimpanan data dalam jumlah besar, pengolahan data yang lebih baik, dan pembuatan visualisasi. Namun, meskipun efisien dibandingkan dengan log book manual, metode ini tetap membutuhkan \textit{input} manual yang rentan terhadap kesalahan manusia, terutama pada sistem berskala besar. \citet{Shojaeinasab2022} mencatat bahwa meskipun \textit{spreadsheet} meningkatkan efisiensi, keterbatasan pada kemampuan otomatisasi menjadikannya kurang ideal untuk pemantauan \textit{real-time}.
+Kemudian, perkembangan teknologi memperkenalkan penggunaan \textit{spreadsheet} seperti Microsoft Excel untuk mencatat dan menganalisis data energi. \textit{Spreadsheet} memungkinkan penyimpanan data dalam jumlah besar, pengolahan data yang lebih baik, dan pembuatan visualisasi. Namun, meskipun efisien dibandingkan dengan \textit{log book} manual, metode ini tetap membutuhkan \textit{input} manual yang rentan terhadap kesalahan manusia, terutama pada sistem berskala besar. \citet{Shojaeinasab2022} mencatat bahwa meskipun \textit{spreadsheet} meningkatkan efisiensi, keterbatasan pada kemampuan otomatisasi menjadikannya kurang ideal untuk pemantauan \textit{real-time}.
 
-Kemudian dengan adanya System \textit{Supervisory Control and Data Acquisition} (SCADA) telah membawa kemajuan signifikan dalam pemantauan energi listrik dalam memberikan pengawasan dan pengendalian secara otomatis. Sistem ini mengumpulkan data dari sensor secara \textit{real-time} dan memberikan peringatan dini tentang potensi kegagalan. Kelebihan utama SCADA adalah efisiensi dalam pengumpulan data dan analisis terstruktur. Namun, biaya implementasi yang tinggi dan kebutuhan infrastruktur yang kompleks menjadi tantangan.
+Kemudian dengan adanya \textit{System Supervisory Control and Data Acquisition} (SCADA) telah membawa kemajuan signifikan dalam pemantauan energi listrik dalam memberikan pengawasan dan pengendalian secara otomatis. Sistem ini mengumpulkan data dari sensor secara \textit{real-time} dan memberikan peringatan dini tentang potensi kegagalan. Kelebihan utama SCADA adalah efisiensi dalam pengumpulan data dan analisis terstruktur. Namun, biaya implementasi yang tinggi dan kebutuhan infrastruktur yang kompleks menjadi tantangan.
 
 Teknologi \textit{Internet of Things} (IoT) memberikan terobosan besar dalam manajemen dan pemantauan energi listrik. Dengan memanfaatkan modul seperti PZEM-004T, sistem mampu mengukur parameter listrik seperti daya reaktif, daya nyata, arus, dan tegangan. Selain itu, penggunaan sensor DHT11 juga memungkinkan untuk pemantauan suhu ruangan. Data yang dikumpulkan dari perangkat ini dikirim secara \textit{real-time} ke \textit{platform} pemantauan berbasis daring, memberikan pengguna kendali yang lebih baik terhadap konsumsi energi \citep{Kustija2023}. Integrasi logika \textit{fuzzy} dalam sistem ini memperkuat kemampuan analitiknya, terutama dalam pengambilan keputusan berbasis kondisi dinamis.
 
@@ -51,15 +51,15 @@ Metode \textit{fuzzy} Mamdani merupakan salah satu pendekatan dalam sistem infer
 
 \section{\textit{Internet of Things}}
 
-Frasa ``\textit{Internet of Things}'' atau yang biasa disebut IoT pertama kali dilaporkan pada tahun 1999 setelah munculnya teknik berbasis internet (internet based techniques) pada tahun 1990-an. IoT dapat didefinisikan sebagai infrastruktur global yang memungkinkan layanan canggih dengan menginterkoneksikan benda-benda fisik dan virtual menggunakan teknologi informasi dan komunikasi yang dapat dioperasikan (TIK). IoT secara umum didefinisikan sebagai ``infrastruktur jaringan global yang dinamis dengan kemampuan konfigurasi otomatis yang didasarkan pada standar dan protokol komunikasi yang saling terhubung; objek fisik dan virtual dalam IoT memiliki identitas dan atribut, serta mampu menggunakan antarmuka cerdas dan diintegrasikan ke dalam jaringan informasi''.
+Frasa ``\textit{Internet of Things}'' atau yang biasa disebut IoT pertama kali dilaporkan pada tahun 1999 setelah munculnya teknik berbasis internet (\textit{internet based techniques}) pada tahun 1990-an. IoT dapat didefinisikan sebagai infrastruktur global yang memungkinkan layanan canggih dengan menginterkoneksikan benda-benda fisik dan virtual menggunakan teknologi informasi dan komunikasi yang dapat dioperasikan (TIK). IoT secara umum didefinisikan sebagai ``infrastruktur jaringan global yang dinamis dengan kemampuan konfigurasi otomatis yang didasarkan pada standar dan protokol komunikasi yang saling terhubung; objek fisik dan virtual dalam IoT memiliki identitas dan atribut, serta mampu menggunakan antarmuka cerdas dan diintegrasikan ke dalam jaringan informasi''.
 
 \section{Perangkat Keras}
 
-Istilah hardware (perangkat keras) merujuk pada elemen fisik dari suatu sistem, baik berupa perangkat mekanik, elektronik, atau lainnya, yang berfungsi untuk mendukung operasi suatu sistem atau infrastruktur. \textit{Hardware} dapat mencakup perangkat keras teknis seperti mesin, sensor, dan alat ukur, yang digunakan dalam berbagai bidang seperti industri, teknologi, atau penelitian. \textit{Hardware} berperan sebagai komponen utama yang menghubungkan sistem dengan dunia nyata melalui fungsi-fungsi mekanik atau elektronik.
+Istilah \textit{hardware} (perangkat keras) merujuk pada elemen fisik dari suatu sistem, baik berupa perangkat mekanik, elektronik, atau lainnya, yang berfungsi untuk mendukung operasi suatu sistem atau infrastruktur. \textit{Hardware} dapat mencakup perangkat keras teknis seperti mesin, sensor, dan alat ukur, yang digunakan dalam berbagai bidang seperti industri, teknologi, atau penelitian. \textit{Hardware} berperan sebagai komponen utama yang menghubungkan sistem dengan dunia nyata melalui fungsi-fungsi mekanik atau elektronik.
 
 \section{ESP32}
 
-ESP32 adalah mikrokontroler canggih dengan dual-core prosesor, dukungan Wi-Fi, dan \textit{bluetooth} bawaan yang membuatnya sangat cocok untuk aplikasi IoT. Mikrokontroler ini menawarkan kemampuan pemrosesan data secara \textit{real-time} dan konektivitas jaringan yang handal untuk mengintegrasikan perangkat dengan antarmuka pintar. Dengan keandalannya, ESP32 sering digunakan untuk mengembangkan sistem \textit{monitoring} seperti pengawasan energi listrik \citep{Samiullah2023,ElKhozondar2024}. Bentuk fisik mikrokontroler yang digunakan pada penelitian ini ditunjukkan pada Gambar~\ref{fig:02}.
+ESP32 adalah mikrokontroler canggih dengan \textit{dual-core} prosesor, dukungan Wi-Fi, dan \textit{bluetooth} bawaan yang membuatnya sangat cocok untuk aplikasi IoT. Mikrokontroler ini menawarkan kemampuan pemrosesan data secara \textit{real-time} dan konektivitas jaringan yang handal untuk mengintegrasikan perangkat dengan antarmuka pintar. Dengan keandalannya, ESP32 sering digunakan untuk mengembangkan sistem \textit{monitoring} seperti pengawasan energi listrik \citep{Samiullah2023,ElKhozondar2024}. Bentuk fisik mikrokontroler yang digunakan pada penelitian ini ditunjukkan pada Gambar~\ref{fig:02}.
 
 \begin{figure}[H]
   \centering
@@ -81,7 +81,7 @@ Papan ekspansi ESP32 adalah perangkat tambahan yang dirancang untuk memperluas f
   \label{fig:03}
 \end{figure}
 
-Dengan papan ekspansi, pengguna dapat dengan mudah menghubungkan sensor, aktuator, atau komponen tambahan lainnya melalui pin GPIO (General-Purpose \textit{Input}/\textit{Output}) yang tersedia. Papan ini juga sering dilengkapi dengan fitur seperti port I2C, UART, dan SPI, yang memudahkan komunikasi antar perangkat. Dengan kemudahan penggunaan dan fleksibilitasnya, papan ekspansi ESP32 memungkinkan pengembangan sistem IoT yang lebih cepat, efisien, dan modular.
+Dengan papan ekspansi, pengguna dapat dengan mudah menghubungkan sensor, aktuator, atau komponen tambahan lainnya melalui pin GPIO (\textit{General-Purpose} \textit{Input}/\textit{Output}) yang tersedia. Papan ini juga sering dilengkapi dengan fitur seperti \textit{port} I2C, UART, dan SPI, yang memudahkan komunikasi antar perangkat. Dengan kemudahan penggunaan dan fleksibilitasnya, papan ekspansi ESP32 memungkinkan pengembangan sistem IoT yang lebih cepat, efisien, dan modular.
 
 \section{DHT11}
 
@@ -99,7 +99,7 @@ Harga yang relatif murah menjadi salah satu konsekuensi dari keterbatasan kompon
 
 \section{PZEM-004T}
 
-Sensor PZEM-004T adalah modul pengukuran energi listrik yang dirancang untuk memantau parameter listrik seperti tegangan, arus, daya aktif, dan energi konsumsi. Modul yang digunakan ditunjukkan pada Gambar~\ref{fig:05}. Bagian utama dari modul PZEM-004T adalah chip SD3004 \citep{Sabu2021}.
+Sensor PZEM-004T adalah modul pengukuran energi listrik yang dirancang untuk memantau parameter listrik seperti tegangan, arus, daya aktif, dan energi konsumsi. Modul yang digunakan ditunjukkan pada Gambar~\ref{fig:05}. Bagian utama dari modul PZEM-004T adalah \textit{chip} SD3004 \citep{Sabu2021}.
 
 \begin{figure}[H]
   \centering
@@ -108,7 +108,7 @@ Sensor PZEM-004T adalah modul pengukuran energi listrik yang dirancang untuk mem
   \label{fig:05}
 \end{figure}
 
-Modul PZEM-004T memiliki kemampuan untuk mengukur berbagai parameter listrik secara \textit{real-time} dengan tingkat akurasi yang tinggi. Modul ini bekerja dengan mendeteksi arus dan tegangan pada rangkaian listrik, lalu menghitung daya aktif serta energi yang dikonsumsi menggunakan chip SD3004 sebagai komponen utamanya. Data yang dihasilkan oleh PZEM-004T dapat diakses melalui antarmuka komunikasi serial (UART), sehingga memudahkan integrasinya dengan mikrokontroler seperti ESP32 atau Arduino dalam proyek berbasis IoT. Dengan ukuran yang kompak dan konsumsi daya yang rendah, PZEM-004T menjadi pilihan yang populer untuk sistem pemantauan energi rumah tangga, industri, dan proyek otomatisasi. Modul ini tidak hanya mendukung efisiensi energi tetapi juga memungkinkan pengguna untuk memantau konsumsi listrik secara akurat, menganalisis pola penggunaan, dan mendeteksi anomali yang dapat menyebabkan pemborosan energi atau kerusakan perangkat.
+Modul PZEM-004T memiliki kemampuan untuk mengukur berbagai parameter listrik secara \textit{real-time} dengan tingkat akurasi yang tinggi. Modul ini bekerja dengan mendeteksi arus dan tegangan pada rangkaian listrik, lalu menghitung daya aktif serta energi yang dikonsumsi menggunakan \textit{chip} SD3004 sebagai komponen utamanya. Data yang dihasilkan oleh PZEM-004T dapat diakses melalui antarmuka komunikasi serial (UART), sehingga memudahkan integrasinya dengan mikrokontroler seperti ESP32 atau Arduino dalam proyek berbasis IoT. Dengan ukuran yang kompak dan konsumsi daya yang rendah, PZEM-004T menjadi pilihan yang populer untuk sistem pemantauan energi rumah tangga, industri, dan proyek otomatisasi. Modul ini tidak hanya mendukung efisiensi energi tetapi juga memungkinkan pengguna untuk memantau konsumsi listrik secara akurat, menganalisis pola penggunaan, dan mendeteksi anomali yang dapat menyebabkan pemborosan energi atau kerusakan perangkat.
 
 \section{PZCT-02}
 
@@ -123,7 +123,7 @@ Klem PZCT-02 adalah perangkat yang digunakan untuk mengukur arus listrik tanpa m
 
 Prinsip kerja klem CT didasarkan pada induksi elektromagnetik, di mana arus yang mengalir melalui konduktor menciptakan medan magnet di sekitarnya. Klem CT mendeteksi medan magnet tersebut dan mengubahnya menjadi sinyal listrik yang dapat diukur oleh perangkat \textit{monitoring}. Dengan metode ini, arus listrik dapat dipantau secara waktu nyata tanpa mengganggu jalannya sirkuit. Klem CT memiliki berbagai aplikasi, termasuk pada sistem pemantauan energi listrik, manajemen beban, serta analisis konsumsi daya. Selain itu, klem CT sering digunakan dalam sistem berbasis IoT untuk pengukuran arus secara terus-menerus dan pengiriman data ke \textit{platform} \textit{cloud} untuk dianalisis lebih lanjut. Integrasi dengan mikrokontroler seperti ESP32 memungkinkan klem CT menjadi bagian penting dari solusi \textit{monitoring} energi.
 
-\section{Liquid Crystal Display (LCD) I2C 16x2}
+\section{\textit{Liquid Crystal Display} (LCD) I2C 16x2}
 
 LCD adalah layar tampilan dengan dua baris dan masing-masing 16 karakter. Modul ini dilengkapi antarmuka I2C yang memudahkan koneksi dengan mikrokontroler, mengurangi jumlah pin yang diperlukan. Layar yang digunakan ditunjukkan pada Gambar~\ref{fig:07}. Layar ini sering digunakan untuk menampilkan informasi seperti data suhu, kelembapan, atau energi listrik \citep{Zhong2024}.
 
@@ -134,13 +134,13 @@ LCD adalah layar tampilan dengan dua baris dan masing-masing 16 karakter. Modul 
   \label{fig:07}
 \end{figure}
 
-LCD yang dilengkapi dengan antarmuka I2C memberikan kemudahan dalam penghubungan dengan perangkat mikrokontroler, terutama dalam aplikasi IoT di mana ruang dan sumber daya terbatas. Dengan hanya menggunakan dua pin untuk komunikasi data dan clock, LCD ini mengurangi kebutuhan pengkabelan yang rumit, mempermudah instalasi, dan menghemat pin pada mikrokontroler. Fitur ini sangat berguna dalam pengembangan sistem IoT yang membutuhkan banyak sensor dan koneksi lainnya.
+LCD yang dilengkapi dengan antarmuka I2C memberikan kemudahan dalam penghubungan dengan perangkat mikrokontroler, terutama dalam aplikasi IoT di mana ruang dan sumber daya terbatas. Dengan hanya menggunakan dua pin untuk komunikasi data dan \textit{clock}, LCD ini mengurangi kebutuhan pengkabelan yang rumit, mempermudah instalasi, dan menghemat pin pada mikrokontroler. Fitur ini sangat berguna dalam pengembangan sistem IoT yang membutuhkan banyak sensor dan koneksi lainnya.
 
-Dalam implementasinya, LCD ini digunakan untuk menampilkan informasi secara \textit{real-time}, seperti pembacaan sensor atau status sistem yang sedang berjalan. Misalnya, dalam proyek yang melibatkan sensor suhu atau kelembapan, LCD dapat menampilkan nilai pengukuran secara langsung, memungkinkan pengguna untuk memantau kondisi ruangan dengan cepat. Selain itu, penggunaan LCD juga meningkatkan interaksi pengguna dengan sistem, karena data dapat dilihat langsung tanpa perlu akses ke perangkat lain seperti smartphone.
+Dalam implementasinya, LCD ini digunakan untuk menampilkan informasi secara \textit{real-time}, seperti pembacaan sensor atau status sistem yang sedang berjalan. Misalnya, dalam proyek yang melibatkan sensor suhu atau kelembapan, LCD dapat menampilkan nilai pengukuran secara langsung, memungkinkan pengguna untuk memantau kondisi ruangan dengan cepat. Selain itu, penggunaan LCD juga meningkatkan interaksi pengguna dengan sistem, karena data dapat dilihat langsung tanpa perlu akses ke perangkat lain seperti \textit{smartphone}.
 
 \section{Fritzing}
 
-Fritzing merupakan perangkat lunak open-source yang ditujukan untuk mendukung proses desain elektronik, terutama bagi desainer, seniman, dan penghobi di bidang elektronika. Perangkat lunak ini ditunjukkan pada Gambar~\ref{fig:08}.
+Fritzing merupakan perangkat lunak \textit{open-source} yang ditujukan untuk mendukung proses desain elektronik, terutama bagi desainer, seniman, dan penghobi di bidang elektronika. Perangkat lunak ini ditunjukkan pada Gambar~\ref{fig:08}.
 
 \begin{figure}[H]
   \centering
@@ -150,7 +150,7 @@ Fritzing merupakan perangkat lunak open-source yang ditujukan untuk mendukung pr
   \label{fig:08}
 \end{figure}
 
-Program ini menyediakan berbagai skema mikrokontroler Arduino serta shield-nya yang dapat langsung digunakan, sehingga mempermudah pengguna dalam merancang prototipe perangkat elektronik.
+Program ini menyediakan berbagai skema mikrokontroler Arduino serta \textit{shield}-nya yang dapat langsung digunakan, sehingga mempermudah pengguna dalam merancang prototipe perangkat elektronik.
 
 \section{OpenSCAD}
 
@@ -164,11 +164,11 @@ OpenSCAD merupakan perangkat lunak pemodelan tiga dimensi (3D) berbasis skrip ya
   \label{fig:09}
 \end{figure}
 
-Model casing tiga dimensi dirancang menggunakan OpenSCAD agar perubahan dimensi dapat dilakukan melalui parameter tanpa menggambar ulang objek. Model parametrik tersebut digunakan untuk menghasilkan visualisasi casing pada Gambar~\ref{fig:28} dan Gambar~\ref{fig:29}.
+Model \textit{casing} tiga dimensi dirancang menggunakan OpenSCAD agar perubahan dimensi dapat dilakukan melalui parameter tanpa menggambar ulang objek. Model parametrik tersebut digunakan untuk menghasilkan visualisasi \textit{casing} pada Gambar~\ref{fig:28} dan Gambar~\ref{fig:29}.
 
 \section{Arduino IDE}
 
-Arduino IDE (\textit{Integrated Development Environment}) adalah perangkat lunak open-source yang digunakan untuk menulis, mengunggah, dan mengelola kode pada mikrokontroler Arduino. Tampilan perangkat lunak ditunjukkan pada Gambar~\ref{fig:10}.
+Arduino IDE (\textit{Integrated Development Environment}) adalah perangkat lunak \textit{open-source} yang digunakan untuk menulis, mengunggah, dan mengelola kode pada mikrokontroler Arduino. Tampilan perangkat lunak ditunjukkan pada Gambar~\ref{fig:10}.
 
 \begin{figure}[H]
   \centering

@@ -38,7 +38,7 @@
         height=5.6cm,
         font=\sffamily\fontsize{6.7}{7.8}\selectfont,
         ytick={0,1,2,3},
-        yticklabels={STANDBY,EKONOMIS,NORMAL,BOROS},
+        yticklabels={\textit{STANDBY},EKONOMIS,NORMAL,BOROS},
         title={Status},
         title style={font=\sffamily\fontsize{7.5}{8.5}\selectfont},
       },
@@ -50,7 +50,7 @@
       xtick={0,25,50,75,100},
       ytick={0.3,0.5,0.7,0.85,1.0},
       ztick={0,1,2,3},
-      zticklabels={STANDBY,EKONOMIS,NORMAL,BOROS},
+      zticklabels={\textit{STANDBY},EKONOMIS,NORMAL,BOROS},
       zticklabel style={font=\sffamily\fontsize{6.3}{7.4}\selectfont},
       xlabel={Daya aktif (W)},
       ylabel={Faktor daya},
@@ -80,5 +80,5 @@
   \label{fig:fis-energi}
 
   \vspace{0.25em}
-  \parbox{0.94\linewidth}{\footnotesize Catatan: peta merupakan keluaran aturan fuzzy modul energi pada tegangan nominal 220 V. Nilai Z adalah indeks status kategorikal (0 = \textit{Standby}, 1 = Ekonomis, 2 = Normal, 3 = Boros), bukan skor \textit{centroid}; bidang datar menunjukkan transisi status pada ambang daya 0,5 W, 25 W, 65 W, dan 99 W serta ambang faktor daya 0,85.}
+  \parbox{0.94\linewidth}{\footnotesize Catatan: peta merupakan keluaran aturan \textit{fuzzy} modul energi pada tegangan nominal 220 V. Nilai Z adalah indeks status kategorikal (0 = \textit{Standby}, 1 = Ekonomis, 2 = Normal, 3 = Boros), bukan skor \textit{centroid}; bidang datar menunjukkan transisi status pada ambang daya 0,5 W, 25 W, 65 W, dan 99 W serta ambang faktor daya 0,85.}
 \end{figure}

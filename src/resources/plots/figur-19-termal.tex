@@ -60,15 +60,15 @@
         \addplot[draw=none, fill=warm!9, forget plot] coordinates {(26,0) (26,0) (28,1) (30,0)} \closedcycle;
         \addplot[draw=none, fill=hot!9, forget plot] coordinates {(28,0) (28,0) (29.5,1) (35,1) (35,0)} \closedcycle;
         \addplot[cold, line width=1.15pt, solid] coordinates {(20,1) (23,1) (24.5,0)};
-        \addlegendentry{COLD}
+        \addlegendentry{\textit{COLD}}
         \addplot[cool, line width=1.15pt, solid] coordinates {(23,0) (24.5,1) (26,0)};
-        \addlegendentry{COOL}
+        \addlegendentry{\textit{COOL}}
         \addplot[comfortable, line width=1.15pt, solid] coordinates {(24,0) (26.5,1) (29,0)};
-        \addlegendentry{COMFORTABLE}
+        \addlegendentry{\textit{COMFORTABLE}}
         \addplot[warm, line width=1.15pt, solid] coordinates {(26,0) (28,1) (30,0)};
-        \addlegendentry{WARM}
+        \addlegendentry{\textit{WARM}}
         \addplot[hot, line width=1.25pt, solid] coordinates {(28,0) (29.5,1) (35,1)};
-        \addlegendentry{HOT}
+        \addlegendentry{\textit{HOT}}
         \addplot[only marks, mark=|, mark size=2.3pt, color=black!65]
           table[col sep=comma, x=t_cal, y=rug_y] {resources/plots/data/termal_post_p.csv};
         \addlegendentry{data ($n=35$)}
@@ -87,11 +87,11 @@
         \addplot[draw=none, fill=comfortable!9, forget plot] coordinates {(45,0) (45,0) (60,1) (75,0)} \closedcycle;
         \addplot[draw=none, fill=warm!9, forget plot] coordinates {(70,0) (70,0) (80,1) (90,0)} \closedcycle;
         \addplot[cool, line width=1.15pt, solid] coordinates {(30,0) (40,1) (50,0)};
-        \addlegendentry{DRY}
+        \addlegendentry{\textit{DRY}}
         \addplot[comfortable, line width=1.15pt, solid] coordinates {(45,0) (60,1) (75,0)};
-        \addlegendentry{COMFORTABLE}
+        \addlegendentry{\textit{COMFORTABLE}}
         \addplot[warm, line width=1.15pt, solid] coordinates {(70,0) (80,1) (90,0)};
-        \addlegendentry{HUMID}
+        \addlegendentry{\textit{HUMID}}
         \addplot[only marks, mark=|, mark size=2.3pt, color=black!65]
           table[col sep=comma, x=h_cal, y=rug_y] {resources/plots/data/termal_post_p.csv};
         \addlegendentry{data ($n=35$)}
@@ -116,15 +116,15 @@
         \draw[black!50, dotted, line width=0.55pt] (axis cs:6,0) -- (axis cs:6,1.03);
         \draw[black!50, dotted, line width=0.55pt] (axis cs:7.5,0) -- (axis cs:7.5,1.03);
         \addplot[cold, line width=1.15pt, solid] coordinates {(0,0) (2,1) (4,0)};
-        \addlegendentry{COLD}
+        \addlegendentry{\textit{COLD}}
         \addplot[cool, line width=1.15pt, solid] coordinates {(2,0) (3.5,1) (5,0)};
-        \addlegendentry{COOL}
+        \addlegendentry{\textit{COOL}}
         \addplot[comfortable, line width=1.15pt, solid] coordinates {(4,0) (5.5,1) (7,0)};
-        \addlegendentry{COMFORTABLE}
+        \addlegendentry{\textit{COMFORTABLE}}
         \addplot[warm, line width=1.15pt, solid] coordinates {(5.5,0) (7,1) (8.5,0)};
-        \addlegendentry{WARM}
+        \addlegendentry{\textit{WARM}}
         \addplot[hot, line width=1.25pt, solid] coordinates {(7,0) (8.5,1) (10,0)};
-        \addlegendentry{HOT}
+        \addlegendentry{\textit{HOT}}
         \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!70]
           at (axis cs:2.5,0.03) {2,5};
         \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!70]
@@ -147,19 +147,19 @@
         \addplot[only marks, mark=*, mark size=2.25pt, color=cold,
                  mark options={fill=cold, draw=cold!70!black, line width=0.3pt}]
           table[col sep=comma, x=t_cal, y=score] {resources/plots/data/termal_post_p_cold.csv};
-        \addlegendentry{COLD (5)}
+        \addlegendentry{\textit{COLD} (5)}
         \addplot[only marks, mark=square*, mark size=2.15pt, color=cool,
                  mark options={fill=cool, draw=cool!65!black, line width=0.3pt}]
           table[col sep=comma, x=t_cal, y=score] {resources/plots/data/termal_post_p_cool.csv};
-        \addlegendentry{COOL (7)}
+        \addlegendentry{\textit{COOL} (7)}
         \addplot[only marks, mark=triangle*, mark size=2.55pt, color=comfortable,
                  mark options={fill=comfortable, draw=comfortable!70!black, line width=0.3pt}]
           table[col sep=comma, x=t_cal, y=score] {resources/plots/data/termal_post_p_comfortable.csv};
-        \addlegendentry{COMFORTABLE (6)}
+        \addlegendentry{\textit{COMFORTABLE} (6)}
         \addplot[only marks, mark=diamond*, mark size=2.35pt, color=warm,
                  mark options={fill=warm, draw=warm!70!black, line width=0.3pt}]
           table[col sep=comma, x=t_cal, y=score] {resources/plots/data/termal_post_p_warm.csv};
-        \addlegendentry{WARM (17)}
+        \addlegendentry{\textit{WARM} (17)}
         \addplot[black!75, dashed, line width=0.85pt, domain=23.5:28.66, samples=2]
           {0.8837704*x - 18.03393866};
         \addlegendentry{tren linear}

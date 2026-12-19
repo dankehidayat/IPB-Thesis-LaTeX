@@ -98,7 +98,7 @@ digunakan ditunjukkan pada Tabel~\ref{tab:01} dan Tabel~\ref{tab:02}.
 \section{Perancangan}
 
 Tahap perancangan mencakup perangkat keras, diagram blok, alur program, skema
-rangkaian, casing, perangkat lunak, dan logika \textit{fuzzy}. Seluruh rancangan
+rangkaian, \textit{casing}, perangkat lunak, dan logika \textit{fuzzy}. Seluruh rancangan
 mengacu pada kebutuhan fungsional yang telah ditetapkan.
 
 \subsection{Perancangan \textit{Hardware}}
@@ -117,7 +117,7 @@ Dalam arsitektur sistem yang dirancang, blok diagram terdiri atas beberapa kompo
 
 Sistem ini menghasilkan dua \textit{output} utama: pertama, tampilan informasi ringkas pada LCD 16x2 yang menampilkan beberapa parameter kunci; dan kedua, aplikasi Blynk yang menyediakan antarmuka komprehensif. Melalui aplikasi Blynk, pengguna dapat mengakses informasi terperinci mencakup arus listrik, voltase, daya nyata, daya reaktif, suhu ruangan, kelembapan, dan berbagai parameter tambahan secara \textit{real-time}. Desain blok diagram ini memungkinkan pemantauan yang efisien dan akurat terhadap kondisi kelistrikan dan ruangan dengan fleksibilitas aksesibilitas melalui dua media \textit{output} yang berbeda.
 
-\subsection{Flowchart}
+\subsection{\textit{Flowchart}}
 
 Alur kerja program ditunjukkan pada Gambar~\ref{fig:15}. Setelah terhubung ke
 jaringan Wi-Fi, sistem menginisialisasi sensor dan menjalankan siklus
@@ -151,49 +151,49 @@ diperoleh secara daring dirakit dalam waktu sekitar dua minggu.
 \subsection{Rancangan Desain Model 3D}
 \label{sec:rancangan-3d}
 
-Perancangan casing dilakukan agar seluruh komponen elektronik, yaitu
+Perancangan \textit{casing} dilakukan agar seluruh komponen elektronik, yaitu
 ESP32 DevKit, modul PZEM-004T, sensor DHT11,
 LCD I2C 16x2, dan ekstensi terminal, dapat terpasang dengan
-aman. Desain casing ditunjukkan pada Gambar~\ref{fig:28} dan
-Gambar~\ref{fig:29}. Casing dirancang tertutup tanpa lubang ventilasi agar
+aman. Desain \textit{casing} ditunjukkan pada Gambar~\ref{fig:28} dan
+Gambar~\ref{fig:29}. \textit{Casing} dirancang tertutup tanpa lubang ventilasi agar
 komponen terlindungi dari paparan langsung.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=11.68cm]{gambar28}
-  \caption{Desain casing tampak depan}
+  \caption{Desain \textit{casing} tampak depan}
   \label{fig:28}
 \end{figure}
 
-Sisi depan casing menyediakan tempat untuk LCD I2C 16x2 agar
+Sisi depan \textit{casing} menyediakan tempat untuk LCD I2C 16x2 agar
 nilai tegangan, daya, suhu, dan kelembapan dapat dibaca langsung. Sisi samping
-dan belakang casing digunakan untuk jalur kabel daya dan komunikasi antarmodul.
+dan belakang \textit{casing} digunakan untuk jalur kabel daya dan komunikasi antarmodul.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=11.68cm]{gambar29}
-  \caption{Desain casing tampak belakang}
+  \caption{Desain \textit{casing} tampak belakang}
   \label{fig:29}
 
   \vspace{0.3em}
-  \parbox{0.92\linewidth}{\footnotesize Keterangan: tampak belakang casing; bukaan persegi kecil untuk DHT11 dengan plastik biru menghadap keluar, bukaan bulat untuk dua kabel (terminal dan suplai langsung), serta bukaan servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 horizontal dengan port USB Type-C dan DC jack menghadap keluar.}
+  \parbox{0.92\linewidth}{\footnotesize Keterangan: tampak belakang \textit{casing}; bukaan persegi kecil untuk DHT11 dengan plastik biru menghadap keluar, bukaan bulat untuk dua kabel (terminal dan suplai langsung), serta bukaan servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 horizontal dengan \textit{port} USB Type-C dan \textit{DC jack} menghadap keluar.}
 \end{figure}
 
 Rancangan tersebut menjadi acuan pembuatan prototipe yang dibahas pada Bab IV.
-Dimensi casing disesuaikan dengan kebutuhan ruang komponen, akses kabel, dan
+Dimensi \textit{casing} disesuaikan dengan kebutuhan ruang komponen, akses kabel, dan
 kemudahan perawatan melalui penutup yang dapat dibuka.
 
-Model casing tersebut dibuat secara parametrik menggunakan OpenSCAD dengan
-dimensi luar 18,3 $\times$ 11,5 $\times$ 6,2 cm. Bukaan belakang casing
+Model \textit{casing} tersebut dibuat secara parametrik menggunakan OpenSCAD dengan
+dimensi luar 18,3 $\times$ 11,5 $\times$ 6,2 cm. Bukaan belakang \textit{casing}
 disediakan untuk sensor DHT11 yang menghadap keluar, dua kabel (terminal dan
 suplai langsung), serta bukaan servis papan ekspansi ESP32. Papan pembawa dan
-ESP32 DevKit dipasang horizontal secara bertumpuk melalui header, dengan port
-USB Type-C dan DC jack menghadap keluar melalui bukaan servis belakang.
-Dimensi rinci casing dan tata letak bukaan tersebut disajikan pada
+ESP32 DevKit dipasang horizontal secara bertumpuk melalui \textit{header}, dengan \textit{port}
+USB Type-C dan \textit{DC jack} menghadap keluar melalui bukaan servis belakang.
+Dimensi rinci \textit{casing} dan tata letak bukaan tersebut disajikan pada
 Lampiran~\ref{app:gamtek} (Gambar Teknik). Kode sumber model tersebut
 disajikan pada Lampiran~\ref{app:kode-openscad}.
 
-\subsection{Perancangan Software}
+\subsection{Perancangan \textit{Software}}
 
 Perangkat lunak pada ESP32 dikembangkan menggunakan Arduino IDE. Program mengintegrasikan pembacaan PZEM-004T dan DHT11,
 penerapan persamaan kalibrasi, pengolahan logika \textit{fuzzy}, penampilan data
@@ -234,7 +234,7 @@ ditunjukkan pada Gambar~\ref{fig:26}.
 
 Ambang daya dipilih berdasarkan karakteristik beban ruangan dan rujukan, bukan
 hasil kalibrasi \textit{wattmeter}: 0,5~W mengacu pada standar IEC
-62301 untuk mode siaga; 25~W mengacu pada pengisi daya Samsung S20 FE
+62301 untuk \textit{mode} siaga; 25~W mengacu pada pengisi daya Samsung S20 FE
 (15--25~W); 65~W diturunkan dari persentil ke-95 data daya (63,6~W) dan
 konsumsi MacBook Pro M1 (65--96~W); 99~W mengacu pada persentil ke-99
 (98,79~W); sedangkan 543,3~W diperlakukan sebagai pencilan.
@@ -333,7 +333,7 @@ dengan data yang dikirim oleh ESP32 dan diteruskan ke Google Sheets.
 
 Implementasi dilakukan dengan merakit ESP32 DevKit, modul
 PZEM-004T, sensor DHT11, LCD I2C 16x2, dan
-ekstensi terminal di dalam casing. PZEM-004T dihubungkan ke GPIO16
+ekstensi terminal di dalam \textit{casing}. PZEM-004T dihubungkan ke GPIO16
 (RX) dan GPIO17 (TX); DHT11 ke GPIO27; serta
 LCD I2C ke GPIO22 (SDA) dan GPIO21 (SCL).
 
@@ -347,7 +347,7 @@ Blynk menggunakan templat \textit{Energy Monitor}.
 
 Pengujian kinerja dilakukan untuk mengevaluasi seluruh komponen sistem pada
 konfigurasi final. Pengujian mencakup (1) perangkat lunak, (2) perangkat keras,
-(3) casing dan perakitan, (4) logika \textit{fuzzy}, (5) rangkaian, dan (6)
+(3) \textit{casing} dan perakitan, (4) logika \textit{fuzzy}, (5) rangkaian, dan (6)
 sensor.
 
 \subsection{Pengujian Perangkat Lunak}
@@ -363,11 +363,11 @@ blok, meliputi masukan sensor, proses pada ESP32, keluaran
 LCD, dan komunikasi data. Pengukuran tegangan kerja dilakukan dengan
 multimeter digital.
 
-\subsection{Pengujian Casing dan Perakitan}
+\subsection{Pengujian \textit{Casing} dan Perakitan}
 
-Pengujian ini mengevaluasi kesesuaian dimensi internal casing terhadap komponen,
+Pengujian ini mengevaluasi kesesuaian dimensi internal \textit{casing} terhadap komponen,
 kerapian pemasangan kabel, akses perawatan melalui penutup, dan ketahanan
-material terhadap deformasi. Casing tidak memiliki komponen bergerak; pengujian
+material terhadap deformasi. \textit{Casing} tidak memiliki komponen bergerak; pengujian
 mekanis difokuskan pada kekuatan struktur dan kemudahan perakitan.
 
 \subsection{Pengujian Logika \textit{Fuzzy}}
