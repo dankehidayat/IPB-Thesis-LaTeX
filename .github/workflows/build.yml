@@ -36,11 +36,24 @@ jobs:
         with:
           tectonic-version: "0.17.0"
 
+      - name: Install Microsoft core fonts
+        run: |
+          sudo add-apt-repository -y multiverse
+          echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ttf-mscorefonts-installer poppler-utils
+          sudo fc-cache -f
       - name: Check toolchain
         run: make doctor
 
       - name: Build PDF
         run: make build
+
+      - name: Verify embedded fonts
+        run: |
+          pdffonts main.pdf
+          pdffonts main.pdf | grep -qi 'TimesNewRoman'
+          pdffonts main.pdf | grep -qi 'Arial'
 
       - name: Prepare stable release asset
         run: cp main.pdf dist/Tugas-Akhir-Danke-Hidayat.pdf
