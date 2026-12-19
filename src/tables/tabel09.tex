@@ -11,16 +11,16 @@
  & Pra ($n=33$) & Pasca ($n=35$) & Pra ($n=33$) & Pasca ($n=35$) \\
 \hline
 MAE & 3,84 & 0,63 & 14,18 & 1,56 \\
-R$^2$ (RSQ) & 0,958 & 0,828 & 0,977 & 0,964 \\
-Korelasi ($R$) & 0,979 & 0,910 & 0,988 & 0,982 \\
+R$^2$ (RSQ) & 0,96 & 0,83 & 0,98 & 0,96 \\
+Korelasi ($R$) & 0,98 & 0,91 & 0,99 & 0,98 \\
 Bias (HTC-1 $-$ DHT11) & $-$3,84 & +0,25 & +14,18 & +0,59 \\
 Bias (\%) & $-$13,27\% & +0,97\% & +27,26\% & +0,94\% \\
 Error maksimum & 4,80 & 1,40 & 18,00 & 4,83 \\
-Kemiringan ($a$) & 0,923 & 0,769 & 0,926 & 0,836 \\
-Intersep ($b$) & $-$1,618 & 6,270 & 18,052 & 10,767 \\
+Kemiringan ($a$) & 0,92 & 0,77 & 0,93 & 0,84 \\
+Intersep ($b$) & $-$1,62 & 6,27 & 18,05 & 10,77 \\
 \hline
 \end{tabular}
 
 \vspace{0.25em}
-\parbox{0.95\linewidth}{\footnotesize Keterangan: nilai dicocokkan dengan lembar perhitungan Google Sheets; $x =$ DHT11, $y =$ HTC-1. Tabel memakai konvensi tanda HTC-1$-$DHT11 (berlawanan dengan teks yang memakai DHT11$-$HTC-1). Satuan bias adalah $^\circ$C untuk suhu dan poin persentase untuk kelembapan; Bias (\%) dihitung dari Bias dibagi rata-rata DHT11 dikali 100. R$^2$ adalah nilai RSQ (kuadrat korelasi Pearson), bukan ukuran akurasi; metrik akurasi utama adalah MAE. Model pra-kalibrasi yang diterapkan: $T_{\text{kalibrasi}} = 0{,}923T - 1{,}618$ dan $RH_{\text{kalibrasi}} = 0{,}926RH + 18{,}052$. Garis pasca-kalibrasi ($y = 0{,}769x + 6{,}270$; $y = 0{,}836x + 10{,}767$) adalah regresi diagnostik pada data validasi, bukan persamaan yang diterapkan.}
+\parbox{0.95\linewidth}{\footnotesize Keterangan: Nilai mengikuti Google Sheets; $x$ = DHT11, $y$ = HTC-1. Tanda bias memakai konvensi HTC-1$-$DHT11 (berlawanan dengan teks DHT11$-$HTC-1); satuan $^\circ$C dan poin persentase; Bias (\%) = Bias/rata-rata DHT11 $\times$ 100. R$^2$ = RSQ (kuadrat korelasi Pearson), bukan akurasi; metrik utama MAE. Kemiringan/intersep pasca-kalibrasi adalah regresi diagnostik, bukan persamaan terapan.}
 \end{table}
