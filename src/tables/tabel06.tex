@@ -1,29 +1,31 @@
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \caption{Pengujian logika fuzzy suhu dan kelembapan}
 \label{tab:06}
 \begin{tabular}{cccccc}
 \hline
-No & Suhu ($^\circ$C) & Kelembapan (\%) & Software Fuzzy & Arduino IDE & Error (\%) \\
+No & Suhu ($^\circ$C) & RH (\%) & Skor Software & Skor Arduino & Kelas \\
 \hline
-1 & 23.5 & 73.8 & 1 & 1 & 0 \\
-2 & 23.5 & 73.8 & 1 & 1 & 0 \\
-3 & 23.9 & 72.8 & 1 & 1 & 0 \\
-4 & 24.4 & 68.8 & 1 & 1 & 0 \\
-5 & 24.4 & 70.8 & 1 & 1 & 0 \\
-6 & 24.8 & 63.8 & 1 & 1 & 0 \\
-7 & 25.2 & 63.8 & 1 & 1 & 0 \\
-8 & 25.2 & 64.8 & 1 & 1 & 0 \\
-9 & 26.7 & 46.8 & 1 & 1 & 0 \\
-10 & 26.7 & 51.8 & 1 & 1 & 0 \\
-11 & 27.2 & 56.9 & 1 & 1 & 0 \\
-12 & 27.7 & 56.9 & 1 & 1 & 0 \\
-13 & 27.7 & 56 & 1 & 1 & 0 \\
-14 & 28.1 & 54.1 & 1 & 1 & 0 \\
-15 & 28.1 & 56 & 1 & 1 & 0 \\
-\hline
-\multicolumn{5}{c}{Rata - Rata} & 0 \\
+1 & 23,5 & 73,8 & 2,4 & 2,4 & \textit{Cold} \\
+2 & 23,5 & 73,8 & 2,4 & 2,4 & \textit{Cold} \\
+3 & 23,9 & 72,8 & 2,7 & 2,7 & \textit{Cool} \\
+4 & 24,4 & 68,8 & 3,7 & 3,7 & \textit{Cool} \\
+5 & 24,4 & 70,8 & 4,0 & 4,0 & \textit{Cool} \\
+6 & 24,8 & 63,8 & 4,2 & 4,2 & \textit{Comfortable} \\
+7 & 25,2 & 63,8 & 4,5 & 4,5 & \textit{Comfortable} \\
+8 & 25,2 & 64,8 & 4,5 & 4,5 & \textit{Comfortable} \\
+9 & 26,7 & 46,8 & 5,3 & 5,3 & \textit{Comfortable} \\
+10 & 26,7 & 51,8 & 6,2 & 6,2 & \textit{Warm} \\
+11 & 27,2 & 56,9 & 6,2 & 6,2 & \textit{Warm} \\
+12 & 27,7 & 56,9 & 6,4 & 6,4 & \textit{Warm} \\
+13 & 27,7 & 56,0 & 6,4 & 6,4 & \textit{Warm} \\
+14 & 28,1 & 54,1 & 6,6 & 6,6 & \textit{Warm} \\
+15 & 28,1 & 56,0 & 6,6 & 6,6 & \textit{Warm} \\
 \hline
 \end{tabular}
+
+\vspace{0.25em}
+\parbox{0.92\linewidth}{\footnotesize Keterangan: vektor adalah keluaran DHT11 terkalibrasi; skor \textit{centroid} ditampilkan pada satu angka desimal (nilai penuh tersedia pada lembar perhitungan) dan kelas identik untuk kedua implementasi (selisih 0).}
 \end{table}

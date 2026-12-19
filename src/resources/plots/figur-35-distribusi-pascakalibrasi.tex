@@ -1,0 +1,148 @@
+% Gambar 35 -- Distribusi suhu dan kelembapan pasca-kalibrasi (PGFPlots native)
+% Label: fig:36 (legacy file gambar36.png)
+% Data: main_jk terkoreksi (baris sebelum 2025-10-04 13:10:33.857 dikalibrasi,
+% sesudahnya sudah terkalibrasi firmware), jendela 2025-10-03 s.d. 2026-03-09,
+% n = 10.250. Sumber: resources/plots/data/pascakalibrasi_*.csv.
+% Catatan: panel (c) memplot sampel sistematis 1:4 (2.563 dari 10.250 titik,
+% pascakalibrasi_scatter_plot.csv) karena tabel 10.250 titik melampaui batas
+% memori TeX Tectonic; CSV lengkap 10.250 titik tersedia di pascakalibrasi_scatter.csv.
+% Preamble: tikz, pgfplots (compat=1.18), libraries groupplots,statistics,fillbetween,
+% pgfplotstable.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \definecolor{temp}{HTML}{2F6FB0}%
+    \definecolor{hum}{HTML}{D98C3F}%
+    \pgfplotsset{
+      every axis/.append style={
+        scale only axis=true,
+        font=\sffamily\fontsize{7}{8.5}\selectfont,
+        tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+        label style={font=\sffamily\fontsize{7.5}{9}\selectfont},
+        title style={font=\sffamily\fontsize{8}{9.5}\selectfont\bfseries, align=center, yshift=-1.5pt},
+        ymajorgrids=true, xmajorgrids=true,
+        grid style={black!11, line width=0.35pt},
+        axis line style={black!55, line width=0.45pt},
+        tick style={black!55, line width=0.45pt},
+        xtick pos=bottom, ytick pos=left,
+        xtick align=outside, ytick align=outside,
+        major tick length=2pt,
+      }
+    }%
+    % ---------------- (a) Histogram suhu ----------------
+    \begin{axis}[
+      name=panelA,
+      at={(0,0)}, anchor=north west,
+      width=5.10cm, height=4.30cm,
+      xmin=20.5, xmax=29.5, ymin=0, ymax=1340,
+      xtick={21,23,25,27,29},
+      ytick={0,300,600,900,1200},
+      yticklabel style={/pgf/number format/use comma, /pgf/number format/1000 sep={.}},
+      xlabel={Suhu pasca-kalibrasi (\textdegree C)},
+      ylabel={Frekuensi (jumlah titik)},
+      title={(a) Distribusi frekuensi suhu (n=10.250)},
+      ybar=0pt, bar width=4.81pt,
+    ]
+      \addplot[ybar, bar width=4.81pt, fill=temp!55, draw=white, line width=0.2pt]
+        table[col sep=comma, x=center, y=count] {resources/plots/data/pascakalibrasi_hist_suhu.csv};
+      \draw[black!55, dashed, line width=0.55pt] (axis cs:24,0) -- (axis cs:24,1320);
+      \draw[black!55, dashed, line width=0.55pt] (axis cs:28,0) -- (axis cs:28,1320);
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:24,1320) {24 \textdegree C};
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:28,1320) {28 \textdegree C};
+    \end{axis}
+    % ---------------- (b) Histogram kelembapan ----------------
+    \begin{axis}[
+      name=panelB,
+      at={(6.85cm,0)}, anchor=north west,
+      width=5.10cm, height=4.30cm,
+      xmin=45, xmax=90, ymin=0, ymax=1500,
+      xtick={50,60,70,80,90},
+      ytick={0,300,600,900,1200,1500},
+      yticklabel style={/pgf/number format/use comma, /pgf/number format/1000 sep={.}},
+      xlabel={Kelembapan pasca-kalibrasi (\%)},
+      ylabel={Frekuensi (jumlah titik)},
+      title={(b) Distribusi kelembapan (n=10.250)},
+      ybar=0pt, bar width=5.06pt,
+    ]
+      \addplot[ybar, bar width=5.06pt, fill=hum!55, draw=white, line width=0.2pt]
+        table[col sep=comma, x=center, y=count] {resources/plots/data/pascakalibrasi_hist_rh.csv};
+      \draw[black!55, dashed, line width=0.55pt] (axis cs:50,0) -- (axis cs:50,1480);
+      \draw[black!55, dashed, line width=0.55pt] (axis cs:70,0) -- (axis cs:70,1480);
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:50,1480) {50\%};
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:70,1480) {70\%};
+    \end{axis}
+    % ---------------- (c) Scatter suhu-kelembapan ----------------
+    \begin{axis}[
+      name=panelC,
+      at={(0,-5.95cm)}, anchor=north west,
+      width=5.10cm, height=4.40cm,
+      xmin=20.5, xmax=29.5, ymin=45, ymax=90,
+      xtick={21,23,25,27,29},
+      ytick={50,60,70,80,90},
+      xlabel={Suhu (\textdegree C)},
+      ylabel={Kelembapan (\%)},
+      title={(c) Sebaran suhu--kelembapan (n=10.250)},
+    ]
+      \addplot[only marks, mark=*, mark size=0.46pt, color=temp, opacity=0.22]
+        table[col sep=comma, x=T, y=RH] {resources/plots/data/pascakalibrasi_scatter_plot.csv};
+      \node[anchor=north east, fill=white, fill opacity=0.82, text opacity=1,
+            inner sep=1.5pt, font=\sffamily\fontsize{7}{8}\selectfont, text=black!70]
+        at (axis cs:29.35,89.5) {$r = -0{,}69$};
+    \end{axis}
+    % ---------------- (d) Boxplot suhu (atas) dan RH (bawah) ----------------
+    \begin{axis}[
+      name=panelD1,
+      at={(6.85cm,-5.95cm)}, anchor=north west,
+      width=5.10cm, height=1.65cm,
+      xmin=20.5, xmax=29.5, ymin=0, ymax=1,
+      xtick={21,23,25,27,29},
+      ytick={0.5}, yticklabels={Suhu (\textdegree C)},
+      ymajorgrids=false,
+      title={(d) Boxplot suhu dan kelembapan},
+    ]
+      \addplot[only marks, mark=*, mark size=0.70pt, color=temp!75, opacity=0.45]
+        table[col sep=comma, x=nilai, y=y] {resources/plots/data/pascakalibrasi_outliers_suhu.csv};
+      % Suhu: whisk 21.70-27.733, Q1 23.857, med 24.688, Q3 25.426
+      \fill[temp!22] (axis cs:23.857,0.27) rectangle (axis cs:25.426,0.73);
+      \draw[temp!75!black, line width=0.55pt] (axis cs:23.857,0.27) rectangle (axis cs:25.426,0.73);
+      \draw[temp!75!black, line width=1.0pt] (axis cs:24.688,0.27) -- (axis cs:24.688,0.73);
+      \draw[temp!75!black, line width=0.6pt] (axis cs:21.70,0.5) -- (axis cs:23.857,0.5);
+      \draw[temp!75!black, line width=0.6pt] (axis cs:25.426,0.5) -- (axis cs:27.733,0.5);
+      \draw[temp!75!black, line width=0.6pt] (axis cs:21.70,0.36) -- (axis cs:21.70,0.64);
+      \draw[temp!75!black, line width=0.6pt] (axis cs:27.733,0.36) -- (axis cs:27.733,0.64);
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=temp!75!black]
+        at (axis cs:24.688,0.76) {med 24,69};
+    \end{axis}
+    \begin{axis}[
+      name=panelD2,
+      at={(6.85cm,-8.22cm)}, anchor=north west,
+      width=5.10cm, height=1.65cm,
+      xmin=45, xmax=90, ymin=0, ymax=1,
+      xtick={50,60,70,80,90},
+      ytick={0.5}, yticklabels={RH (\%)},
+      ymajorgrids=false,
+    ]
+      \addplot[only marks, mark=*, mark size=0.70pt, color=hum!75, opacity=0.45]
+        table[col sep=comma, x=nilai, y=y] {resources/plots/data/pascakalibrasi_outliers_rh.csv};
+      % RH: whisk 53.24-82.872, Q1 64.352, med 68.056, Q3 71.760
+      \fill[hum!22] (axis cs:64.352,0.27) rectangle (axis cs:71.760,0.73);
+      \draw[hum!70!black, line width=0.55pt] (axis cs:64.352,0.27) rectangle (axis cs:71.760,0.73);
+      \draw[hum!70!black, line width=1.0pt] (axis cs:68.056,0.27) -- (axis cs:68.056,0.73);
+      \draw[hum!70!black, line width=0.6pt] (axis cs:53.24,0.5) -- (axis cs:64.352,0.5);
+      \draw[hum!70!black, line width=0.6pt] (axis cs:71.760,0.5) -- (axis cs:82.872,0.5);
+      \draw[hum!70!black, line width=0.6pt] (axis cs:53.24,0.36) -- (axis cs:53.24,0.64);
+      \draw[hum!70!black, line width=0.6pt] (axis cs:82.872,0.36) -- (axis cs:82.872,0.64);
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=hum!70!black]
+        at (axis cs:68.056,0.76) {med 68,06};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Distribusi suhu dan kelembapan pasca-kalibrasi}
+  \label{fig:36}
+
+  \vspace{0.3em}
+  \parbox{0.95\linewidth}{\footnotesize Catatan: panel (c) menampilkan sampel sistematis 1:4 (2.563 dari 10.250 titik); panel (a), (b), dan (d) menggunakan seluruh 10.250 titik.}
+\end{figure}

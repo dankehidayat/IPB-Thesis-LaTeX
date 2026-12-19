@@ -1,38 +1,26 @@
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\small
-\caption{Data suhu per tanggal 9 Maret 2026}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Perbandingan metrik kalibrasi sensor DHT11 sebelum dan sesudah kalibrasi}
 \label{tab:09}
-\begin{tabular}{ccc}
+\begin{tabular}{lcccc}
 \hline
-Waktu & Suhu ($^\circ$C) & Kelembapan (\%) \\
+\multicolumn{1}{c}{Metrik} & \multicolumn{2}{c}{Suhu ($^\circ$C)} & \multicolumn{2}{c}{Kelembapan (\%)} \\
+\cline{2-5}
+ & Pra ($n=33$) & Pasca ($n=35$) & Pra ($n=33$) & Pasca ($n=35$) \\
 \hline
-\multicolumn{3}{c}{Pagi} \\
-\hline
-09:40 & 22,2 & 72,7 \\
-10:40 & 22,6 & 72,7 \\
-11:10 & 22,6 & 72,7 \\
-\hline
-\multicolumn{3}{c}{Siang} \\
-\hline
-12:10 & 23,0 & 74,5 \\
-12:40 & 23,4 & 71,8 \\
-13:10 & 23,9 & 72,7 \\
-13:40 & 23,9 & 71,8 \\
-\hline
-\multicolumn{3}{c}{Sore} \\
-\hline
-14:10 & 23,9 & 70,8 \\
-15:10 & 23,9 & 71,8 \\
-16:10 & 23,9 & 71,8 \\
-17:10 & 23,9 & 73,6 \\
-\hline
-\multicolumn{3}{c}{Malam} \\
-\hline
-17:40 & 23,9 & 72,7 \\
-18:40 & 23,9 & 73,6 \\
-20:10 & 23,0 & 76,4 \\
-22:10 & 22,6 & 75,5 \\
+MAE & 3,84 & 0,63 & 14,18 & 1,56 \\
+R$^2$ (RSQ) & 0,958 & 0,828 & 0,977 & 0,964 \\
+Korelasi ($R$) & 0,979 & 0,910 & 0,988 & 0,982 \\
+Bias (HTC-1 $-$ DHT11) & $-$3,84 & +0,25 & +14,18 & +0,59 \\
+Bias (\%) & $-$13,27\% & +0,97\% & +27,26\% & +0,94\% \\
+Error maksimum & 4,80 & 1,40 & 18,00 & 4,83 \\
+Kemiringan ($a$) & 0,923 & 0,769 & 0,926 & 0,836 \\
+Intersep ($b$) & $-$1,618 & 6,270 & 18,052 & 10,767 \\
 \hline
 \end{tabular}
+
+\vspace{0.25em}
+\parbox{0.95\linewidth}{\footnotesize Keterangan: nilai dicocokkan dengan lembar perhitungan Google Sheets; $x =$ DHT11, $y =$ HTC-1. Tabel memakai konvensi tanda HTC-1$-$DHT11 (berlawanan dengan teks yang memakai DHT11$-$HTC-1). Satuan bias adalah $^\circ$C untuk suhu dan poin persentase untuk kelembapan; Bias (\%) dihitung dari Bias dibagi rata-rata DHT11 dikali 100. R$^2$ adalah nilai RSQ (kuadrat korelasi Pearson), bukan ukuran akurasi; metrik akurasi utama adalah MAE. Model pra-kalibrasi yang diterapkan: $T_{\text{kalibrasi}} = 0{,}923T - 1{,}618$ dan $RH_{\text{kalibrasi}} = 0{,}926RH + 18{,}052$. Garis pasca-kalibrasi ($y = 0{,}769x + 6{,}270$; $y = 0{,}836x + 10{,}767$) adalah regresi diagnostik pada data validasi, bukan persamaan yang diterapkan.}
 \end{table}

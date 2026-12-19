@@ -1,0 +1,128 @@
+% Gambar 34 -- Efektivitas kalibrasi sensor DHT11 (PGFPlots native)
+% Label: fig:35 (legacy file gambar35.png)
+% Data: resources/plots/data/kalibrasi_metrik.csv (dihitung dari Sheet snapshot
+% a7ca6b83... oleh extract_pgfplots.py; n=33 pra, n=35 pasca).
+% Preamble yang dibutuhkan (main.tex):
+%   \usepackage{tikz}
+%   \usepackage{pgfplots}
+%   \pgfplotsset{compat=1.18}
+%   \usepgfplotslibrary{groupplots,statistics,fillbetween}
+%   \usepackage{pgfplotstable}
+% Font: \sffamily (Arial/Helvetica fallback diatur di config/tikz-flowchart.tex)
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \definecolor{pre}{HTML}{AAB2BB}%
+    \definecolor{post}{HTML}{2E9E6B}%
+    \definecolor{hot}{HTML}{D9534F}%
+    \definecolor{warm}{HTML}{E0A63C}%
+    \pgfplotsset{
+      every axis/.append style={
+        width=3.21cm,
+        height=4.35cm,
+        scale only axis=true,
+        font=\sffamily\fontsize{7}{8.5}\selectfont,
+        tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+        label style={font=\sffamily\fontsize{7.5}{9}\selectfont},
+        title style={font=\sffamily\fontsize{8}{9.5}\selectfont\bfseries, yshift=-2pt, align=center},
+        legend style={
+          font=\sffamily\fontsize{7}{8}\selectfont,
+          draw=black!25, fill=white, fill opacity=0.92, text opacity=1,
+          inner sep=1.8pt, row sep=1pt, column sep=3pt,
+          at={(0.5,0.985)}, anchor=north
+        },
+        ybar=0pt, bar width=9pt,
+        ymajorgrids=true, grid style={black!12, line width=0.35pt},
+        axis line style={black!55, line width=0.45pt},
+        tick style={black!55, line width=0.45pt},
+        xtick pos=bottom, ytick pos=left,
+        xtick align=outside, ytick align=outside,
+        major tick length=2pt,
+        xmin=0.35, xmax=2.65,
+        xtick={1,2},
+        xticklabels={Suhu,RH},
+        x tick label style={yshift=-0.5pt},
+      }
+    }%
+    \begin{groupplot}[
+      group style={group size=3 by 1, horizontal sep=1.55cm},
+    ]
+      % ---------------- (a) MAE ----------------
+      \nextgroupplot[
+        ymin=0, ymax=21.8,
+        ytick={0,5,10,15,20},
+        yticklabel style={/pgf/number format/use comma},
+        ylabel={MAE (\textdegree C atau \%)},
+        title={(a) MAE\\ pra vs pasca},
+        legend columns=2,
+      ]
+        \addplot[ybar, bar width=9pt, fill=pre, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(0.79,3.836364) (1.79,14.181818)};
+        \addlegendentry{Pra}
+        \addplot[ybar, bar width=9pt, fill=post, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(1.21,0.634514) (2.21,1.557486)};
+        \addlegendentry{Pasca}
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:0.79,3.94) {3,836};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.21,0.74) {0,635};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.79,14.29) {14,182};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:2.21,1.66) {1,557};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:1.00,5.45) {\textminus 83,5\%};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:2.00,16.35) {\textminus 89,0\%};
+
+      % ---------------- (b) R^2 (korelasi) ----------------
+      \nextgroupplot[
+        ymin=0, ymax=1.62,
+        ytick={0,0.25,0.5,0.75,1},
+        yticklabel style={/pgf/number format/use comma},
+        ylabel={R\textsuperscript{2} (korelasi)},
+        title={(b) R\textsuperscript{2} (korelasi)\\ pra vs pasca},
+        legend columns=2,
+      ]
+        \addplot[ybar, bar width=9pt, fill=pre, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(0.79,0.958163568) (1.79,0.9766750576)};
+        \addlegendentry{Pra}
+        \addplot[ybar, bar width=9pt, fill=post, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(1.21,0.8278649069) (2.21,0.9643345107)};
+        \addlegendentry{Pasca}
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:0.73,0.972) {0,958};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.27,0.842) {0,828};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.69,0.990) {0,977};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:2.31,0.978) {0,964};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:1.00,1.16) {\textminus 13,6\%};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:2.00,1.09) {\textminus 1,3\%};
+
+      % ---------------- (c) Absolute bias ----------------
+      \nextgroupplot[
+        ymin=0, ymax=21.8,
+        ytick={0,5,10,15,20},
+        yticklabel style={/pgf/number format/use comma},
+        ylabel={$|$bias$|$ (\textdegree C atau \%)},
+        title={(c) Bias absolut\\ pra vs pasca},
+        legend columns=2,
+      ]
+        \addplot[ybar, bar width=9pt, fill=pre, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(0.79,3.836364) (1.79,14.181818)};
+        \addlegendentry{Pra}
+        \addplot[ybar, bar width=9pt, fill=post, draw=black!45, line width=0.35pt, area legend]
+          coordinates {(1.21,0.252629) (2.21,0.586057)};
+        \addlegendentry{Pasca}
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:0.79,3.94) {3,836};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.21,0.36) {0,253};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:1.79,14.29) {14,182};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont] at (axis cs:2.21,0.69) {0,586};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:1.00,5.45) {\textminus 93,4\%};
+        \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont\bfseries, text=hot!85!black]
+          at (axis cs:2.00,16.35) {\textminus 95,9\%};
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Efektivitas kalibrasi sensor DHT11}
+  \label{fig:35}
+
+  \vspace{0.35em}
+  \parbox{0.94\linewidth}{\footnotesize Catatan: MAE adalah metrik akurasi utama; R\textsuperscript{2} mengikuti RSQ Sheet (kuadrat korelasi Pearson), bukan ukuran akurasi. Bias absolut = $|$rata-rata selisih DHT11 $-$ HTC-1$|$. $n=33$ (pra-kalibrasi) dan $n=35$ (pasca-kalibrasi).}
+\end{figure}

@@ -1,0 +1,50 @@
+% Gambar 15 -- Flowchart sistem pemantauan (TikZ native)
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm and 0.9cm]
+    % Inisialisasi sistem
+    \node[startstop] (mulai) {Mulai};
+    \node[process, below=of mulai] (wifi) {Hubungkan ke\\jaringan Wi-Fi};
+    \node[decision, below=of wifi] (terhubung) {Terhubung?};
+    \node[process, right=0.9cm of terhubung] (gagal) {Tampilkan kegagalan\\muat ulang ESP32};
+    \node[process, below=1.35cm of terhubung] (inisialisasi) {Inisialisasi Blynk,\\PZEM-004T, DHT11};
+
+    % Akuisisi data dan pemrosesan
+    \node[io, below=1.35cm of inisialisasi] (baca) {Baca PZEM-004T\\dan DHT11};
+    \node[subproc, below=of baca] (fuzzy) {Klasifikasikan\\Fuzzy Mamdani};
+
+    % Output dan komunikasi
+    \node[io, below=1.35cm of fuzzy] (lcd) {Tampilkan data\\di LCD};
+    \node[io, below=of lcd] (kirim) {Kirim data\\ke Blynk};
+
+    % Kotak tahap
+    \begin{scope}[on background layer]
+      \node[groupbox, fit=(mulai)(wifi)(terhubung)(gagal)(inisialisasi)] (g1) {};
+      \node[groupbox, fit=(baca)(fuzzy)] (g2) {};
+      \node[groupbox, fit=(lcd)(kirim)] (g3) {};
+    \end{scope}
+    \node[grouplabel, anchor=south west] at ([yshift=2pt]g1.north east) {Inisialisasi Sistem};
+    \node[grouplabel, anchor=south west] at ([yshift=2pt]g2.north east) {Akuisisi Data dan Pemrosesan};
+    \node[grouplabel, anchor=south west] at ([yshift=2pt]g3.north east) {Output dan Komunikasi};
+
+    % Alur utama
+    \draw[arrow] (mulai) -- (wifi);
+    \draw[arrow] (wifi) -- (terhubung);
+    \draw[arrow] (terhubung.east) -- node[edgeLabel, above] {Tidak} (gagal.west);
+    \draw[arrow] (terhubung.south) -- node[edgeLabel, right=2pt] {Ya} (inisialisasi.north);
+    \draw[arrow] (gagal.north) |- node[edgeLabel, pos=0.72, above] {Muat ulang} (mulai.east);
+
+    \draw[arrow] (inisialisasi) -- (baca);
+    \draw[arrow] (baca) -- (fuzzy);
+    \draw[arrow] (fuzzy) -- (lcd);
+    \draw[arrow] (lcd) -- (kirim);
+
+    % Siklus pembacaan setiap tiga detik
+    \draw[arrow] (kirim.west) -- ++(-1.0cm,0) coordinate (loop-r)
+      -- node[edgeLabel, midway, rotate=90, fill=white] {Setiap 3 detik}
+         (loop-r |- baca.west) coordinate (loop-l)
+      -- (baca.west);
+  \end{tikzpicture}
+  \caption{Flowchart sistem}
+  \label{fig:15}
+\end{figure}

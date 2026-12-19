@@ -1,0 +1,94 @@
+% Gambar 14 -- Blok diagram sistem (TikZ native, grayscale)
+% Preamble: tikz + shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc
+% (dimuat di src/main.tex; style grup memakai konfigurasi global flowchart)
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    font=\sffamily,
+    bdblock/.style={
+      draw=black, line width=0.8pt, rectangle,
+      minimum width=3.0cm, minimum height=0.95cm, text width=2.7cm,
+      align=center, font=\sffamily\small, inner sep=4pt,
+      fill=white, text=black
+    },
+    bdstage/.style={
+      draw=black, line width=0.8pt, rectangle,
+      minimum width=2.0cm, minimum height=0.65cm,
+      align=center, font=\sffamily\small\bfseries, inner sep=3pt,
+      fill=white, text=black
+    },
+    bdgroup/.style={
+      draw=black!55, dashed, dash pattern=on 4pt off 3pt,
+      line width=0.7pt, rounded corners=4pt,
+      fill=none
+    },
+    bdarrow/.style={
+      -{Stealth[length=2.3mm, width=1.6mm]},
+      line width=0.75pt, draw=black
+    },
+    bdline/.style={line width=0.75pt, draw=black},
+    bdgroupall/.style={bdgroup, draw=magenta!90!black, line width=0.85pt},
+    bdgroupkirim/.style={bdgroup, draw=green!55!black, line width=0.85pt},
+    bdgroupamati/.style={bdgroup, draw=blue!80!black, line width=0.85pt},
+    bdlabel/.style={grouplabel, anchor=center, fill=white, inner sep=2pt,
+      font=\sffamily\footnotesize\bfseries},
+    bdlabelall/.style={bdlabel, text=magenta!80!black},
+    bdlabelkirim/.style={bdlabel, text=green!45!black},
+    bdlabelamati/.style={bdlabel, text=blue!75!black},
+    bdlegend/.style={anchor=west, font=\sffamily\scriptsize, inner sep=1pt,
+      text=black},
+    bdswatch/.style={draw=black, line width=0.4pt, minimum width=0.40cm,
+      minimum height=0.22cm, inner sep=0pt}
+  ]
+
+    % Tahap konseptual, dipertahankan dari diagram asli
+    \node[bdstage] (stageInput) at (-4.3,5.00) {INPUT};
+    \node[bdstage] (stageProses) at (0.2,5.00) {PROSES};
+    \node[bdstage] (stageOutput) at (4.3,5.00) {OUTPUT};
+    \draw[bdarrow] (stageInput.east) -- (stageProses.west);
+    \draw[bdarrow] (stageProses.east) -- (stageOutput.west);
+
+    % Sistem Pengiriman Data: sensor -> ESP32
+    \node[bdblock] (pzem) at (-4.3,2.25) {Sensor\\PZEM-004T};
+    \node[bdblock] (dht) at (-4.3,0.75) {Sensor\\DHT11};
+    \node[bdblock] (espKirim) at (0.2,1.50) {ESP32\\Devkit};
+
+    \draw[bdarrow] (pzem.east) -- (-2.10,2.25) |- ([yshift=0.22cm]espKirim.west);
+    \draw[bdarrow] (dht.east) -- (-2.10,0.75) |- ([yshift=-0.22cm]espKirim.west);
+
+    % Sistem Pengamatan Sensor: ESP32 -> Blynk dan LCD
+    \node[bdblock] (espAmati) at (0.2,-2.55) {ESP32\\Devkit};
+    \node[bdblock] (blynk) at (4.3,-1.75) {Aplikasi\\Blynk};
+    \node[bdblock] (lcd) at (4.3,-3.35) {LCD\\16x2};
+
+    \draw[bdline] (espAmati.east) -- (2.25,-2.55);
+    \draw[bdarrow] (2.25,-2.55) |- (blynk.west);
+    \draw[bdarrow] (2.25,-2.55) |- (lcd.west);
+
+    % Kotak pembatas kategori
+    \begin{scope}[on background layer]
+      \node[bdgroupall, fit=(pzem)(dht)(espKirim)(espAmati)(blynk)(lcd),
+            inner xsep=10pt, inner ysep=26pt] (groupAll) {};
+      \node[bdgroupkirim, fit=(pzem)(dht)(espKirim),
+            inner xsep=10pt, inner ysep=12pt] (groupKirim) {};
+      \node[bdgroupamati, fit=(espAmati)(blynk)(lcd),
+            inner xsep=10pt, inner ysep=12pt] (groupAmati) {};
+    \end{scope}
+
+    % Label kelompok menempel pada garis atas kotak
+    \node[bdlabelkirim] at (groupKirim.north) {Sistem Pengiriman Data};
+    \node[bdlabelamati] at (groupAmati.north) {Sistem Pengamatan Sensor};
+    \node[bdlabelall] at (groupAll.north) {Sistem Keseluruhan};
+
+    % Legenda kode warna batas sistem
+    \node[bdswatch, fill=magenta!90!black] at (-5.85,-5.55) {};
+    \node[bdlegend] at (-5.55,-5.55) {Sistem Keseluruhan};
+    \node[bdswatch, fill=green!55!black] at (-2.40,-5.55) {};
+    \node[bdlegend] at (-2.10,-5.55) {Sistem Pengiriman Data};
+    \node[bdswatch, fill=blue!80!black] at (1.60,-5.55) {};
+    \node[bdlegend] at (1.90,-5.55) {Sistem Pengamatan Sensor};
+
+  \end{tikzpicture}
+  \caption{Blok diagram}
+  \label{fig:14}
+\end{figure}

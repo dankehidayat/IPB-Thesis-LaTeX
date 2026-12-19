@@ -1,0 +1,174 @@
+% Gambar 33 -- Distribusi dan karakteristik data energi listrik (PGFPlots native)
+% Label: fig:34 (legacy file gambar34.png)
+% Subset beban aktif: P > 5 W dan V > 0 V, n = 803 (dari jendela 10.250 baris).
+% Status: NORMAL 470 (58,53%), BOROS 290 (36,11%), EKONOMIS 43 (5,36%),
+% STANDBY 0. Data: resources/plots/data/energi_aktif_*.csv dan
+% energi_aktif_boxplot.csv (dihitung dari Sheet snapshot a7ca6b83...).
+% Preamble: tikz, pgfplots (compat=1.18), libraries groupplots,statistics,fillbetween,
+% pgfplotstable.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \definecolor{ekonomis}{HTML}{2E9E6B}%
+    \definecolor{normal}{HTML}{3B82C4}%
+    \definecolor{boros}{HTML}{D9534F}%
+    \definecolor{hot}{HTML}{D9534F}%
+    \pgfplotsset{
+      every axis/.append style={
+        scale only axis=true,
+        font=\sffamily\fontsize{7}{8.5}\selectfont,
+        tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+        label style={font=\sffamily\fontsize{7.5}{9}\selectfont},
+        title style={font=\sffamily\fontsize{8}{9.5}\selectfont\bfseries, align=center, yshift=-2pt},
+        legend style={
+          font=\sffamily\fontsize{7}{8}\selectfont,
+          draw=black!25, fill=white, fill opacity=0.93, text opacity=1,
+          inner sep=1.4pt, row sep=0.4pt, column sep=2.4pt,
+          at={(0.5,0.985)}, anchor=north
+        },
+        legend cell align=left,
+        ymajorgrids=true, xmajorgrids=true,
+        grid style={black!11, line width=0.35pt},
+        axis line style={black!55, line width=0.45pt},
+        tick style={black!55, line width=0.45pt},
+        xtick pos=bottom, ytick pos=left,
+        xtick align=outside, ytick align=outside,
+        major tick length=2pt,
+      }
+    }%
+    % ---------------- (a) Distribusi kategori ----------------
+    \begin{axis}[
+      name=panelA,
+      at={(0,0)}, anchor=north west,
+      width=4.28cm, height=4.55cm,
+      xmin=0.32, xmax=3.68, ymin=0, ymax=650,
+      xtick={1,2,3},
+      xticklabels={Ekonomis,Normal,Boros},
+      ytick={0,100,200,300,400,500,600},
+      ylabel={Jumlah bacaan},
+      title={(a) Kategori energi (n=803)},
+      ybar=0pt, bar width=22pt,
+      enlarge x limits=false,
+    ]
+      \addplot[ybar, bar width=22pt, fill=ekonomis, draw=ekonomis!70!black, line width=0.4pt]
+        coordinates {(1,43)};
+      \addplot[ybar, bar width=22pt, fill=normal, draw=normal!70!black, line width=0.4pt]
+        coordinates {(2,470)};
+      \addplot[ybar, bar width=22pt, fill=boros, draw=boros!70!black, line width=0.4pt]
+        coordinates {(3,290)};
+      \node[anchor=south, align=center, font=\sffamily\fontsize{7.2}{8.2}\selectfont]
+        at (axis cs:1,49) {\textbf{43}\\(5,36\%)};
+      \node[anchor=south, align=center, font=\sffamily\fontsize{7.2}{8.2}\selectfont]
+        at (axis cs:2,478) {\textbf{470}\\(58,53\%)};
+      \node[anchor=south, align=center, font=\sffamily\fontsize{7.2}{8.2}\selectfont]
+        at (axis cs:3,298) {\textbf{290}\\(36,11\%)};
+      \node[anchor=north west, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:0.44,644) {STANDBY: 0 (tidak muncul)};
+    \end{axis}
+    % ---------------- (b) Scatter daya vs faktor daya ----------------
+    \begin{axis}[
+      name=panelB,
+      at={(5.74cm,0)}, anchor=north west,
+      width=6.48cm, height=4.55cm,
+      xmin=0, xmax=150, ymin=0.30, ymax=1.05,
+      xtick={0,25,50,75,100,125,150},
+      ytick={0.4,0.5,0.6,0.7,0.8,0.9,1.0},
+      yticklabel style={/pgf/number format/use comma},
+      xlabel={Daya aktif (W)},
+      ylabel={Faktor daya (cos $\phi$)},
+      title={(b) Daya aktif vs faktor daya (n=803)},
+      legend columns=2,
+      legend style={
+        at={(0.985,0.025)}, anchor=south east,
+        font=\sffamily\fontsize{7}{8}\selectfont,
+        draw=black!25, fill=white, fill opacity=0.94, text opacity=1,
+        inner sep=1.4pt, row sep=0.4pt, column sep=2.4pt
+      },
+    ]
+      \addplot[only marks, mark=*, mark size=1.25pt, opacity=0.55, color=ekonomis]
+        table[col sep=comma, x=P, y=PF] {resources/plots/data/energi_aktif_ekonomis.csv};
+      \addlegendentry{Ekonomis (43)}
+      \addplot[only marks, mark=*, mark size=1.25pt, opacity=0.55, color=normal]
+        table[col sep=comma, x=P, y=PF] {resources/plots/data/energi_aktif_normal.csv};
+      \addlegendentry{Normal (470)}
+      \addplot[only marks, mark=*, mark size=1.25pt, opacity=0.55, color=boros]
+        table[col sep=comma, x=P, y=PF] {resources/plots/data/energi_aktif_boros.csv};
+      \addlegendentry{Boros (290)}
+      \addplot[black!60, dashed, line width=0.65pt] coordinates {(25,0.30) (25,1.05)};
+      \addlegendentry{25 W}
+      \addplot[black!60, dashed, line width=0.65pt] coordinates {(65,0.30) (65,1.05)};
+      \addlegendentry{65 W}
+      \addplot[hot, dashed, line width=0.8pt] coordinates {(0,0.85) (150,0.85)};
+      \addlegendentry{PF 0,85}
+      \node[anchor=north west, font=\sffamily\fontsize{7}{8}\selectfont, text=black!65]
+        at (axis cs:1.5,1.045) {1 pencilan 543,3 W (PF 1,00) di luar sumbu};
+    \end{axis}
+    % ---------------- (c) Boxplot daya per status ----------------
+    \begin{axis}[
+      name=panelC,
+      at={(6.11cm,-6.05cm)}, anchor=north,
+      width=10.40cm, height=5.00cm,
+      xmin=0, xmax=138, ymin=0.35, ymax=4.20,
+      xtick={0,20,40,60,80,100,120},
+      ytick={1,2,3},
+      yticklabels={Ekonomis,Normal,Boros},
+      xlabel={Daya aktif (W)},
+      title={(c) Sebaran daya aktif per status (n=803)},
+      grid=major,
+    ]
+      % Ekonomis: n=43, whisk 7.2-23.0, Q1 13.1, med 15.4, Q3 17.5, outlier 26.3
+      \fill[ekonomis!22] (axis cs:13.1,0.73) rectangle (axis cs:17.5,1.27);
+      \draw[ekonomis!75!black, line width=0.55pt] (axis cs:13.1,0.73) rectangle (axis cs:17.5,1.27);
+      \draw[ekonomis!75!black, line width=1.0pt] (axis cs:15.4,0.73) -- (axis cs:15.4,1.27);
+      \draw[ekonomis!75!black, line width=0.6pt] (axis cs:7.2,1) -- (axis cs:13.1,1);
+      \draw[ekonomis!75!black, line width=0.6pt] (axis cs:17.5,1) -- (axis cs:23.0,1);
+      \draw[ekonomis!75!black, line width=0.6pt] (axis cs:7.2,0.87) -- (axis cs:7.2,1.13);
+      \draw[ekonomis!75!black, line width=0.6pt] (axis cs:23.0,0.87) -- (axis cs:23.0,1.13);
+      \fill[ekonomis!80!black] (axis cs:26.3,1) circle (1.05pt);
+      % Normal: n=470, whisk 5.1-24.1, Q1 7.2, med 8.8, Q3 13.975, outliers 24.2-24.8
+      \fill[normal!22] (axis cs:7.2,1.73) rectangle (axis cs:13.975,2.27);
+      \draw[normal!75!black, line width=0.55pt] (axis cs:7.2,1.73) rectangle (axis cs:13.975,2.27);
+      \draw[normal!75!black, line width=1.0pt] (axis cs:8.8,1.73) -- (axis cs:8.8,2.27);
+      \draw[normal!75!black, line width=0.6pt] (axis cs:5.1,2) -- (axis cs:7.2,2);
+      \draw[normal!75!black, line width=0.6pt] (axis cs:13.975,2) -- (axis cs:24.1,2);
+      \draw[normal!75!black, line width=0.6pt] (axis cs:5.1,1.87) -- (axis cs:5.1,2.13);
+      \draw[normal!75!black, line width=0.6pt] (axis cs:24.1,1.87) -- (axis cs:24.1,2.13);
+      \fill[normal!80!black] (axis cs:24.2,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.3,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.3,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.3,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.5,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.7,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.8,2) circle (1.05pt);
+      \fill[normal!80!black] (axis cs:24.8,2) circle (1.05pt);
+      % Boros: n=290, whisk 25.3-98.8, Q1 32.95, med 43.7, Q3 61.65,
+      % outliers 107.9-130.3; 1 pencilan 543.3 W di luar sumbu
+      \fill[boros!22] (axis cs:32.95,2.73) rectangle (axis cs:61.65,3.27);
+      \draw[boros!75!black, line width=0.55pt] (axis cs:32.95,2.73) rectangle (axis cs:61.65,3.27);
+      \draw[boros!75!black, line width=1.0pt] (axis cs:43.7,2.73) -- (axis cs:43.7,3.27);
+      \draw[boros!75!black, line width=0.6pt] (axis cs:25.3,3) -- (axis cs:32.95,3);
+      \draw[boros!75!black, line width=0.6pt] (axis cs:61.65,3) -- (axis cs:98.8,3);
+      \draw[boros!75!black, line width=0.6pt] (axis cs:25.3,2.87) -- (axis cs:25.3,3.13);
+      \draw[boros!75!black, line width=0.6pt] (axis cs:98.8,2.87) -- (axis cs:98.8,3.13);
+      \fill[boros!80!black] (axis cs:107.9,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:109.8,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:111.6,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:116.1,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:116.7,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:119.3,3) circle (1.05pt);
+      \fill[boros!80!black] (axis cs:130.3,3) circle (1.05pt);
+      % label median di atas tiap kotak
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=ekonomis!70!black]
+        at (axis cs:15.4,1.34) {med 15,4};
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=normal!70!black]
+        at (axis cs:8.8,2.34) {med 8,8};
+      \node[anchor=south, font=\sffamily\fontsize{7}{8}\selectfont, text=boros!70!black]
+        at (axis cs:43.7,3.34) {med 43,7};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Distribusi dan karakteristik data energi listrik}
+  \label{fig:34}
+
+  \vspace{0.3em}
+  \parbox{0.95\linewidth}{\footnotesize Catatan: kotak menunjukkan Q1--Q3 dan garis tebal menunjukkan median; satu pencilan Boros 543,3 W (PF 1,00) berada di luar sumbu.}
+\end{figure}

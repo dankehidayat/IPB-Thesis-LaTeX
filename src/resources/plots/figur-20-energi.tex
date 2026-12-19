@@ -1,0 +1,221 @@
+% Gambar 20 -- Fungsi keanggotaan fuzzy modul efisiensi energi (PGFPlots native)
+% Label: fig:26 (legacy file gambar26.png)
+% Kurva adalah definisi final firmware:
+%   Tegangan      : Rendah trap(190,190,200,210), Normal trim(205,220,235),
+%                   Tinggi trap(230,235,250,250)
+%   Daya aktif (W): STANDBY trap(0,0,0.3,0.5), EKONOMIS trim(0.5,15,25),
+%                   NORMAL trim(25,45,65), BOROS trap(65,99,150,150)
+%   Faktor daya   : BURUK trap(0,0,0.5,0.6), CUKUP trim(0.55,0.70,0.85),
+%                   BAIK trap(0.8,0.9,1,1)
+%   Daya reaktif  : RENDAH trap(0,0,15,25), SEDANG trim(20,37.5,55),
+%                   TINGGI trap(45,60,150,150)
+% Preamble: tikz, pgfplots (compat=1.18), libraries groupplots,statistics,fillbetween,
+% pgfplotstable.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \definecolor{cold}{HTML}{3B82C4}%
+    \definecolor{standby}{HTML}{9AA6B2}%
+    \definecolor{ekonomis}{HTML}{2E9E6B}%
+    \definecolor{normal}{HTML}{3B82C4}%
+    \definecolor{boros}{HTML}{D9534F}%
+    \definecolor{warm}{HTML}{E0A63C}%
+    \definecolor{hot}{HTML}{D9534F}%
+    \pgfplotsset{
+      every axis/.append style={
+        width=5.52cm,
+        height=4.60cm,
+        scale only axis=true,
+        font=\sffamily\fontsize{7}{8.5}\selectfont,
+        tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+        label style={font=\sffamily\fontsize{7.5}{9}\selectfont},
+        title style={font=\sffamily\fontsize{7.8}{9.3}\selectfont\bfseries, align=center, yshift=-1.5pt},
+        legend style={
+          font=\sffamily\fontsize{7}{8}\selectfont,
+          draw=black!25, fill=white, fill opacity=0.92, text opacity=1,
+          inner sep=1.4pt, row sep=0.4pt, column sep=2.4pt,
+          at={(0.5,0.985)}, anchor=north
+        },
+        legend cell align=left,
+        ymajorgrids=true, xmajorgrids=true,
+        grid style={black!11, line width=0.35pt},
+        axis line style={black!55, line width=0.45pt},
+        tick style={black!55, line width=0.45pt},
+        xtick pos=bottom, ytick pos=left,
+        xtick align=outside, ytick align=outside,
+        major tick length=2pt,
+      }
+    }%
+    \begin{groupplot}[
+      group style={group size=2 by 2, horizontal sep=1.12cm, vertical sep=1.82cm},
+    ]
+      % ---------------- (a) Tegangan ----------------
+      \nextgroupplot[
+        xmin=190, xmax=250, ymin=0, ymax=1.56,
+        xtick={190,200,210,220,230,240,250},
+        ytick={0,0.2,0.4,0.6,0.8,1.0},
+        yticklabel style={/pgf/number format/use comma},
+        xlabel={Tegangan (V)},
+        ylabel={Derajat keanggotaan $\mu$},
+        title={(a) Fungsi keanggotaan tegangan},
+        legend columns=2,
+      ]
+        \addplot[draw=none, fill=cold!9, forget plot] coordinates {(190,0) (190,1) (200,1) (210,0)} \closedcycle;
+        \addplot[draw=none, fill=ekonomis!9, forget plot] coordinates {(205,0) (205,0) (220,1) (235,0)} \closedcycle;
+        \addplot[draw=none, fill=hot!9, forget plot] coordinates {(230,0) (230,0) (235,1) (250,1) (250,0)} \closedcycle;
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:200,0) -- (axis cs:200,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:210,0) -- (axis cs:210,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:205,0) -- (axis cs:205,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:235,0) -- (axis cs:235,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:230,0) -- (axis cs:230,1.03);
+        \draw[black!70, densely dashed, line width=0.85pt] (axis cs:220,0) -- (axis cs:220,1.03);
+        \addplot[cold, line width=1.15pt, solid] coordinates {(190,1) (200,1) (210,0)};
+        \addlegendentry{Rendah}
+        \addplot[ekonomis, line width=1.15pt, solid] coordinates {(205,0) (220,1) (235,0)};
+        \addlegendentry{Normal}
+        \addplot[hot, line width=1.15pt, solid] coordinates {(230,0) (235,1) (250,1)};
+        \addlegendentry{Tinggi}
+        \addlegendimage{black!70, densely dashed, line width=0.85pt}
+        \addlegendentry{220 V nominal}
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:200,1.03) {200};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:205,1.03) {205};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:210,1.03) {210};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:230,1.03) {230};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:235,1.03) {235};
+
+      % ---------------- (b) Daya aktif ----------------
+      \nextgroupplot[
+        xmin=0, xmax=150, ymin=0, ymax=1.56,
+        xtick={0,25,50,75,100,125,150},
+        ytick={0,0.2,0.4,0.6,0.8,1.0},
+        yticklabel style={/pgf/number format/use comma},
+        xlabel={Daya aktif (W)},
+        ylabel={Derajat keanggotaan $\mu$},
+        title={(b) Fungsi keanggotaan daya aktif},
+        legend columns=2,
+      ]
+        \addplot[draw=none, fill=standby!16, forget plot] coordinates {(0,0) (0,1) (0.3,1) (0.5,0)} \closedcycle;
+        \addplot[draw=none, fill=ekonomis!9, forget plot] coordinates {(0.5,0) (0.5,0) (15,1) (25,0)} \closedcycle;
+        \addplot[draw=none, fill=normal!9, forget plot] coordinates {(25,0) (25,0) (45,1) (65,0)} \closedcycle;
+        \addplot[draw=none, fill=boros!9, forget plot] coordinates {(65,0) (65,0) (99,1) (150,1) (150,0)} \closedcycle;
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.5,0) -- (axis cs:0.5,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:15,0) -- (axis cs:15,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:25,0) -- (axis cs:25,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:45,0) -- (axis cs:45,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:65,0) -- (axis cs:65,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:99,0) -- (axis cs:99,1.03);
+        \addplot[standby, line width=1.35pt, solid] coordinates {(0,1) (0.3,1) (0.5,0)};
+        \addlegendentry{STANDBY}
+        \addplot[ekonomis, line width=1.15pt, solid] coordinates {(0.5,0) (15,1) (25,0)};
+        \addlegendentry{EKONOMIS}
+        \addplot[normal, line width=1.15pt, solid] coordinates {(25,0) (45,1) (65,0)};
+        \addlegendentry{NORMAL}
+        \addplot[boros, line width=1.25pt, solid] coordinates {(65,0) (99,1) (150,1)};
+        \addlegendentry{BOROS}
+        \node[anchor=south, rotate=90, xshift=2.6pt, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:0.5,1.03) {0,5};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:15,1.03) {15};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:25,1.03) {25};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:45,1.03) {45};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:65,1.03) {65};
+        \node[anchor=south, rotate=90, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.8pt]
+          at (axis cs:99,1.03) {99};
+
+      % ---------------- (c) Faktor daya ----------------
+      \nextgroupplot[
+        xmin=0, xmax=1, ymin=0, ymax=1.56,
+        xtick={0,0.2,0.4,0.6,0.8,1},
+        xticklabel style={/pgf/number format/use comma},
+        ytick={0,0.2,0.4,0.6,0.8,1.0},
+        yticklabel style={/pgf/number format/use comma},
+        xlabel={Faktor daya (cos $\phi$)},
+        ylabel={Derajat keanggotaan $\mu$},
+        title={(c) Fungsi keanggotaan faktor daya},
+        legend columns=3,
+      ]
+        \addplot[draw=none, fill=hot!9, forget plot] coordinates {(0,0) (0,1) (0.5,1) (0.6,0)} \closedcycle;
+        \addplot[draw=none, fill=warm!9, forget plot] coordinates {(0.55,0) (0.55,0) (0.70,1) (0.85,0)} \closedcycle;
+        \addplot[draw=none, fill=ekonomis!9, forget plot] coordinates {(0.8,0) (0.8,0) (0.9,1) (1,1) (1,0)} \closedcycle;
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.5,0) -- (axis cs:0.5,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.6,0) -- (axis cs:0.6,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.55,0) -- (axis cs:0.55,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.7,0) -- (axis cs:0.7,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.8,0) -- (axis cs:0.8,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:0.9,0) -- (axis cs:0.9,1.03);
+        \draw[hot!80!black, dashed, line width=0.95pt] (axis cs:0.85,0) -- (axis cs:0.85,1.03);
+        \addplot[hot, line width=1.15pt, solid] coordinates {(0,1) (0.5,1) (0.6,0)};
+        \addlegendentry{BURUK}
+        \addplot[warm, line width=1.15pt, solid] coordinates {(0.55,0) (0.70,1) (0.85,0)};
+        \addlegendentry{CUKUP}
+        \addplot[ekonomis, line width=1.15pt, solid] coordinates {(0.8,0) (0.9,1) (1,1)};
+        \addlegendentry{BAIK}
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.50,1.035) {0,50};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.55,1.120) {0,55};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.60,1.205) {0,60};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.70,1.035) {0,70};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.80,1.035) {0,80};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont\bfseries, text=hot!85!black, inner sep=0.6pt]
+          at (axis cs:0.85,1.120) {0,85};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:0.90,1.205) {0,90};
+
+      % ---------------- (d) Daya reaktif ----------------
+      \nextgroupplot[
+        xmin=0, xmax=150, ymin=0, ymax=1.56,
+        xtick={0,25,50,75,100,125,150},
+        ytick={0,0.2,0.4,0.6,0.8,1.0},
+        yticklabel style={/pgf/number format/use comma},
+        xlabel={Daya reaktif (VAR)},
+        ylabel={Derajat keanggotaan $\mu$},
+        title={(d) Fungsi keanggotaan daya reaktif},
+        legend columns=3,
+      ]
+        \addplot[draw=none, fill=ekonomis!9, forget plot] coordinates {(0,0) (0,1) (15,1) (25,0)} \closedcycle;
+        \addplot[draw=none, fill=normal!9, forget plot] coordinates {(20,0) (20,0) (37.5,1) (55,0)} \closedcycle;
+        \addplot[draw=none, fill=boros!9, forget plot] coordinates {(45,0) (45,0) (60,1) (150,1) (150,0)} \closedcycle;
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:15,0) -- (axis cs:15,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:25,0) -- (axis cs:25,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:20,0) -- (axis cs:20,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:37.5,0) -- (axis cs:37.5,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:55,0) -- (axis cs:55,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:45,0) -- (axis cs:45,1.03);
+        \draw[black!50, dashed, line width=0.45pt] (axis cs:60,0) -- (axis cs:60,1.03);
+        \addplot[ekonomis, line width=1.15pt, solid] coordinates {(0,1) (15,1) (25,0)};
+        \addlegendentry{RENDAH}
+        \addplot[normal, line width=1.15pt, solid] coordinates {(20,0) (37.5,1) (55,0)};
+        \addlegendentry{SEDANG}
+        \addplot[boros, line width=1.25pt, solid] coordinates {(45,0) (60,1) (150,1)};
+        \addlegendentry{TINGGI}
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:15,1.035) {15};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:20,1.120) {20};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:25,1.205) {25};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:37.5,1.120) {37,5};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:55,1.205) {55};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:45,1.035) {45};
+        \node[anchor=south, font=\sffamily\fontsize{7}{7.5}\selectfont, text=black!70, inner sep=0.6pt]
+          at (axis cs:60,1.035) {60};
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Fungsi keanggotaan \textit{fuzzy} modul efisiensi energi}
+  \label{fig:26}
+\end{figure}

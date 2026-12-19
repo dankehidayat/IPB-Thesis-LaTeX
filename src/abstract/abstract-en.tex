@@ -1,19 +1,30 @@
-% Abstract -- disalin satu per satu dari docx revisi.
+% Abstract -- disusun mengikuti enam komponen abstrak.
 \begin{otherlanguage}{english}
 \noindent
 DANKE HIDAYAT. Implementation of Mamdani Fuzzy Logic for Real-Time Monitoring
 of Electric Energy and Room Temperature Based on IoT. Supervised by
 RIDWAN SISKANDAR
 
-Electricity is essential for modern sectors such as housing, transportation,
-communication, and industry. Indonesia, with the largest population in Southeast
-Asia, is experiencing an increasing demand for electricity due to economic
-growth, urbanization, and industrialization. High consumption leads to energy
-waste, especially in offices, due to inadequate monitoring. An IoT-based system
-provides real-time energy data to identify wastage patterns and optimize usage.
-This research uses Mamdani fuzzy logic to improve the accuracy of sensor data
-analysis, which supports energy efficiency decisions. Fuzzy logic processes
-complex data through rule-based methods, offering precise monitoring of
-electricity and room temperature, helping organizations reduce energy waste and
-improve conservation efforts.
+Rising electricity consumption of office equipment requires monitoring that not
+only records energy use but also relates it to room thermal comfort. Existing
+monitoring systems generally present aggregate data and do not integrate both
+aspects, making energy waste difficult to identify promptly. This study aimed to
+design and implement an Internet of Things (IoT)-based electricity and room
+temperature monitoring system using ESP32, PZEM-004T, DHT11, and the Blynk
+application, with Mamdani fuzzy logic to classify energy consumption status and
+thermal comfort. The study used a prototype development approach with
+quantitative descriptive analysis. Data were collected through literature review
+and observation at a single socket and analyzed using descriptive statistics,
+MAE, bias, Pearson correlation, and numerical equivalence tests. Calibration of
+DHT11 against HTC-1 (33 pre-calibration points and 35 validation points) reduced
+temperature MAE from 3.84 to 0.63 $^\circ$C and humidity MAE from 14.18\% to
+1.56\%. The thermal fuzzy module used 8 rules and 5 categories, whereas the energy
+module used 15 rules and 4 statuses (Standby $<$ 0.5 W, Economical 0.5--25 W,
+Normal 25--65 W, Wasteful $\geq$ 65 W). The Colab and firmware implementations
+showed a centroid difference $<$ $10^{-6}$ across 15 test vectors per module.
+PZEM-004T validation was reference-based because no clamp wattmeter was
+available, so its readings were used as a relative indicator. Thus, the system
+provides integrated monitoring and data-driven classification. All five thermal
+classes were observed in the field data, although validation against occupant
+judgements and generalisation to other locations are still required.
 \end{otherlanguage}

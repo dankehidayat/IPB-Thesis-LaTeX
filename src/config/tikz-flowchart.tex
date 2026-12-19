@@ -1,0 +1,78 @@
+% =============================================================================
+% tikz-flowchart.tex -- Gaya diagram alur native TikZ untuk laporan
+%
+% Semua diagram memakai palet hitam-putih (aman cetak), tanpa bayangan,
+% garis ortogonal, dan font sans-serif agar konsisten dengan diagram asli.
+% =============================================================================
+
+% Font sans-serif untuk isi diagram (tidak mengubah font isi laporan).
+\IfFontExistsTF{Arial}{%
+  \setsansfont{Arial}[Ligatures=TeX]%
+}{%
+  \IfFontExistsTF{Helvetica}{%
+    \setsansfont{Helvetica}[Ligatures=TeX]%
+  }{%
+    \IfFontExistsTF{Liberation Sans}{%
+      \setsansfont{Liberation Sans}[Ligatures=TeX]%
+    }{%
+      \IfFontExistsTF{TeX Gyre Heros}{%
+        \setsansfont{TeX Gyre Heros}[Ligatures=TeX]%
+      }{%
+        \setsansfont{Latin Modern Sans}[Ligatures=TeX]%
+      }%
+    }%
+  }%
+}
+
+% Gaya bersama. Dimensi dikunci agar ukuran node konsisten antardiagram.
+\tikzset{
+  base/.style = {
+    draw=black, line width=0.8pt, align=center, font=\sffamily\small,
+    inner sep=5pt, fill=white, text=black
+  },
+  startstop/.style = {
+    base, rectangle, rounded corners=10pt,
+    minimum width=3.4cm, minimum height=0.85cm,
+    fill=black!85, text=white, font=\sffamily\small\bfseries
+  },
+  process/.style = {
+    base, rectangle, minimum width=4.35cm, minimum height=1.25cm,
+    text width=4.0cm
+  },
+  decision/.style = {
+    base, diamond, aspect=2.1, minimum width=3.4cm,
+    inner sep=2pt, text width=2.2cm, fill=black!6
+  },
+  io/.style = {
+    base, trapezium, trapezium left angle=75, trapezium right angle=105,
+    trapezium stretches=true, minimum width=4.35cm, minimum height=1.25cm,
+    text width=3.9cm, fill=black!4
+  },
+  subproc/.style = {
+    base, rectangle, double, double distance=1.5pt,
+    minimum width=4.35cm, minimum height=1.25cm, text width=3.9cm
+  },
+  storage/.style = {
+    base, cylinder, shape border rotate=90, aspect=0.22,
+    minimum width=3.2cm, minimum height=1.1cm, text width=2.6cm,
+    fill=black!8
+  },
+  connector/.style = {
+    base, circle, minimum size=0.7cm, inner sep=1pt
+  },
+  groupbox/.style = {
+    draw=black!50, dashed, line width=0.6pt, rounded corners=4pt,
+    fill=black!2, inner xsep=8pt, inner ysep=8pt
+  },
+  grouplabel/.style = {
+    font=\sffamily\footnotesize\bfseries, text=black!75,
+    anchor=south west, inner sep=2pt, align=left
+  },
+  arrow/.style = {
+    -{Stealth[length=2.3mm, width=1.6mm]}, line width=0.75pt, draw=black
+  },
+  asyncarrow/.style = {arrow, dashed},
+  edgeLabel/.style = {
+    font=\sffamily\scriptsize, fill=white, inner sep=1.5pt
+  }
+}

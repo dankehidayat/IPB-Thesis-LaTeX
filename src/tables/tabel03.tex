@@ -1,20 +1,21 @@
 \begin{table}[htbp]
 \centering
-\small
-\caption{Keterangan alat komponen}
+\footnotesize
+\caption{Fungsi dan deskripsi komponen alat}
 \label{tab:03}
-\begin{tabular}{cp{12cm}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{5.6cm}}
 \hline
-No. & Keterangan \\
+No. & Komponen & Fungsi & Deskripsi \\
 \hline
-1 & Terminal eksternal \\
-2 & DHT11 \\
-3 & ESP32 DevKit V1 \\
-4 & LCD I2C 16x2 \\
-5 & PZCT-02 \\
-6 & Steker \\
-7 & Papan ekspansi ESP32 \\
-8 & PZEM-004T \\
+1 & Terminal eksternal & Menghubungkan beban AC & Terminal sekrup untuk menyambungkan steker beban ke rangkaian pengukuran. \\
+2 & DHT11 & Mengukur suhu dan kelembapan & Sensor digital satu kabel; masukan modul fuzzy kenyamanan termal. \\
+3 & ESP32 DevKit V1 & Mengolah data dan mengendalikan sistem & Mikrokontroler Wi-Fi/Bluetooth; menjalankan logika fuzzy, LCD, dan komunikasi Blynk. \\
+4 & LCD I2C 16x2 & Menampilkan data dan status & Layar karakter 16$\times$2 dengan antarmuka I2C (GPIO22 SDA, GPIO21 SCL). \\
+5 & Steker & Menghubungkan ke sumber listrik & Konektor AC untuk menyuplai beban dan rangkaian pengukuran. \\
+6 & Papan ekspansi ESP32 & Mempermudah distribusi koneksi & Menyediakan pin I/O dan jalur daya untuk sensor serta LCD. \\
+7 & PZEM-004T & Mengukur parameter listrik AC & Sensor tegangan, arus, daya aktif, energi (kWh), frekuensi, dan faktor daya; dilengkapi klem CT. \\
 \hline
 \end{tabular}
 \end{table}
