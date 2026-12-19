@@ -14,7 +14,7 @@ restrukturisasi Bab III–IV.
 | 6 | gambar06.png | PZCT-02 |
 | 7 | gambar07.png | LCD I2C 16x2 |
 | 8 | gambar08.png | Fritzing |
-| 9 | gambar09.png | SketchUp Pro |
+| 9 | gambar09.png | OpenSCAD |
 | 10 | gambar10.png | Arduino IDE |
 | 11 | gambar11.png | Google Colab |
 | 12 | gambar12.png | Google Sheets |
@@ -41,6 +41,8 @@ restrukturisasi Bab III–IV.
 | 33 | `plots/figur-33-distribusi-energi.tex` (PGFPlots) | Distribusi dan karakteristik data energi listrik |
 | 34 | `plots/figur-34-efektivitas-kalibrasi.tex` (PGFPlots) | Efektivitas kalibrasi sensor DHT11 |
 | 35 | `plots/figur-35-distribusi-pascakalibrasi.tex` (PGFPlots) | Distribusi suhu dan kelembapan pasca-kalibrasi |
+| 36 | `plots/figur-36-permukaan-termal.tex` (PGFPlots) | Permukaan kendali modul kenyamanan termal |
+| 37 | `plots/figur-37-permukaan-energi.tex` (PGFPlots) | Peta keputusan modul efisiensi energi |
 
 Catatan: `gambar27.png` dihapus karena duplikat visual Gambar 19. Gambar 19, 20,
 33, 34, dan 35 kini berupa grafik PGFPlots native (`src/resources/plots/`) dengan
@@ -52,8 +54,15 @@ tetap memakai seluruh 10.250 baris.
 Gambar 13 (prosedur kerja) dan Gambar 15 (flowchart sistem) berupa diagram TikZ
 native di `src/resources/diagrams/`; `gambar13.png` dan `gambar15.png` dihapus.
 Gambar 17 dan 18 memakai `gambar28.png`/`gambar29.png` (kini bercaption
-"Desain casing tampak depan"/"tampak belakang"), sedangkan `gambar30.png` adalah
-prototipe pada Bab IV.
+"Desain casing tampak depan"/"tampak belakang"); keduanya merupakan render
+OpenSCAD dari model parametrik `src/resources/openscad/casing.scad` (dimensi
+luar 183 x 115 x 62 mm). Gambar 17 menampilkan LCD 16x2 menyala dengan teks
+boot `EcoOffice`/`By Danke Hidayat`; Gambar 18 menampilkan papan ekspansi dan
+ESP32 yang terpasang horizontal bertumpuk melalui header dengan port USB-C dan
+DC jack menghadap keluar melalui bukaan servis 47 x 23 mm. `gambar30.png`
+adalah prototipe pada Bab IV.
+Gambar 36 dan 37 adalah permukaan kendali FIS PGFPlots native; datanya dihasilkan
+oleh `src/resources/plots/data/extract_fis_surfaces.py` dari model notebook.
 
 - Blok diagram (Gambar 14) kini memakai TikZ native `src/resources/diagrams/blok-diagram.tex` dengan gaya yang sama seperti flowchart dan tetap mempertahankan tiga kelompok isi asli: `Sistem Keseluruhan`, `Sistem Pengiriman Data`, dan `Sistem Pengamatan Sensor`. Isi tidak ditambah Catu Daya atau Apps Script. Berkas `gambar14.png` tidak lagi dipakai.
 

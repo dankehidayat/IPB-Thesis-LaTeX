@@ -234,3 +234,15 @@ Keluaran \textit{fuzzy} tidak hanya menggambarkan suhu, tetapi juga memberikan a
 \input{resources/plots/figur-35-distribusi-pascakalibrasi}
 
 Visualisasi distribusi nilai suhu dan kelembapan pasca-kalibrasi pada seluruh titik pengukuran ditunjukkan pada Gambar~\ref{fig:36}. Dari 10.250 titik data, suhu terkoreksi berada pada rentang 20,995--29,118~$^\circ$C dengan rata-rata 24,741~$^\circ$C, sedangkan kelembapan relatif berada pada rentang 45,647--88,428\% dengan rata-rata 68,063\%. Sebaran kelas kenyamanan termal didominasi oleh \textit{Comfortable} (4.220 titik; 41,17\%), diikuti \textit{Cool} (3.083; 30,08\%), \textit{Cold} (1.658; 16,18\%), \textit{Warm} (1.282; 12,51\%), dan \textit{Hot} (7; 0,07\%). Dengan demikian, data lapangan tidak seluruhnya berada pada kondisi dingin dan lembap; sebagian besar titik berada pada rentang suhu dan kelembapan yang moderat.
+
+\section{Visualisasi Permukaan Kendali Logika \textit{Fuzzy}}
+
+Visualisasi permukaan kendali tiga dimensi dilakukan untuk melihat perilaku sistem inferensi \textit{fuzzy} secara menyeluruh pada ruang masukan, tidak hanya pada titik-titik pengujian. Pendekatan ini mengikuti tampilan \textit{surface viewer} pada perangkat lunak logika \textit{fuzzy} seperti MATLAB, tetapi dibangun langsung dari model Python yang digunakan pada penelitian ini. Permukaan modul kenyamanan termal ditunjukkan pada Gambar~\ref{fig:fis-termal}, sedangkan peta keputusan modul efisiensi energi ditunjukkan pada Gambar~\ref{fig:fis-energi}.
+
+\input{resources/plots/figur-36-permukaan-termal}
+
+Gambar~\ref{fig:fis-termal} memperlihatkan bahwa skor kenyamanan meningkat dari kelas \textit{Cold} menuju \textit{Hot} seiring kenaikan suhu. Pada rentang suhu nyaman, kelembapan relatif menggeser skor ke arah lebih dingin ketika udara kering dan ke arah lebih hangat ketika udara lembap. Grid evaluasi permukaan menggunakan suhu 20--35~$^\circ$C dan RH 32,5--87,5\%. Batas visualisasi ini dipilih karena pada RH tepat 30\% dan 90\% di sekitar suhu 26--26,5~$^\circ$C tidak ada aturan yang aktif sehingga implementasi model mengembalikan skor 0; pembatasan tersebut hanya berlaku pada grid visualisasi dan tidak mengubah aturan maupun data pengujian.
+
+\input{resources/plots/figur-37-permukaan-energi}
+
+Gambar~\ref{fig:fis-energi} menunjukkan bahwa modul efisiensi energi menghasilkan keputusan kategorikal, sehingga permukaannya berupa bidang datar bertingkat, bukan skor \textit{centroid}. Pada tegangan nominal 220 V, beban dengan daya aktif 65 W atau lebih selalu diklasifikasikan Boros, sedangkan beban antara 25 W dan 65 W dengan faktor daya di bawah 0,85 juga diklasifikasikan Boros. Beban sangat rendah hingga 0,5 W berada pada status \textit{Standby}, dan pada rentang daya rendah lainnya tampak pita transisi aturan antara Normal dan Ekonomis. Dengan demikian, kedua permukaan tersebut konsisten dengan aturan dan hasil pengujian yang telah dibahas sebelumnya.

@@ -1,0 +1,143 @@
+\begin{figure}[H]
+\centering
+
+% (a) Tampak belakang casing
+\begin{tikzpicture}[x=0.049cm,y=0.049cm,every node/.style={font=\scriptsize,inner sep=1.1pt}]
+  \draw[line width=0.5pt,rounded corners=0.196cm] (0,0) rectangle (183,62);
+  \draw[thin] (0,58) -- (183,58);
+  % Bukaan DHT11 (kiri pada tampak belakang)
+  \draw[line width=0.45pt,rounded corners=0.0392cm] (51,25) rectangle (68,39);
+  % Bukaan bulat kabel dan collar grommet
+  \draw[line width=0.45pt] (96.5,32) circle[radius=0.441cm];
+  \draw[dashed,thin] (96.5,32) circle[radius=0.588cm];
+  % Bukaan servis papan ekspansi ESP32
+  \draw[line width=0.5pt,rounded corners=0.0588cm,fill=gray!9]
+    (116.75,13.5) rectangle (163.75,36.5);
+  % Port USB Type-C dan DC jack menghadap keluar pada bukaan
+  \draw[thin,rounded corners=0.0799cm,fill=white]
+    (121.63,18.05) rectangle (130.57,21.31);
+  \draw[very thin,fill=black!55,rounded corners=0.061cm]
+    (122.2,18.7) rectangle (130.0,20.65);
+  \draw[thin] (154.3,22.4) circle[radius=0.2254cm];
+  \draw[very thin,fill=black!60] (154.3,22.4) circle[radius=0.1372cm];
+  \draw[very thin,fill=white] (154.3,22.4) circle[radius=0.049cm];
+
+  % Dimensi horizontal total
+  \draw[thin] (0,62) -- (0,89);
+  \draw[thin] (183,62) -- (183,89);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,83) -- (183,83)
+    node[midway,above] {183};
+
+  % Rantai posisi bukaan belakang
+  \draw[thin] (0,0) -- (0,-16);
+  \draw[thin] (51,25) -- (51,-16);
+  \draw[thin] (68,39) -- (68,-16);
+  \draw[thin] (116.75,13.5) -- (116.75,-16);
+  \draw[thin] (163.75,36.5) -- (163.75,-16);
+  \draw[thin] (183,0) -- (183,-16);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,-10) -- (51,-10)
+    node[midway,below] {51};
+  \draw[<->,>=Stealth,line width=0.25pt] (51,-10) -- (68,-10)
+    node[midway,below] {17};
+  \draw[<->,>=Stealth,line width=0.25pt] (68,-10) -- (116.75,-10)
+    node[midway,below] {48,75};
+  \draw[<->,>=Stealth,line width=0.25pt] (116.75,-10) -- (163.75,-10)
+    node[midway,below] {47};
+  \draw[<->,>=Stealth,line width=0.25pt] (163.75,-10) -- (183,-10)
+    node[midway,below] {19,25};
+
+  % Dimensi vertikal total dan tinggi bukaan servis
+  \draw[thin] (0,0) -- (-16,0);
+  \draw[thin] (0,62) -- (-16,62);
+  \draw[<->,>=Stealth,line width=0.25pt] (-11,0) -- (-11,62)
+    node[midway,left] {62};
+  \draw[thin] (163.75,13.5) -- (198,13.5);
+  \draw[thin] (163.75,36.5) -- (198,36.5);
+  \draw[thin] (183,62) -- (198,62);
+  \draw[<->,>=Stealth,line width=0.25pt] (192,0) -- (192,13.5)
+    node[midway,right] {13,5};
+  \draw[<->,>=Stealth,line width=0.25pt] (192,13.5) -- (192,36.5)
+    node[midway,right] {23};
+  \draw[<->,>=Stealth,line width=0.25pt] (192,36.5) -- (192,62)
+    node[midway,right] {25,5};
+\end{tikzpicture}
+
+\vspace{0.15em}
+{\footnotesize (a) Tampak belakang casing. DHT11 17 $\times$ 14 mm; grommet kabel
+$\varnothing$24/$\varnothing$18 mm pusat $x=96,5$ mm; bukaan servis 47 $\times$ 23 mm
+berpusat pada $x=140,25$; $z=25$ mm.}
+
+\vspace{0.55em}
+
+% (b) Detail bukaan servis dan posisi port
+\begin{tikzpicture}[x=0.082cm,y=0.082cm,every node/.style={font=\scriptsize,inner sep=1.0pt}]
+  % Bukaan servis 47 x 23 mm
+  \draw[line width=0.65pt,rounded corners=0.0984cm,fill=gray!8]
+    (0,0) rectangle (47,23);
+
+  % Garis pusat USB Type-C (9,35; 6,18)
+  \draw[dashed,very thin] (9.35,-3.5) -- (9.35,27);
+  \draw[dashed,very thin] (3.0,6.18) -- (15.7,6.18);
+  % USB Type-C 8,94 x 3,26 mm, R1,63
+  \draw[line width=0.55pt,rounded corners=0.1337cm,fill=white]
+    (4.88,4.55) rectangle (13.82,7.81);
+  \draw[thin,rounded corners=0.1006cm,fill=black!60]
+    (5.35,5.05) rectangle (13.35,7.31);
+  \draw[thin,fill=gray!45] (7.35,5.88) rectangle (11.35,6.48);
+  \node[fill=white,circle,draw,thin,inner sep=0.4pt,font=\tiny] at (16.4,8.8) {A};
+
+  % Garis pusat DC jack (37,55; 8,90)
+  \draw[dashed,very thin] (37.55,2.5) -- (37.55,16.0);
+  \draw[dashed,very thin] (30.2,8.90) -- (45.4,8.90);
+  % DC jack: collar Ø9,2; bore Ø5,6; pin Ø2,0
+  \draw[line width=0.55pt,fill=white] (37.55,8.90) circle[radius=0.3772cm];
+  \draw[thin,fill=black!65] (37.55,8.90) circle[radius=0.2296cm];
+  \draw[thin,fill=gray!65] (37.55,8.90) circle[radius=0.082cm];
+  \node[fill=white,circle,draw,thin,inner sep=0.4pt,font=\tiny] at (43.4,10.7) {B};
+
+  % Dimensi lebar bukaan
+  \draw[thin] (0,0) -- (0,-10);
+  \draw[thin] (47,0) -- (47,-10);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,-8) -- (47,-8)
+    node[midway,below] {47};
+
+  % Rantai posisi horizontal pusat port
+  \draw[thin] (9.35,4.55) -- (9.35,-4);
+  \draw[thin] (37.55,4.7) -- (37.55,-4);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,-2.5) -- (9.35,-2.5)
+    node[midway,above] {9,35};
+  \draw[<->,>=Stealth,line width=0.25pt] (9.35,-2.5) -- (37.55,-2.5)
+    node[midway,above] {28,20};
+  \draw[<->,>=Stealth,line width=0.25pt] (37.55,-2.5) -- (47,-2.5)
+    node[midway,above] {9,45};
+
+  % Dimensi tinggi bukaan
+  \draw[thin] (0,0) -- (-10,0);
+  \draw[thin] (0,23) -- (-10,23);
+  \draw[<->,>=Stealth,line width=0.25pt] (-7,0) -- (-7,23)
+    node[midway,left] {23};
+
+  % Posisi vertikal pusat port (ordinat dari tepi bawah bukaan)
+  \draw[thin] (37.55,8.90) -- (53,8.90);
+  \draw[thin] (47,23) -- (53,23);
+  \draw[<->,>=Stealth,line width=0.25pt] (51,8.90) -- (51,23)
+    node[pos=0.5,right] {14,10};
+  \draw[thin] (-0.2,6.18) -- (-9,6.18);
+  \draw[<->,>=Stealth,line width=0.25pt] (-5.5,0) -- (-5.5,6.18)
+    node[midway,left] {6,18};
+\end{tikzpicture}
+
+\par\vspace{-0.1em}
+{\footnotesize (b) Detail bukaan servis 47 $\times$ 23 mm (tampak luar). A: USB
+Type-C, cangkang 8,94 $\times$ 3,26 mm (R1,63), pusat (9,35; 6,18). B: DC jack,
+collar $\varnothing$9,2 mm, bore $\varnothing$5,6 mm, pin tengah $\varnothing$2,0 mm,
+pusat (37,55; 8,90). Koordinat $(x;z)$ dalam mm dari sudut kiri bawah bukaan.}
+
+\vspace{0.3em}
+\parbox{0.95\linewidth}{\footnotesize \textbf{Gambar L.2} Gambar teknik tampak
+belakang casing dan detail bukaan servis 47 $\times$ 23 mm. Papan pembawa
+dipasang horizontal pada $z=16,4$--$18,0$ mm; header perempuan setinggi 8,0 mm;
+papan ESP32 DevKit horizontal pada $z=26,0$--$27,6$ mm (pelindung RF hingga
+$z\approx30,0$ mm). USB Type-C dan DC jack menghadap keluar melalui bukaan; semua
+ukuran dalam mm.}
+\end{figure}

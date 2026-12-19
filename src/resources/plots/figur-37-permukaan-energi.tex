@@ -1,0 +1,84 @@
+% Gambar 37 -- Peta keputusan FIS modul efisiensi energi (PGFPlots native)
+% Data: resources/plots/data/energi_surface.csv (lihat extract_fis_surfaces.py;
+% model identik dengan ecooffice_fuzzy_analysis.ipynb sel 5, 9, 52).
+% Tegangan nominal 220 V; Z = indeks status 0 STANDBY, 1 EKONOMIS,
+% 2 NORMAL, 3 BOROS.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \pgfplotsset{
+      colormap/energy/.style={
+        colormap={energy}{
+          rgb(0pt)=(0.55,0.58,0.62);
+          rgb(0.16pt)=(0.55,0.58,0.62);
+          rgb(0.18pt)=(0.23,0.62,0.44);
+          rgb(0.49pt)=(0.23,0.62,0.44);
+          rgb(0.51pt)=(0.20,0.46,0.73);
+          rgb(0.82pt)=(0.20,0.46,0.73);
+          rgb(0.84pt)=(0.82,0.32,0.28);
+          rgb(1pt)=(0.82,0.32,0.28);
+        }
+      }
+    }%
+    \begin{axis}[
+      at={(0,0)},
+      width=10.7cm,
+      height=7.8cm,
+      scale only axis=false,
+      view={-55}{45},
+      z post scale=0.6,
+      font=\sffamily\fontsize{7.5}{9}\selectfont,
+      tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+      label style={font=\sffamily\fontsize{8}{9.5}\selectfont},
+      title style={font=\sffamily\fontsize{9}{10.5}\selectfont\bfseries},
+      colormap/energy,
+      colorbar,
+      colorbar style={
+        width=0.24cm,
+        height=5.6cm,
+        font=\sffamily\fontsize{6.7}{7.8}\selectfont,
+        ytick={0,1,2,3},
+        yticklabels={STANDBY,EKONOMIS,NORMAL,BOROS},
+        title={Status},
+        title style={font=\sffamily\fontsize{7.5}{8.5}\selectfont},
+      },
+      point meta min=0,
+      point meta max=3,
+      xmin=0, xmax=110,
+      ymin=0.3, ymax=1.0,
+      zmin=0, zmax=3,
+      xtick={0,25,50,75,100},
+      ytick={0.3,0.5,0.7,0.85,1.0},
+      ztick={0,1,2,3},
+      zticklabels={STANDBY,EKONOMIS,NORMAL,BOROS},
+      zticklabel style={font=\sffamily\fontsize{6.3}{7.4}\selectfont},
+      xlabel={Daya aktif (W)},
+      ylabel={Faktor daya},
+      zlabel={Status energi},
+      xlabel style={yshift=1pt},
+      ylabel style={yshift=1pt},
+      zlabel style={yshift=1pt},
+      major tick length=2pt,
+      tick style={black!55, line width=0.4pt},
+      axis line style={black!55, line width=0.45pt},
+      grid=major,
+      grid style={black!12, line width=0.3pt},
+      title={Peta keputusan modul efisiensi energi ($V=220$ V)},
+    ]
+      \addplot3[
+        surf,
+        shader=faceted,
+        faceted color=black!22,
+        line width=0.15pt,
+        mesh/rows=43,
+        mesh/cols=23,
+        point meta=z,
+] table[col sep=comma, x=P, y=PF, z=Z] {resources/plots/data/energi_surface.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Peta keputusan modul efisiensi energi}
+  \label{fig:fis-energi}
+
+  \vspace{0.25em}
+  \parbox{0.94\linewidth}{\footnotesize Catatan: peta merupakan keluaran aturan fuzzy modul energi pada tegangan nominal 220 V. Nilai Z adalah indeks status kategorikal (0 = \textit{Standby}, 1 = Ekonomis, 2 = Normal, 3 = Boros), bukan skor \textit{centroid}; bidang datar menunjukkan transisi status pada ambang daya 0,5 W, 25 W, 65 W, dan 99 W serta ambang faktor daya 0,85.}
+\end{figure}

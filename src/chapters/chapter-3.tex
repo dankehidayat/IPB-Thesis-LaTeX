@@ -174,11 +174,23 @@ dan belakang casing digunakan untuk jalur kabel daya dan komunikasi antarmodul.
   \includegraphics[width=11.68cm]{gambar29}
   \caption{Desain casing tampak belakang}
   \label{fig:29}
+
+  \vspace{0.3em}
+  \parbox{0.92\linewidth}{\footnotesize Keterangan: tampak belakang casing; bukaan persegi kecil untuk DHT11 dengan plastik biru menghadap keluar, bukaan bulat untuk dua kabel (terminal dan suplai langsung), serta bukaan servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 horizontal dengan port USB Type-C dan DC jack menghadap keluar.}
 \end{figure}
 
 Rancangan tersebut menjadi acuan pembuatan prototipe yang dibahas pada Bab IV.
 Dimensi casing disesuaikan dengan kebutuhan ruang komponen, akses kabel, dan
 kemudahan perawatan melalui penutup yang dapat dibuka.
+
+Model casing tersebut dibuat secara parametrik menggunakan OpenSCAD dengan
+dimensi luar 18,3 $\times$ 11,5 $\times$ 6,2 cm. Bukaan belakang casing
+disediakan untuk sensor DHT11 yang menghadap keluar, dua kabel (terminal dan
+suplai langsung), serta bukaan servis papan ekspansi ESP32. Papan pembawa dan
+ESP32 DevKit dipasang horizontal secara bertumpuk melalui header, dengan port
+USB Type-C dan DC jack menghadap keluar melalui bukaan servis belakang.
+Dimensi rinci casing dan tata letak bukaan tersebut disajikan pada
+Lampiran~\ref{app:gamtek} (Gambar Teknik).
 
 \subsection{Perancangan Software}
 
@@ -186,7 +198,7 @@ Perangkat lunak pada ESP32 dikembangkan menggunakan Arduino IDE. Program mengint
 penerapan persamaan kalibrasi, pengolahan logika \textit{fuzzy}, penampilan data
 pada LCD, serta pengiriman data ke Blynk. Pencatatan ke
 Google Sheets dilakukan oleh Apps Script. Rincian kode program
-yang digunakan pada tahap implementasi diuraikan pada Bab IV dan Lampiran 1.
+yang digunakan pada tahap implementasi diuraikan pada Bab IV dan Lampiran~\ref{app:kode-arduino}.
 
 \section{Perancangan \textit{Fuzzy}}
 \label{sec:perancangan-fuzzy}

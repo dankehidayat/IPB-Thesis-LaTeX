@@ -1,0 +1,128 @@
+\begin{figure}[H]
+\centering
+
+% (a) Tampak depan
+\begin{tikzpicture}[x=0.049cm,y=0.049cm,every node/.style={font=\scriptsize,inner sep=1.1pt}]
+  \draw[line width=0.5pt,rounded corners=0.196cm] (0,0) rectangle (183,62);
+  \draw[thin] (0,58) -- (183,58);
+  \draw[line width=0.45pt,rounded corners=0.1225cm] (27,16) rectangle (98,46);
+  \draw[line width=0.4pt,rounded corners=0.0588cm,fill=blue!8] (32,21) rectangle (93,41);
+
+  % Dimensi horizontal total dan rantai posisi LCD
+  \draw[thin] (0,62) -- (0,90);
+  \draw[thin] (183,62) -- (183,90);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,84) -- (183,84)
+    node[midway,above] {183};
+  \draw[thin] (0,0) -- (0,-15);
+  \draw[thin] (27,16) -- (27,-15);
+  \draw[thin] (98,46) -- (98,-15);
+  \draw[thin] (183,0) -- (183,-15);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,-9) -- (27,-9)
+    node[midway,below] {27};
+  \draw[<->,>=Stealth,line width=0.25pt] (27,-9) -- (98,-9)
+    node[midway,below] {71};
+  \draw[<->,>=Stealth,line width=0.25pt] (98,-9) -- (183,-9)
+    node[midway,below] {85};
+
+  % Dimensi vertikal total dan rantai posisi LCD
+  \draw[thin] (0,0) -- (-16,0);
+  \draw[thin] (0,16) -- (-16,16);
+  \draw[thin] (0,46) -- (-16,46);
+  \draw[thin] (0,62) -- (-16,62);
+  \draw[<->,>=Stealth,line width=0.25pt] (-11,0) -- (-11,16)
+    node[midway,left] {16};
+  \draw[<->,>=Stealth,line width=0.25pt] (-11,16) -- (-11,46)
+    node[midway,left] {30};
+  \draw[<->,>=Stealth,line width=0.25pt] (-11,46) -- (-11,62)
+    node[midway,left] {16};
+  \draw[thin] (183,0) -- (198,0);
+  \draw[thin] (183,62) -- (198,62);
+  \draw[<->,>=Stealth,line width=0.25pt] (192,0) -- (192,62)
+    node[midway,right] {62};
+\end{tikzpicture}
+\par\vspace{-0.15em}
+{\footnotesize (a) Tampak depan: casing 183 $\times$ 62 mm; bezel LCD 71 $\times$ 30 mm
+(R2,5); jendela LCD 61 $\times$ 20 mm (R1,2); posisi kiri 27 mm dan bawah 16 mm.}
+
+\vspace{0.55em}
+
+% (b) Tampak samping
+\begin{tikzpicture}[x=0.049cm,y=0.049cm,every node/.style={font=\scriptsize,inner sep=1.1pt}]
+  \draw[line width=0.5pt,rounded corners=0.196cm] (0,0) rectangle (115,62);
+  \draw[dashed,thin] (2.5,2.5) rectangle (112.5,58);
+  \draw[thin] (0,58) -- (115,58);
+  \draw[line width=0.45pt] (-3,16) rectangle (0,46);
+
+  % Dimensi kedalaman dan tinggi
+  \draw[thin] (0,62) -- (0,84);
+  \draw[thin] (115,62) -- (115,84);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,78) -- (115,78)
+    node[midway,above] {115};
+  \draw[thin] (0,0) -- (-20,0);
+  \draw[thin] (0,62) -- (-20,62);
+  \draw[<->,>=Stealth,line width=0.25pt] (-15,0) -- (-15,62)
+    node[midway,left] {62};
+  % Tonjolan bezel depan
+  \draw[<->,>=Stealth,line width=0.25pt] (-3,52) -- (0,52)
+    node[midway,above] {3};
+\end{tikzpicture}
+\par\vspace{-0.15em}
+{\footnotesize (b) Tampak samping: kedalaman 115 mm; dinding 2,5 mm (garis putus-putus);
+lantai 2,5 mm; tutup atas 4,0 mm; bezel menonjol 3,0 mm dari muka depan.}
+
+\vspace{0.55em}
+
+% (c) Tampak atas
+\begin{tikzpicture}[x=0.049cm,y=0.049cm,every node/.style={font=\scriptsize,inner sep=1.1pt}]
+  \draw[line width=0.5pt,rounded corners=0.196cm] (0,0) rectangle (183,115);
+  \draw[dashed,thin] (2.5,2.5) rectangle (180.5,112.5);
+  % Empat lubang sekrup tutup (atas)
+  \foreach \cx/\cy in {10/10,173/10,10/105,173/105} {
+    \draw[thin] (\cx-3,\cy) -- (\cx+3,\cy);
+    \draw[thin] (\cx,\cy-3) -- (\cx,\cy+3);
+    \draw[thin] (\cx,\cy) circle[radius=0.0784cm];
+    \draw[dashed,thin] (\cx,\cy) circle[radius=0.1568cm];
+  }
+
+  % Dimensi horizontal
+  \draw[thin] (0,115) -- (0,128);
+  \draw[thin] (183,115) -- (183,128);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,122) -- (183,122)
+    node[midway,above] {183};
+  \draw[thin] (0,0) -- (0,-15);
+  \draw[thin] (10,10) -- (10,-15);
+  \draw[thin] (173,105) -- (173,-15);
+  \draw[thin] (183,0) -- (183,-15);
+  \draw[<->,>=Stealth,line width=0.25pt] (0,-9) -- (10,-9)
+    node[midway,below] {10};
+  \draw[<->,>=Stealth,line width=0.25pt] (10,-9) -- (173,-9)
+    node[midway,below] {163};
+  \draw[<->,>=Stealth,line width=0.25pt] (173,-9) -- (183,-9)
+    node[midway,below] {10};
+
+  % Dimensi vertikal
+  \draw[thin] (0,0) -- (-15,0);
+  \draw[thin] (10,10) -- (-15,10);
+  \draw[thin] (173,105) -- (-15,105);
+  \draw[thin] (0,115) -- (-15,115);
+  \draw[<->,>=Stealth,line width=0.25pt] (-10,0) -- (-10,10)
+    node[midway,left] {10};
+  \draw[<->,>=Stealth,line width=0.25pt] (-10,10) -- (-10,105)
+    node[midway,left] {95};
+  \draw[<->,>=Stealth,line width=0.25pt] (-10,105) -- (-10,115)
+    node[midway,left] {10};
+  \draw[thin] (183,0) -- (196,0);
+  \draw[thin] (183,115) -- (196,115);
+  \draw[<->,>=Stealth,line width=0.25pt] (191,0) -- (191,115)
+    node[midway,right] {115};
+\end{tikzpicture}
+\par\vspace{-0.15em}
+{\footnotesize (c) Tampak atas: 183 $\times$ 115 mm; empat lubang sekrup tutup
+(4$\,\times\,$Ø3,2 mm, kepala Ø6,4 mm) berjarak 163 $\times$ 95 mm dengan
+\textit{offset} 10 mm dari tepi; tutup atas tebal 4,0 mm.}
+
+\vspace{0.25em}
+\parbox{0.94\linewidth}{\footnotesize \textbf{Gambar L.1} Gambar teknik casing
+EcoOffice: tampak depan, samping, dan atas. Semua ukuran dalam mm dan mengacu
+pada model parametrik \texttt{casing.scad}.}
+\end{figure}

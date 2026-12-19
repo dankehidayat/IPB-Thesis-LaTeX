@@ -1,0 +1,78 @@
+% Gambar 36 -- Permukaan kendali FIS modul kenyamanan termal (PGFPlots native)
+% Data: resources/plots/data/termal_surface.csv (lihat extract_fis_surfaces.py;
+% model identik dengan ecooffice_fuzzy_analysis.ipynb sel 5, 7, 8, 38).
+% Grid: suhu 20-35 C (31 titik) x RH 32,5-87,5% (23 titik). RH 30%/90%
+% dihindari karena tepat di batas itu sekitar 26-26,5 C tidak ada aturan aktif.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\sffamily]
+    \pgfplotsset{
+      colormap/thermal/.style={
+        colormap={thermal}{
+          rgb(0pt)=(0.18,0.34,0.64);
+          rgb(0.25pt)=(0.24,0.67,0.78);
+          rgb(0.50pt)=(0.24,0.64,0.45);
+          rgb(0.75pt)=(0.89,0.67,0.24);
+          rgb(1pt)=(0.78,0.25,0.23);
+        }
+      }
+    }%
+    \begin{axis}[
+      at={(0,0)},
+      width=11.6cm,
+      height=8.2cm,
+      scale only axis=false,
+      view={-52}{40},
+      font=\sffamily\fontsize{7.5}{9}\selectfont,
+      tick label style={font=\sffamily\fontsize{7}{8.5}\selectfont},
+      label style={font=\sffamily\fontsize{8}{9.5}\selectfont},
+      title style={font=\sffamily\fontsize{9}{10.5}\selectfont\bfseries},
+      colormap/thermal,
+      colorbar,
+      colorbar style={
+        width=0.24cm,
+        height=5.6cm,
+        font=\sffamily\fontsize{7}{8}\selectfont,
+        yticklabel style={/pgf/number format/use comma},
+        ytick={0,2,4,6,8,10},
+        title={Skor},
+        title style={font=\sffamily\fontsize{7.5}{8.5}\selectfont},
+      },
+      point meta min=0,
+      point meta max=10,
+      xmin=20, xmax=35,
+      ymin=32.5, ymax=87.5,
+      zmin=0, zmax=10,
+      xtick={20,25,30,35},
+      ytick={40,50,60,70,80},
+      ztick={0,2,4,6,8,10},
+      xlabel={Suhu ($^\circ$C)},
+      ylabel={RH (\%)},
+      zlabel={Skor kenyamanan},
+      xlabel style={yshift=1pt},
+      ylabel style={yshift=1pt},
+      zlabel style={yshift=1pt},
+      major tick length=2pt,
+      tick style={black!55, line width=0.4pt},
+      axis line style={black!55, line width=0.45pt},
+      grid=major,
+      grid style={black!12, line width=0.3pt},
+      title={Permukaan kendali modul kenyamanan termal},
+    ]
+      \addplot3[
+        surf,
+        shader=faceted,
+        faceted color=black!18,
+        line width=0.15pt,
+        mesh/rows=31,
+        mesh/cols=23,
+        point meta=z,
+] table[col sep=comma, x=T, y=RH, z=Z] {resources/plots/data/termal_surface.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Permukaan kendali modul kenyamanan termal}
+  \label{fig:fis-termal}
+
+  \vspace{0.25em}
+  \parbox{0.94\linewidth}{\footnotesize Catatan: permukaan merupakan keluaran metode Mamdani MIN--MAX--\textit{centroid} dari model pada Bab III. Sumbu Z adalah skor kenyamanan 0--10; warna mengikuti skor tersebut. Grid evaluasi menggunakan suhu 20--35~$^\circ$C dan RH 32,5--87,5\%.}
+\end{figure}

@@ -10,7 +10,10 @@
 \chapter*{LAMPIRAN}
 \addcontentsline{toc}{chapter}{LAMPIRAN}
 
+\input{backmatter/gamtek}
+
 \captionlampiran{Kode Arduino ESP32}
+\label{app:kode-arduino}
 % Template menetapkan \exhyphenpenalty=10000; ini mencegah listings memotong
 % baris panjang. Kelompok lokal di bawah mengizinkan pemotongan tanpa mengubah
 % pengaturan paragraf dokumen utama.
@@ -343,6 +346,7 @@ void loop() { // Fungsi loop dijalankan berulang
 \clearpage
 
 \captionlampiran{Kode Python Jupyter Notebook}
+\label{app:kode-python}
 % Kelompok lokal yang sama dipakai agar baris panjang tidak terpotong.
 {\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=1 \emergencystretch=0pt
 \begin{lstlisting}
