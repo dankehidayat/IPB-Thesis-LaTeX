@@ -1,0 +1,18 @@
+% Definisi metrik evaluasi kalibrasi DHT11
+\begin{equation}
+\operatorname{MAE}=\frac{1}{n}\sum_{i=1}^{n}|e_i|,
+\qquad
+\operatorname{Bias}=\frac{1}{n}\sum_{i=1}^{n}e_i,
+\qquad
+\operatorname{Bias(\%)}=\frac{\operatorname{Bias}}{\bar{x}}\times 100\%
+\label{eq:metrik-kalibrasi}
+\end{equation}
+\begin{equation}
+R=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
+        {\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^{2}\sum_{i=1}^{n}(y_i-\bar{y})^{2}}}
+\label{eq:korelasi-kalibrasi}
+\end{equation}
+\begin{equation}
+R^{2}=\left[\operatorname{CORREL}(x,y)\right]^{2}=\operatorname{RSQ}(y,x)
+\label{eq:rsq-kalibrasi}
+\end{equation}

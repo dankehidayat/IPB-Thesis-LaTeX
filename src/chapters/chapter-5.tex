@@ -26,7 +26,7 @@ metode regresi linear terhadap alat referensi HTC-1 dengan 33 titik data
 pra-kalibrasi untuk pembentukan persamaan koreksi dan 35 titik data
 pasca-kalibrasi sebagai data validasi. Kalibrasi menghasilkan penurunan MAE
 suhu dari 3,84 $^\circ$C menjadi 0,63 $^\circ$C dan MAE kelembapan dari 14,18\% menjadi
-1,56\%, dengan error maksimum pasca-kalibrasi 1,40 $^\circ$C untuk suhu dan 4,8\%
+1,56\%, dengan error maksimum pasca-kalibrasi 1,40 $^\circ$C untuk suhu dan 4,83\%
 untuk kelembapan. R$^2$ (0,96 menjadi 0,83) adalah nilai RSQ (kuadrat korelasi Pearson), bukan
 akurasi, dan menurun karena rentang terkalibrasi menyempit; MAE adalah metrik
 akurasi utama.
@@ -49,7 +49,10 @@ dikirimkan ke server untuk menjaga integritas data yang tersimpan.
 Kedua, akurasi sensor DHT11 masih dapat ditingkatkan dengan mempertimbangkan
 penggantinya menggunakan sensor kelas yang lebih tinggi seperti SHT31 atau
 SHT40 yang memiliki akurasi bawaan lebih baik, sehingga kebutuhan kalibrasi
-berkala dapat diminimalkan. Selain itu, untuk validasi sensor PZEM-004T
+berkala dapat diminimalkan. Validasi berikutnya juga sebaiknya mencatat
+pembacaan DHT11 mentah dan terkalibrasi pada titik pengukuran yang sama agar
+perbandingan sebelum dan sesudah kalibrasi dapat diuji secara berpasangan.
+Selain itu, untuk validasi sensor PZEM-004T
 disarankan pada penelitian selanjutnya untuk melakukan perbandingan pembacaan
 dengan alat ukur terstandar agar akurasi sensor energi juga dapat
 dikuantifikasi secara objektif.
