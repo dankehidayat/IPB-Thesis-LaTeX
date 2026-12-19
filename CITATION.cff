@@ -1,27 +1,27 @@
 cff-version: 1.2.0
-title: IPB Thesis LaTeX Template for Diploma IV (D4)
-message: "If you use this template, please cite it as below."
-type: software
+title: "Implementasi Logika Fuzzy Mamdani untuk Pemantauan Energi Listrik dan Suhu Ruangan Secara Real-Time Berbasis IoT"
+message: "If you use this thesis or its code, please cite it as below."
+type: thesis
 authors:
   - family-names: Hidayat
     given-names: Danke
     affiliation: "Sekolah Vokasi, IPB University"
-  - family-names: Kirana
-    given-names: Raihan Putra
 abstract: >-
-  Template LaTeX untuk Tugas Akhir Diploma IV (D4) Program Studi Teknologi
-  Rekayasa Komputer, Sekolah Vokasi IPB University. Disesuaikan dari template
-  S1 IPB Thesis LaTeX; ketentuan dan formatnya dapat berbeda dari pedoman S1.
+  Laporan proyek akhir Program Studi Teknologi Rekayasa Komputer, Sekolah
+  Vokasi IPB University, tentang implementasi logika fuzzy Mamdani untuk
+  pemantauan energi listrik dan suhu ruangan secara real-time berbasis
+  Internet of Things menggunakan ESP32, PZEM-004T, DHT11, dan Blynk.
 license: MIT
-version: 3.1.0
-date-released: 2026-12-12
+version: 2.0.0
+date-released: 2026-12-19
 repository-code: https://github.com/dankehidayat/IPB-Thesis-LaTeX
 url: https://github.com/dankehidayat/IPB-Thesis-LaTeX
 keywords:
-  - latex
-  - thesis
+  - fuzzy-mamdani
+  - internet-of-things
+  - pemantauan-energi
+  - kenyamanan-termal
+  - esp32
+  - proyek-akhir
   - ipb-university
-  - diploma-iv
-  - sekolah-vokasi
   - teknologi-rekayasa-komputer
-  - academic-writing
