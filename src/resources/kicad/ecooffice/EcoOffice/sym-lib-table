@@ -1,0 +1,10 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "DHT11_Module")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/DHT11_Module.kicad_sym")(options "")(descr "Modul DHT11 3-pin EcoOffice"))
+  (lib (name "ESP32_DevKit_V1")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/ESP32_DevKit_V1.kicad_sym")(options "")(descr "ESP32 DevKit V1 30-pin EcoOffice"))
+  (lib (name "PZEM004T")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/PZEM004T.kicad_sym")(options "")(descr "PZEM-004T-100A V3.0 EcoOffice"))
+  (lib (name "LCD1602_I2C")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/LCD1602_I2C.kicad_sym")(options "")(descr "LCD1602 I2C PCF8574 0x27 EcoOffice"))
+  (lib (name "AC_Connector_3P")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/AC_Connector_3P.kicad_sym")(options "")(descr "Konektor AC L/N/PE EcoOffice"))
+  (lib (name "USB_UART_Bridge")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/USB_UART_Bridge.kicad_sym")(options "")(descr "USB-UART bridge onboard ESP32 EcoOffice"))
+    (lib (name "USB_C_5V")(type "KiCad")(uri "${KIPRJMOD}/output/symbols/USB_C_5V.kicad_sym")(options "")(descr "Konektor USB-C 5V papan ekspansi (VBUS, GND, CC1, CC2)"))
+)

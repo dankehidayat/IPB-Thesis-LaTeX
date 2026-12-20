@@ -341,6 +341,9 @@ __MACOSX/
 .DS_Store
 .omo
 
+# Preferensi lokal KiCad (tidak diperlukan untuk membuka proyek).
+*.kicad_prl
+
 # Hasil kompilasi. PDF final diunggah ke GitHub Release, bukan ke Git.
 /main.pdf
 /tmp.pdf

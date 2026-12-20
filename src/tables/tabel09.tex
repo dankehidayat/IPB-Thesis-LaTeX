@@ -2,7 +2,7 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Perbandingan metrik kalibrasi sensor DHT11 sebelum dan sesudah kalibrasi}
+\caption{Perbandingan metrik kalibrasi DHT11}
 \label{tab:09}
 \begin{tabular}{lcccc}
 \hline
@@ -22,5 +22,5 @@ Intersep ($b$) & $-$1,62 & 6,27 & 18,05 & 10,77 \\
 \end{tabular}
 
 \vspace{0.25em}
-\parbox{0.95\linewidth}{\footnotesize Keterangan: Nilai dihitung dari 33 titik pra-kalibrasi dan 35 titik pasca-kalibrasi; $x$ = DHT11, $y$ = HTC-1. Bias memakai konvensi HTC-1$-$DHT11; satuan $^\circ$C dan poin persentase; Bias (\%) = Bias/rata-rata DHT11 $\times$ 100. R$^2$ = RSQ (kuadrat korelasi Pearson), bukan akurasi; metrik utama MAE. \textit{Error maksimum} dihitung dari seluruh baris data. Kemiringan/intersep pasca-kalibrasi adalah regresi diagnostik, bukan persamaan terapan.}
+\parbox{0.95\linewidth}{\footnotesize Keterangan: pra-kalibrasi ($n=33$, \textit{in-sample}) dan pasca-kalibrasi ($n=35$, \textit{out-of-sample}); $x$ = DHT11, $y$ = HTC-1; bias = HTC-1$-$DHT11; R$^2$ = RSQ (bukan akurasi), metrik utama MAE; kemiringan/intersep pasca-kalibrasi diagnostik, bukan persamaan terapan.}
 \end{table}

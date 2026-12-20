@@ -136,8 +136,9 @@ Skema rangkaian dan daftar komponen ditunjukkan pada Gambar~\ref{fig:16} dan
 Tabel~\ref{tab:03}. PZEM-004T dihubungkan ke ESP32 melalui
 \textit{hardware serial} pada GPIO16 (RX) dan GPIO17 (TX).
 Sensor DHT11 dihubungkan ke GPIO27, sedangkan LCD I2C
-menggunakan GPIO22 (SDA) dan GPIO21 (SCL). Komponen yang
-diperoleh secara daring dirakit dalam waktu sekitar dua minggu.
+menggunakan GPIO21 (SDA) dan GPIO22 (SCL). Rincian pemetaan pin dan
+skematik antarmuka ditunjukkan pada Lampiran~\ref{app:skematik}.
+Komponen yang diperoleh secara daring dirakit dalam waktu sekitar dua minggu.
 
 \begin{figure}[H]
   \centering
@@ -176,7 +177,7 @@ dan belakang \textit{casing} digunakan untuk jalur kabel daya dan komunikasi ant
   \label{fig:29}
 
   \vspace{0.3em}
-  \parbox{0.92\linewidth}{\footnotesize Keterangan: tampak belakang \textit{casing}; bukaan persegi kecil untuk DHT11 dengan plastik biru menghadap keluar, bukaan bulat untuk dua kabel (terminal dan suplai langsung), serta bukaan servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 horizontal dengan \textit{port} USB Type-C dan \textit{DC jack} menghadap keluar.}
+  \parbox{0.92\linewidth}{\footnotesize Keterangan: bukaan DHT11, dua kabel (terminal dan suplai), serta servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 dengan \textit{port} USB Type-C dan \textit{DC jack} menghadap keluar.}
 \end{figure}
 
 Rancangan tersebut menjadi acuan pembuatan prototipe yang dibahas pada Bab IV.
@@ -335,7 +336,7 @@ Implementasi dilakukan dengan merakit ESP32 DevKit, modul
 PZEM-004T, sensor DHT11, LCD I2C 16x2, dan
 ekstensi terminal di dalam \textit{casing}. PZEM-004T dihubungkan ke GPIO16
 (RX) dan GPIO17 (TX); DHT11 ke GPIO27; serta
-LCD I2C ke GPIO22 (SDA) dan GPIO21 (SCL).
+LCD I2C ke GPIO21 (SDA) dan GPIO22 (SCL).
 
 Program diunggah ke ESP32 melalui Arduino IDE. Program
 melakukan inisialisasi Wi-Fi, pembacaan sensor setiap 3 detik,

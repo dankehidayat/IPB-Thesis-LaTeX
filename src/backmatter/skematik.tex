@@ -1,0 +1,119 @@
+% =============================================================================
+% Lampiran 5 -- skematik antarmuka dan pemetaan pin antarmodul (KiCad)
+% =============================================================================
+
+\captionlampiran{Skema Rangkaian dan Pemetaan Pin}
+\label{app:skematik}
+
+\vspace{0.5em}
+Lampiran ini melengkapi skema rangkaian pada Gambar~\ref{fig:16} tanpa mengubah
+gambar tersebut. Skematik disusun berdasarkan pemetaan pin pada
+\textit{firmware} Arduino ESP32 (Lampiran~\ref{app:kode-arduino}) serta
+kebutuhan antarmuka setiap modul. Rangkaian dibagi menjadi dua lembar:
+Gambar~L.3 menunjukkan jalur daya dan pengukuran arus AC,
+sedangkan Gambar~L.4 menunjukkan antarmuka sinyal dan
+pemetaan pin ESP32 DevKit V1. Pemetaan lengkap setiap pin beserta arah sinyal,
+domain tegangan, dan catatannya disajikan pada Tabel~L.1.
+
+Skematik ini merupakan acuan rancangan antarmuka yang aman dan bukan hasil
+pengukuran ulang. Kontinuitas jalur pada papan ekspansi dan modul aktual perlu
+diverifikasi sebelum perakitan, terutama rel +5 V dari J1 USB-C, rel +3,3 V dari
+regulator ESP32 DevKit V1, dan konfigurasi resistor \textit{pull-up} pada modul
+LCD I2C. Nilai pengukuran aktual prototipe tetap mengikuti Tabel~\ref{tab:04}.
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+  \includegraphics[angle=-90,width=0.95\textwidth,keepaspectratio]%
+    {resources/kicad/ecooffice/EcoOffice/output/schematic.pdf}%
+}
+\par\vspace{0.45em}
+\parbox{0.96\linewidth}{\footnotesize
+\textbf{Gambar L.3} Skematik catu daya AC.}
+\par\vspace{0.25em}
+\parbox{0.96\linewidth}{\footnotesize
+\textit{Keterangan}: J1 USB-C 5 V khusus papan ekspansi; J2 mikro-USB hanya
+untuk pemrograman/\textit{debug}. F1 250 V pada L sebelum cabang, T1 PZCT-02
+mengapit L saja, dan U3 PZEM-004T-100A mengukur tegangan L--N serta arus L;
+PE menerus hanya untuk kabel 3-kawat. Nilai ukur aktual mengikuti Tabel~4.}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{%
+  \includegraphics[angle=-90,width=0.95\textwidth,keepaspectratio]%
+    {resources/kicad/ecooffice_signal/EcoOffice_Signal/output/schematic.pdf}%
+}
+\par\vspace{0.45em}
+\parbox{0.96\linewidth}{\footnotesize
+\textbf{Gambar L.4} Skematik antarmuka sinyal.}
+\par\vspace{0.25em}
+\parbox{0.96\linewidth}{\footnotesize
+\textit{Keterangan}: U1 ESP32 DevKit V1; U2 TXS0102DCT (VCCA +3,3 V, VCCB
++5 V, OE melalui R3 10~k$\Omega$) untuk sinyal PZEM-004T pada GPIO16/17.
+LCD1 I2C memakai VCC +3,3 V, SDA GPIO21, dan SCL GPIO22 dengan pull-up R5/R6
+4,7~k$\Omega$; U4 DHT11 memakai DATA GPIO27 dengan pull-up R4 4,7~k$\Omega$;
+S1 adalah tombol BOOT GPIO0. U5/J2 hanya untuk pemrograman/\textit{debug}
+USB--UART; pemetaan pin lengkap pada Tabel~L.1 dan Gambar~16 tetap menjadi
+skema asli.}
+\end{figure}
+
+\clearpage
+\input{tables/tabel-pinout}
+
+\clearpage
+\noindent\textbf{Komponen Tambahan dan Titik Uji}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=4pt]
+  \item \textbf{U1}: ESP32 DevKit V1 pada header 30-pin papan ekspansi;
+  pemetaan pin GPIO mengikuti Tabel~L.1.
+  \item \textbf{U2}: penyangga aras (\textit{level shifter}) dua-kanal
+  dua-\textit{supply} TXS0102DCT, dengan VCCA pada rel +3,3 V, VCCB pada rel
+  +5 V, pin OE terhubung ke +3,3 V melalui R3 10~k$\Omega$, dan GND bersama.
+  Alternatif: 74HCT125 dengan pembagi tegangan pada masukan PZEM TX.
+  \item \textbf{R4}: resistor \textit{pull-up} 4,7~k$\Omega$ dari jalur DATA
+  DHT11 ke +3,3 V, di samping \textit{pull-up} bawaan modul.
+  \item \textbf{R5, R6}: resistor \textit{pull-up} 4,7~k$\Omega$ ke +3,3 V
+  untuk SDA dan SCL bila modul LCD belum menyediakan \textit{pull-up} pada
+  papan. Pastikan modul tidak memiliki \textit{pull-up} ke +5 V.
+  \item \textbf{R1, R2}: resistor \textit{pull-down} 5,1~k$\Omega$ pada CC1
+  dan CC2 USB-C ke GND (Gambar~L.3).
+  \item \textbf{C1, C2}: kapasitor dekopling 100~nF; C1 pada rel +5 V dekat
+  PZEM-004T (U3) dan C2 pada rel +3,3 V dekat U1/U2 dan konektor LCD.
+  \item \textbf{T1}: klem arus PZCT-02 (1000:1; kelas 0,5; 10~$\Omega$) yang
+  mengapit penghantar L saja.
+  \item \textbf{F1}: sekring 250~V pada penghantar L sebelum titik cabang
+  pengukuran. Rating arus disesuaikan dengan beban maksimum dan kabel yang
+  digunakan.
+  \item \textbf{Titik uji}: TP\_5V, TP\_3V3, TP\_GND, TP\_GPIO16, TP\_GPIO17,
+  TP\_GPIO21, TP\_GPIO22, TP\_GPIO27 direkomendasikan pada papan (tidak
+  digambarkan sebagai simbol terpisah).
+\end{itemize}
+
+\noindent\textbf{Catatan Implementasi dan Keselamatan}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=4pt]
+  \item J1 USB-C pada papan ekspansi adalah catu utama +5 V. USB micro-B pada
+  ESP32 DevKit V1 hanya untuk pemrograman dan \textit{debug} (UART0, 115200
+  8N1); VBUS-nya tidak boleh dihubungkan bersamaan dengan J1 tanpa proteksi
+  \textit{back-feed}. Jika papan ekspansi belum memiliki resistor
+  \textit{sink} USB-C, pasang resistor 5,1~k$\Omega$ pada CC1 dan CC2 ke GND
+  (R1 dan R2 pada Gambar~L.3).
+  \item Seluruh 4 pin TTL PZEM-004T (5V, RX, TX, GND) wajib terhubung. PZEM
+  TX (U3) dihubungkan ke masukan penyangga aras 5 V (U2 B1) dan keluarannya
+  (A1) ke GPIO16 (RX2); GPIO17 (TX2) dihubungkan ke A2 dan keluarannya (B2)
+  ke RX PZEM. Jangan menghubungkan TTL 5 V langsung ke pin ESP32.
+  \item VCC LCD I2C 16$\times$2 (LCD1) dan DHT11 (U4) memakai rel +3,3 V
+  sesuai Tabel~\ref{tab:04}. SDA dan SCL langsung menuju GPIO21 dan GPIO22
+  (\textit{default} \texttt{Wire.begin()}); alamat I2C PCF8574 yang digunakan
+  adalah 0x27.
+  \item GPIO0 merupakan pin \textit{strapping} ESP32. Tombol \textit{BOOT}
+  bawaan menghubungkan GPIO0 ke GND dan berfungsi untuk reset konfigurasi
+  Wi-Fi; tombol tidak boleh ditahan rendah saat \textit{reset} atau awal
+  \textit{boot}.
+  \item Sisi AC 230 V hanya boleh diuji oleh personel berkompeten. Lepas catu
+  sebelum servis, jangan membuka sekunder CT saat konduktor berbeban, dan
+  pertahankan jarak isolasi serta selubung isolasi yang memadai.
+\end{enumerate}
