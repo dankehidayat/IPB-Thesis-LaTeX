@@ -35,11 +35,12 @@ Pencatatan data utama berlangsung dari 3 Oktober 2025 hingga 9 Maret 2026; entri
 pertama tersimpan pada 3 Oktober 2025 pukul 12.53.08. Kalibrasi DHT11
 dilakukan pada 3--16 Oktober 2025 dan pengujian akhir sistem pada Maret 2026.
 Seluruh data yang dianalisis menggunakan konfigurasi perangkat keras dan perangkat
-lunak yang sama serta dicatat otomatis melalui Google Sheets. Data
-historis Blynk pada 2 Oktober--31 Desember 2024 telah dihapus karena
-belum menerapkan kalibrasi dan kode masih berubah. Data sebelum 3 Oktober 2025
-maupun setelah 9 Maret 2026 tidak dianalisis agar konfigurasi pengukuran tetap
-konsisten.
+lunak yang sama serta dicatat otomatis melalui Google Sheets. Data historis
+Blynk pada 2 Oktober--31 Desember 2024 tidak dianalisis karena belum menerapkan
+kalibrasi dan kode masih berubah, meskipun data pada peladen Blynk tetap lengkap
+sejak awal pembuatan hingga saat ini. Yang dihapus hanya data Google Sheets
+sebelum kalibrasi DHT-11 pertama. Data sebelum 3 Oktober 2025 maupun setelah
+9 Maret 2026 tidak dianalisis agar konfigurasi pengukuran tetap konsisten.
 
 \section{Pendekatan dan Desain Penelitian}
 
@@ -66,7 +67,7 @@ Studi literatur dilakukan untuk menentukan pendekatan pemantauan, memilih
 komponen, dan menetapkan parameter klasifikasi. Penelaahan mencakup penerapan
 \textit{Internet of Things} (IoT) pada pemantauan energi dan kualitas
 daya \citep{Chen2018,Henao2019,Alavi2018}, pemanfaatan mikrokontroler dan sensor
-berbiaya rendah pada skala ruangan \citep{ElKhozondar2024,Kustija2023}, serta
+berbiaya rendah untuk pemantauan energi \citep{ElKhozondar2024}, serta
 logika \textit{fuzzy} untuk klasifikasi yang bercirikan batas kategori tidak
 tegas \citep{Ohia2024,Rodrigues2025}. Literatur mengenai karakteristik
 PZEM-004T dan DHT11 digunakan untuk merancang prosedur
@@ -104,18 +105,18 @@ mengacu pada kebutuhan fungsional yang telah ditetapkan.
 \subsection{Perancangan \textit{Hardware}}
 
 Perangkat keras disusun dari ESP32 DevKit, modul
-PZEM-004T, sensor DHT11, LCD I2C 16x2, dan
+PZEM-004T, sensor DHT11, LCD I2C 16$\times$2, dan
 ekstensi terminal. Konektivitas antarkomponen diperiksa sebelum pemrograman,
 kemudian program dikompilasi dan diunggah ke ESP32 menggunakan
 Arduino IDE.
 
 \subsection{Blok Diagram}
 
-Dalam arsitektur sistem yang dirancang, blok diagram terdiri atas beberapa komponen utama dengan fokus pada pengukuran dan pemantauan parameter kelistrikan serta ruangan. Sensor PZEM-004T dan DHT11 berperan sebagai \textit{input} utama sistem, dengan PZEM-004T berfungsi untuk mengukur parameter kelistrikan seperti arus, tegangan, daya, dan energi listrik, sementara DHT11 digunakan untuk mengukur suhu dan kelembapan ruangan. Modul ESP32 bertindak sebagai unit pengolah data sentral yang menerima dan memproses informasi dari kedua sensor tersebut.
+Gambar~\ref{fig:14} menunjukkan blok diagram arsitektur sistem yang dirancang. Diagram tersebut terdiri atas beberapa komponen utama dengan fokus pada pengukuran dan pemantauan parameter kelistrikan serta ruangan. Sensor PZEM-004T dan DHT11 berperan sebagai \textit{input} utama sistem, dengan PZEM-004T berfungsi untuk mengukur parameter kelistrikan seperti arus, tegangan, daya, dan energi listrik, sementara DHT11 digunakan untuk mengukur suhu dan kelembapan ruangan. Modul ESP32 bertindak sebagai unit pengolah data sentral yang menerima dan memproses informasi dari kedua sensor tersebut.
 
 \input{resources/diagrams/blok-diagram}
 
-Sistem ini menghasilkan dua \textit{output} utama: pertama, tampilan informasi ringkas pada LCD 16x2 yang menampilkan beberapa parameter kunci; dan kedua, aplikasi Blynk yang menyediakan antarmuka komprehensif. Melalui aplikasi Blynk, pengguna dapat mengakses informasi terperinci mencakup arus listrik, voltase, daya nyata, daya reaktif, suhu ruangan, kelembapan, dan berbagai parameter tambahan secara \textit{real-time}. Desain blok diagram ini memungkinkan pemantauan yang efisien dan akurat terhadap kondisi kelistrikan dan ruangan dengan fleksibilitas aksesibilitas melalui dua media \textit{output} yang berbeda.
+Sistem ini menghasilkan dua \textit{output} utama: pertama, tampilan informasi ringkas pada LCD 16$\times$2 yang menampilkan beberapa parameter kunci; dan kedua, aplikasi Blynk yang menyediakan antarmuka komprehensif. Melalui aplikasi Blynk, pengguna dapat mengakses informasi terperinci mencakup arus listrik, voltase, daya nyata, daya reaktif, suhu ruangan, kelembapan, dan berbagai parameter tambahan secara \textit{real-time}. Desain blok diagram ini memungkinkan pemantauan yang efisien dan akurat terhadap kondisi kelistrikan dan ruangan dengan fleksibilitas aksesibilitas melalui dua media \textit{output} yang berbeda.
 
 \subsection{\textit{Flowchart}}
 
@@ -125,7 +126,7 @@ berulang setiap tiga detik: membaca PZEM-004T dan DHT11,
 mengklasifikasikan data dengan logika \textit{fuzzy} Mamdani,
 menampilkan hasil pada LCD, lalu mengirimkannya ke Blynk.
 Pencatatan ke Google Sheets dilakukan secara terpisah oleh
-Apps Script setiap 30 menit sehingga tidak termasuk dalam siklus
+Google Apps Script setiap 30 menit (Lampiran~\ref{app:kode-apps-script}) sehingga tidak termasuk dalam siklus
 program ESP32.
 
 \input{resources/diagrams/flowchart-sistem}
@@ -154,7 +155,7 @@ Komponen yang diperoleh secara daring dirakit dalam waktu sekitar dua minggu.
 
 Perancangan \textit{casing} dilakukan agar seluruh komponen elektronik, yaitu
 ESP32 DevKit, modul PZEM-004T, sensor DHT11,
-LCD I2C 16x2, dan ekstensi terminal, dapat terpasang dengan
+LCD I2C 16$\times$2, dan ekstensi terminal, dapat terpasang dengan
 aman. Desain \textit{casing} ditunjukkan pada Gambar~\ref{fig:28} dan
 Gambar~\ref{fig:29}. \textit{Casing} dirancang tertutup tanpa lubang ventilasi agar
 komponen terlindungi dari paparan langsung.
@@ -166,7 +167,7 @@ komponen terlindungi dari paparan langsung.
   \label{fig:28}
 \end{figure}
 
-Sisi depan \textit{casing} menyediakan tempat untuk LCD I2C 16x2 agar
+Sisi depan \textit{casing} menyediakan tempat untuk LCD I2C 16$\times$2 agar
 nilai tegangan, daya, suhu, dan kelembapan dapat dibaca langsung. Sisi samping
 dan belakang \textit{casing} digunakan untuk jalur kabel daya dan komunikasi antarmodul.
 
@@ -176,8 +177,8 @@ dan belakang \textit{casing} digunakan untuk jalur kabel daya dan komunikasi ant
   \caption{Desain \textit{casing} tampak belakang}
   \label{fig:29}
 
-  \vspace{0.3em}
-  \parbox{0.92\linewidth}{\footnotesize Keterangan: bukaan DHT11, dua kabel (terminal dan suplai), serta servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 dengan \textit{port} USB Type-C dan \textit{DC jack} menghadap keluar.}
+  \vspace{0,3em}
+  \parbox{0,92\linewidth}{\footnotesize Keterangan: bukaan DHT11, dua kabel (terminal dan suplai), serta servis 47 $\times$ 23 mm untuk papan ekspansi ESP32 dengan \textit{port} USB Type-C dan \textit{DC jack} menghadap keluar.}
 \end{figure}
 
 Rancangan tersebut menjadi acuan pembuatan prototipe yang dibahas pada Bab IV.
@@ -199,7 +200,7 @@ disajikan pada Lampiran~\ref{app:kode-openscad}.
 Perangkat lunak pada ESP32 dikembangkan menggunakan Arduino IDE. Program mengintegrasikan pembacaan PZEM-004T dan DHT11,
 penerapan persamaan kalibrasi, pengolahan logika \textit{fuzzy}, penampilan data
 pada LCD, serta pengiriman data ke Blynk. Pencatatan ke
-Google Sheets dilakukan oleh Apps Script. Rincian kode program
+Google Sheets dilakukan oleh Google Apps Script (Lampiran~\ref{app:kode-apps-script}). Rincian kode program
 yang digunakan pada tahap implementasi diuraikan pada Bab IV dan Lampiran~\ref{app:kode-arduino}.
 
 \section{Perancangan \textit{Fuzzy}}
@@ -214,37 +215,42 @@ reaktif. Kedua modul dihitung terpisah dan hasilnya ditampilkan berdampingan.
 \subsection{Fuzzifikasi}
 
 Variabel suhu diklasifikasikan ke dalam lima himpunan \textit{fuzzy}, yaitu
-\textit{Cold} [20, 20, 23, 24.5]~$^\circ$C, \textit{Cool} [23, 24.5, 26]~$^\circ$C,
-\textit{Comfortable} [24, 26.5, 29]~$^\circ$C, \textit{Warm} [26, 28, 30]~$^\circ$C,
-dan \textit{Hot} [28, 29.5, 35, 35]~$^\circ$C. Kelembapan diklasifikasikan menjadi
+\textit{Cold} [20, 20, 23, 24,5]~$^\circ$C, \textit{Cool} [23, 24,5, 26]~$^\circ$C,
+\textit{Comfortable} [24, 26,5, 29]~$^\circ$C, \textit{Warm} [26, 28, 30]~$^\circ$C,
+dan \textit{Hot} [28, 29,5, 35, 35]~$^\circ$C. Kelembapan diklasifikasikan menjadi
 \textit{Dry} [30, 40, 50]\%, \textit{Comfortable} [45, 60, 75]\%, dan
-\textit{Humid} [70, 80, 90]\%. Fungsi keanggotaan modul kenyamanan termal
-ditunjukkan pada Gambar~\ref{fig:25}.
+\textit{Humid} [70, 80, 90]\%. Fungsi keanggotaan suhu ditunjukkan pada
+Gambar~\ref{fig:25}(a) dan kelembapan pada Gambar~\ref{fig:25}(b). Fungsi
+keanggotaan keluaran skor kenyamanan ditunjukkan pada Gambar~\ref{fig:25}(c),
+sedangkan sebaran skor kenyamanan terhadap suhu terkalibrasi beserta garis tren
+linear ditunjukkan pada Gambar~\ref{fig:25}(d).
 
 \input{resources/plots/figur-19-termal}
 
 Pada modul energi, tegangan dikelompokkan menjadi rendah [190, 190, 200, 210]~V,
 normal [205, 220, 235]~V, dan tinggi [230, 235, 250, 250]~V. Daya aktif
-dikelompokkan menjadi \textit{Standby} [0, 0, 0.3, 0.5]~W, Ekonomis
-[0.5, 15, 25]~W, Normal [25, 45, 65]~W, dan Boros [65, 99, 150, 150]~W
-sesuai fungsi keanggotaan pada \textit{firmware}. Faktor daya dikelompokkan menjadi buruk [0, 0, 0.5, 0.6],
-cukup [0.55, 0.7, 0.85], dan baik [0.8, 0.9, 1, 1]. Daya reaktif dikelompokkan
-menjadi rendah [0, 0, 15, 25]~VAR, sedang [20, 37.5, 55]~VAR,
-dan tinggi [45, 60, 150, 150]~VAR. Fungsi keanggotaan modul energi
-ditunjukkan pada Gambar~\ref{fig:26}.
+dikelompokkan menjadi \textit{Standby} [0, 0, 0,3, 0,5]~W, Ekonomis
+[0,5, 15, 25]~W, Normal [25, 45, 65]~W, dan Boros [65, 99, 150, 150]~W
+sesuai fungsi keanggotaan pada \textit{firmware}. Faktor daya dikelompokkan menjadi buruk [0, 0, 0,5, 0,6],
+cukup [0,55, 0,7, 0,85], dan baik [0,8, 0,9, 1, 1]. Daya reaktif dikelompokkan
+menjadi rendah [0, 0, 15, 25]~VAR, sedang [20, 37,5, 55]~VAR,
+dan tinggi [45, 60, 150, 150]~VAR. Fungsi keanggotaan modul energi ditunjukkan
+pada Gambar~\ref{fig:26}(a) untuk tegangan, Gambar~\ref{fig:26}(b) untuk daya
+aktif, Gambar~\ref{fig:26}(c) untuk faktor daya, dan Gambar~\ref{fig:26}(d)
+untuk daya reaktif.
 
 Ambang daya dipilih berdasarkan karakteristik beban ruangan dan rujukan, bukan
-hasil kalibrasi \textit{wattmeter}: 0,5~W mengacu pada standar IEC
-62301 untuk \textit{mode} siaga; 25~W mengacu pada pengisi daya Samsung S20 FE
-(15--25~W); 65~W diturunkan dari persentil ke-95 data daya (63,6~W) dan
-konsumsi MacBook Pro M1 (65--96~W); 99~W mengacu pada persentil ke-99
-(98,79~W); sedangkan 543,3~W diperlakukan sebagai pencilan.
+hasil kalibrasi \textit{wattmeter}. Batas 0,5~W mengacu pada standar IEC
+62301 untuk \textit{mode} siaga, sedangkan 25~W mengacu pada pengisi daya Samsung S20 FE
+(15--25~W). Batas 65~W diturunkan dari persentil ke-95 data daya (63,6~W) dan
+konsumsi MacBook Pro M1 (65--96~W), sedangkan 99~W mengacu pada persentil ke-99
+(98,79~W). Nilai 543,3~W diperlakukan sebagai pencilan.
 
 \input{resources/plots/figur-20-energi}
 
 Keluaran modul kenyamanan termal berupa \textit{Comfort Score} dengan himpunan
-\textit{Cold} [0, 2, 4], \textit{Cool} [2, 3.5, 5], \textit{Comfortable}
-[4, 5.5, 7], \textit{Warm} [5.5, 7, 8.5], dan \textit{Hot} [7, 8.5, 10]. Skor
+\textit{Cold} [0, 2, 4], \textit{Cool} [2, 3,5, 5], \textit{Comfortable}
+[4, 5,5, 7], \textit{Warm} [5,5, 7, 8,5], dan \textit{Hot} [7, 8,5, 10]. Skor
 $\leq$ 2,5 dipetakan menjadi \textit{Cold}; 2,5--4 menjadi \textit{Cool};
 4--6 menjadi \textit{Comfortable}; 6--7,5 menjadi \textit{Warm}; dan $>$ 7,5
 menjadi \textit{Hot}. Modul energi tidak menggunakan skor tersebut dan langsung
@@ -316,7 +322,7 @@ membentuk himpunan keluaran akhir.
 Modul kenyamanan termal menggunakan metode \textit{centroid} atau \textit{Center
 of Gravity} (CoG) untuk menghasilkan skor keluaran:
 
-\input{equations/persamaan05}
+\input{equations/persamaan01}
 
 Modul efisiensi energi menggunakan defuzzifikasi keanggotaan maksimum. Apabila
 terdapat lebih dari satu kategori dengan kekuatan aturan maksimum yang sama,
@@ -333,7 +339,7 @@ dengan data yang dikirim oleh ESP32 dan diteruskan ke Google Sheets.
 \section{Implementasi}
 
 Implementasi dilakukan dengan merakit ESP32 DevKit, modul
-PZEM-004T, sensor DHT11, LCD I2C 16x2, dan
+PZEM-004T, sensor DHT11, LCD I2C 16$\times$2, dan
 ekstensi terminal di dalam \textit{casing}. PZEM-004T dihubungkan ke GPIO16
 (RX) dan GPIO17 (TX); DHT11 ke GPIO27; serta
 LCD I2C ke GPIO21 (SDA) dan GPIO22 (SCL).
@@ -341,7 +347,7 @@ LCD I2C ke GPIO21 (SDA) dan GPIO22 (SCL).
 Program diunggah ke ESP32 melalui Arduino IDE. Program
 melakukan inisialisasi Wi-Fi, pembacaan sensor setiap 3 detik,
 penampilan nilai pada LCD, klasifikasi \textit{fuzzy}, dan pengiriman
-data ke Blynk. Apps Script mencatat data ke Google Sheets setiap 30 menit melalui virtual pin V0--V11. Konfigurasi
+data ke Blynk. Google Apps Script mencatat data ke Google Sheets setiap 30 menit melalui virtual pin V0--V11. Konfigurasi
 Blynk menggunakan templat \textit{Energy Monitor}.
 
 \section{Pengujian Kinerja}
@@ -355,7 +361,8 @@ sensor.
 
 Pengujian perangkat lunak memverifikasi inisialisasi koneksi Wi-Fi,
 pembacaan PZEM-004T dan DHT11, pengolahan logika \textit{fuzzy},
-serta pengiriman data ke Blynk dan Google Sheets.
+serta pengiriman data ke Blynk dan Google Sheets. Verifikasi dilakukan dengan
+memeriksa keluaran serial dan kesesuaian data yang tampil pada antarmuka pemantauan.
 
 \subsection{Pengujian Perangkat Keras}
 
@@ -387,9 +394,10 @@ Gambar~\ref{fig:16}.
 \subsection{Pengujian Sensor}
 
 Pengujian sensor mencakup konsistensi pembacaan PZEM-004T terhadap
-Profil beban ruangan, validasi PZEM-004T berbasis rujukan, serta
+profil beban ruangan, validasi PZEM-004T berbasis rujukan, serta
 evaluasi DHT11 terhadap HTC-1 menggunakan regresi linear,
-MAE, bias, dan korelasi Pearson.
+MAE, bias, dan korelasi Pearson. Hasil ketiga pengujian tersebut menjadi dasar
+penilaian kelayakan sensor dan persamaan kalibrasi yang digunakan pada bab hasil.
 
 \section{Batasan Penelitian}
 
@@ -397,21 +405,23 @@ Penelitian ini memiliki beberapa batasan. Pengambilan data dilakukan pada satu
 titik soket di PT Labdha Teknika Nusantara dengan profil beban
 \textit{workstation}, terutama MacBook Pro M1 (sekitar 65--96~W) dan
 Samsung S20 FE (sekitar 15--25~W), sehingga hasil belum mewakili
-konsumsi listrik multi-titik pada perkantoran secara keseluruhan. Karena tidak
+konsumsi listrik multititik pada perkantoran secara keseluruhan. Karena tidak
 tersedia \textit{clamp wattmeter}, akurasi absolut PZEM-004T tidak
 diverifikasi secara langsung; validasi dilakukan berbasis rujukan dan
 pembacaannya digunakan sebagai indikator relatif.
 
 Pada data energi, 10.250 baris yang terkumpul memuat 6.397 baris (62,41\%) dengan
 daya aktif $\leq$ 0,5~W dan 7.473 baris (72,91\%) dengan daya $\leq$ 5~W. Baris
-dengan tegangan nol pada pukul 11:10, 13:10, dan 14:10 diduga berasal dari
+dengan tegangan nol pada pukul 11.10, 13.10, dan 14.10 diduga berasal dari
 gangguan komunikasi UART; fungsi \texttt{zeroIfNan()} hanya memetakan
 nilai tidak valid menjadi nol dan tidak menghapus pembacaan beban rendah yang
 valid. Analisis beban aktif dibatasi pada 803 baris dengan daya $>$ 5~W dan
 tegangan $>$ 0~V.
 
-Data historis Blynk pada 2 Oktober--31 Desember 2024 tidak digunakan
-karena berasal dari konfigurasi sebelum kalibrasi dan telah dihapus. Label
+Data historis Blynk pada 2 Oktober--31 Desember 2024 tidak dianalisis karena
+berasal dari konfigurasi sebelum kalibrasi dan kode masih berubah, meskipun data
+pada peladen Blynk tetap lengkap sejak awal pembuatan hingga saat ini. Yang
+dihapus hanya data Google Sheets sebelum kalibrasi DHT-11 pertama. Label
 kenyamanan termal historis hanya tersedia dalam empat kelas, sehingga kelas
-\textit{Cool} pada rancangan lima kelas merupakan keputusan desain yang belum
+	extit{Cool} pada rancangan lima kelas merupakan keputusan desain yang belum
 tervalidasi terhadap data historis.

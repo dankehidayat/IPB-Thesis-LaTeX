@@ -1,0 +1,88 @@
+\captionlampiran{Kode Google Apps Script}
+\label{app:kode-apps-script}
+% Blok kode memakai kelompok lokal agar baris panjang tidak terpotong oleh
+% pengaturan hyphenation dokumen utama.
+{\hyphenpenalty=0 \exhyphenpenalty=0 \tolerance=1 \emergencystretch=0pt
+\begin{lstlisting}
+// Pencatatan otomatis data sensor EcoOffice ke Google Sheets melalui Blynk HTTP API.
+// Simpan BLYNK_TOKEN di Project Settings > Script properties dan pasang trigger time-driven logAllSensorData() tiap 30 menit.
+const BLYNK_TOKEN = PropertiesService.getScriptProperties().getProperty('BLYNK_TOKEN'); // Token dibaca dari Script properties, bukan ditulis di kode.
+if (!BLYNK_TOKEN) throw new Error('BLYNK_TOKEN belum diatur di Script properties.'); // Hentikan eksekusi bila rahasia belum tersedia.
+const BLYNK_HOST = 'http://iot.serangkota.go.id:8080'; // Host dan port Blynk yang sama dengan jalur pengiriman firmware.
+const SHEET_NAME = 'Main'; // Nama lembar tujuan tempat setiap baris data ditambahkan.
+const UPDATE_MS = 30 * 60 * 1000; // Interval trigger time-driven 30 menit dalam milidetik.
+const POWER_STANDBY_MAX = 0.5; // Daya pada atau di bawah 0,5 W diperlakukan sebagai STANDBY.
+const POWER_LOAD_GATE = 25.0; // Ambang beban minimum agar faktor daya buruk dinilai BOROS.
+const PF_BAD_LIMIT = 0.85; // Batas faktor daya buruk sesuai aturan fuzzy modul energi.
+
+function debugToken() {
+  const stored = PropertiesService.getScriptProperties().getProperty('BLYNK_TOKEN'); // Ambil nilai mentah untuk memeriksa keberadaan properti.
+  const masked = stored ? stored.slice(0, 6) + '...' : '(tidak ada)'; // Tampilkan enam karakter pertama agar token tidak terbuka penuh.
+  Logger.log('BLYNK_TOKEN di Script properties: ' + masked); // Catat status token tanpa membocorkan rahasia ke log.
+  Logger.log('BLYNK_HOST: ' + BLYNK_HOST); // Catat endpoint yang dipakai untuk diagnosis koneksi.
+}
+
+function parseBlynkValue(body) {
+  const m = String(body).match(/\[\s*"([^"]*)"\s*\]/); // Blynk legacy membungkus nilai sebagai array JSON, misalnya ["225.5"].
+  const raw = m ? m[1] : String(body).trim(); // Ambil nilai dari array atau pakai isi respons apa adanya.
+  if (raw === '') return NaN; // Payload kosong dianggap data numerik yang hilang.
+  const num = Number(raw); // Ubah teks numerik menjadi angka untuk perhitungan.
+  return isFinite(num) ? num : raw; // Kembalikan angka bila valid, atau teks status seperti COLD/WARM.
+}
+
+function blynkGet(pin) {
+  if (!BLYNK_TOKEN) throw new Error('BLYNK_TOKEN belum diatur di Script properties.'); // Cegah permintaan tanpa autentikasi.
+  const url = `${BLYNK_HOST}/${BLYNK_TOKEN}/get/${pin}`; // Susun URL HTTP API Blynk untuk virtual pin yang diminta.
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); // Tangkap respons error agar pesan diagnosis tetap informatif.
+  const code = res.getResponseCode(); // Baca status HTTP sebelum memproses isi respons.
+  const body = res.getContentText(); // Simpan isi respons untuk pesan kesalahan bila status bukan 200.
+  if (code !== 200) {
+    throw new Error(`Blynk GET gagal pin ${pin} - HTTP ${code}, body=${body}`); // Sertakan nomor pin, kode HTTP, dan isi respons untuk penelusuran.
+  }
+  return parseBlynkValue(body); // Kembalikan hasil parsing untuk dipakai sebagai nilai sensor atau status.
+}
+
+function classifyEnergy(voltage, power, pf) {
+  if (!isFinite(power) || power <= POWER_STANDBY_MAX) return 'STANDBY'; // Daya sangat rendah atau tidak valid tidak masuk aturan fuzzy.
+  const gatedPfPoor = (pf < PF_BAD_LIMIT && power >= POWER_LOAD_GATE && voltage > 0); // Faktor daya buruk hanya memicu BOROS bila beban dan tegangan cukup.
+  if (power >= 99 || gatedPfPoor) return 'WASTEFUL'; // Daya tinggi atau faktor daya buruk pada beban aktif diklasifikasikan BOROS.
+  if (power >= 25) return 'NORMAL'; // Rentang daya menengah diklasifikasikan NORMAL.
+  return 'ECONOMICAL'; // Daya aktif di bawah 25 W tanpa pelanggaran gate diklasifikasikan EKONOMIS.
+}
+
+function classifyThermal(score) {
+  if (score <= 2.5) return 'COLD'; // Skor 0-2,5 termasuk kelas termal COLD.
+  if (score <= 4.0) return 'COOL'; // Skor di atas 2,5 sampai 4,0 termasuk kelas COOL.
+  if (score <= 6.0) return 'COMFORTABLE'; // Skor di atas 4,0 sampai 6,0 termasuk kelas COMFORTABLE.
+  if (score <= 7.5) return 'WARM'; // Skor di atas 6,0 sampai 7,5 termasuk kelas WARM.
+  return 'HOT'; // Skor di atas 7,5 termasuk kelas HOT.
+}
+
+function logAllSensorData() {
+  const v = {}; // Wadah pembacaan virtual pin agar rumus di bawah terbaca.
+  for (let i = 0; i <= 11; i++) v['V' + i] = blynkGet('V' + i); // Baca V0-V11 sesuai urutan kolom yang dikirim firmware.
+  const voltage = v.V0; // Tegangan AC dalam volt.
+  const current = v.V1; // Arus AC dalam ampere.
+  const power = v.V2; // Daya aktif dalam watt.
+  const pf = v.V3; // Faktor daya (cos phi).
+  const apparent = v.V4; // Daya tampak dalam volt-ampere.
+  const energyKwh = v.V5; // Energi kumulatif dalam kilowatt-jam.
+  const freq = v.V6; // Frekuensi dalam hertz.
+  const reactive = v.V7; // Daya reaktif dalam volt-ampere reaktif.
+  const temp = v.V8; // Suhu ruangan dalam derajat Celsius.
+  const hum = v.V9; // Kelembapan relatif dalam persen.
+  const comfortScore = v.V10; // Skor kenyamanan termal 0-10 dari firmware atau Colab.
+  const energyStatus = classifyEnergy(voltage, power, pf); // Klasifikasi energi memakai gate beban minimum.
+  const tempStatus = classifyThermal(comfortScore); // Klasifikasi termal mengikuti lima kelas skor kenyamanan.
+  const currentPerKw = power > 0 ? current / (power / 1000) : 0; // Arus spesifik per kW untuk membandingkan efisiensi beban.
+  const pqScore = pf > 0 ? Math.round(pf * 100) : 0; // Skor kualitas daya berupa persentase faktor daya.
+  const voltageStability = voltage > 0 ? Math.round((1 - Math.abs(voltage - 220) / 220) * 1000) / 10 : 0; // Persentase kestabilan tegangan terhadap 220 V.
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); // Spreadsheet aktif yang terikat dengan proyek Apps Script.
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME); // Buka lembar Main atau buat bila belum ada.
+  sheet.appendRow([ // Tambahkan satu baris data; Energy Cost sudah dihapus dari skema.
+    new Date(), voltage, current, power, pf, apparent, energyKwh, freq,
+    reactive, temp, hum, tempStatus, energyStatus,
+    currentPerKw, pqScore, voltageStability
+  ]);
+}
+\end{lstlisting}}
