@@ -144,8 +144,11 @@ IPB-Thesis-LaTeX/
     │   └── abstract-id.tex
     ├── backmatter/
     │   ├── daftar-pustaka.tex
+    │   ├── gamtek.tex
+    │   ├── kode-apps-script.tex
     │   ├── lampiran.tex
-    │   └── riwayat-hidup.tex
+    │   ├── riwayat-hidup.tex
+    │   └── skematik.tex
     ├── chapters/
     │   ├── chapter-1.tex
     │   ├── chapter-2.tex
@@ -156,7 +159,8 @@ IPB-Thesis-LaTeX/
     │   ├── hyphenation-id.tex
     │   ├── indonesian.lbx
     │   ├── information.tex
-    │   └── ipb-thesis.sty
+    │   ├── ipb-thesis.sty
+    │   └── tikz-flowchart.tex
     ├── equations/
     │   ├── persamaan01.tex
     │   ├── persamaan02.tex
@@ -180,8 +184,30 @@ IPB-Thesis-LaTeX/
     │   ├── image-map.md
     │   ├── ipb-logo-hitam.png
     │   ├── ipb-logo.png
-    │   └── images/
-    │       └── gambar01.png ... gambar36.png
+    │   ├── diagrams/
+    │   │   ├── blok-diagram.tex
+    │   │   ├── flowchart-sistem.tex
+    │   │   ├── gamtek-casing-views.tex
+    │   │   ├── gamtek-rear-panel.tex
+    │   │   └── prosedur-kerja.tex
+    │   ├── images/
+    │   │   ├── gambar01.png ... gambar12.png
+    │   │   ├── gambar16.png ... gambar24.png
+    │   │   ├── gambar28.png ... gambar33.png
+    │   │   └── gambar33b.jpg
+    │   ├── kicad/
+    │   ├── openscad/
+    │   │   ├── casing.scad
+    │   │   └── README.md
+    │   └── plots/
+    │       ├── data/
+    │       ├── figur-19-termal.tex
+    │       ├── figur-20-energi.tex
+    │       ├── figur-33-distribusi-energi.tex
+    │       ├── figur-34-efektivitas-kalibrasi.tex
+    │       ├── figur-35-distribusi-pascakalibrasi.tex
+    │       ├── figur-36-permukaan-termal.tex
+    │       └── figur-37-permukaan-energi.tex
     └── tables/
         ├── tabel01.tex
         ├── tabel02.tex
@@ -191,7 +217,9 @@ IPB-Thesis-LaTeX/
         ├── tabel06.tex
         ├── tabel07.tex
         ├── tabel08.tex
-        └── tabel09.tex
+        ├── tabel09.tex
+        ├── tabel10.tex
+        └── tabel-pinout.tex
 ```
 
 `docs/` berisi dokumen Word S1 dari upstream. Dokumen tersebut **bukan** acuan
@@ -209,13 +237,18 @@ format D4; hanya disimpan sebagai referensi historis. `main.pdf`, `build/`, dan
 - **Isi bab** ada di `src/chapters/chapter-1.tex` sampai `chapter-5.tex`.
   Tambahkan bab baru dengan membuat berkas baru dan menambahkan
   `\input{chapters/chapter-N}` di `src/main.tex`.
-- **Tabel** dipisahkan di `src/tables/` dan dimasukkan dengan
-  `\input{tables/tabelNN}`.
-- **Persamaan** dipisahkan di `src/equations/` dan dimasukkan dengan
-  `\input{equations/persamaanNN}`.
-- **Gambar** disimpan di `src/resources/images/` dan dipanggil dengan nama
-  berkas tanpa ekstensi, misalnya `\includegraphics{gambar01}`. Pencarian
-  gambar diatur oleh `\graphicspath{{resources/images/}}`.
+- **Tabel**: tabel utama `src/tables/tabelNN.tex` (`tabel01`–`tabel10`) dipanggil dengan
+  `\input{tables/tabelNN}`. Tabel lampiran longtable memakai pola `tabel-<slug>.tex`
+  (`tabel-pinout.tex`). Pengaturan default tabel tersedia lewat `\ipbtablestyle`;
+  kolom rata kiri/tengah memakai tipe `L{...}`/`C{...}`.
+- **Persamaan**: `src/equations/persamaanNN.tex` (`persamaan01`–`persamaan05`, urut
+  kemunculan di naskah) dipanggil dengan `\input{equations/persamaanNN}`; label
+  memakai pola semantik `eq:<slug>`.
+- **Gambar**: disimpan di `src/resources/images/` dan dipanggil dengan nama berkas
+  tanpa ekstensi, misalnya `\includegraphics{gambar01}`. Pencarian gambar diatur
+  oleh `\graphicspath{{resources/images/}}`. Plot PGFPlots memakai pola
+  `plots/figur-NN-<slug>.tex`, diagram TikZ memakai `diagrams/<slug>.tex`, dan
+  pemetaan nomor gambar dicatat di `src/resources/image-map.md`.
 - **Lampiran** berisi kode Arduino dan notebook dalam `lstlisting`; berkas
   lampiran cukup besar, jadi edit dengan hati-hati dan build ulang untuk
   memastikan pemenggalan halaman tetap baik.
