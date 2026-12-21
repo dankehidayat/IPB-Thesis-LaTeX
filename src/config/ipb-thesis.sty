@@ -1,17 +1,13 @@
-% =============================================================================
 % ipb-thesis.sty
 %
 % Style utama Skripsi Sains, Teknik, dan Kesehatan IPB University.
 % Disesuaikan dengan Pedoman Penyajian Tugas Akhir (PPTA) IPB 2026 dan
 % templat resmi "Skripsi Sain-Tek-Kes [20260812]".
-% =============================================================================
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{ipb-thesis}[2026/10/09 v3.0 IPB PPTA 2026]
 
-% -----------------------------------------------------------------------------
-% 1. Mesin, bahasa, dan font
-% -----------------------------------------------------------------------------
+% Mesin, bahasa, dan font
 \RequirePackage{iftex}
 \ifPDFTeX
   % Fallback kompatibilitas untuk instalasi lama. Hasil paling dekat dengan
@@ -62,9 +58,7 @@
 \addto\extrasindonesian{\frenchspacing}
 \addto\extrasenglish{\frenchspacing}
 
-% -----------------------------------------------------------------------------
-% 2. Kertas, margin, spasi, dan paragraf
-% -----------------------------------------------------------------------------
+% Kertas, margin, spasi, dan paragraf
 \RequirePackage[
   a4paper,
   inner=4cm,
@@ -94,9 +88,7 @@
 \setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 
-% -----------------------------------------------------------------------------
-% 3. Header, footer, dan halaman kosong
-% -----------------------------------------------------------------------------
+% Header, footer, dan halaman kosong
 \RequirePackage{fancyhdr}
 \RequirePackage{emptypage}
 
@@ -120,9 +112,7 @@
   \renewcommand{\footrulewidth}{0pt}%
 }
 
-% -----------------------------------------------------------------------------
-% 4. Judul bab dan subbab
-% -----------------------------------------------------------------------------
+% Judul bab dan subbab
 \RequirePackage{titlesec}
 
 \titleformat{\chapter}[block]
@@ -165,15 +155,14 @@
 \renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
 \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
 
-% -----------------------------------------------------------------------------
-% 5. Caption dan penomoran ilustrasi
-% -----------------------------------------------------------------------------
+% Caption dan penomoran ilustrasi
 \RequirePackage{caption}
 \RequirePackage{chngcntr}
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
 
 \DeclareCaptionLabelFormat{ipblabel}{#1~#2}
+\DeclareCaptionLabelSeparator{ipbtwospaces}{\hspace{0.6em}}
 % DOTX memakai inden gantung tetap (bukan selebar label): 2 cm untuk gambar
 % dan 1,5 cm untuk contoh tabel panjang.
 \DeclareCaptionFormat{ipbhangtwo}{%
@@ -184,7 +173,7 @@
   format=plain,
   justification=centering,
   labelformat=ipblabel,
-  labelsep=space,
+  labelsep=ipbtwospaces,
   font=normalsize,
   labelfont={},
   textfont={},
@@ -209,9 +198,7 @@
   skip=3pt
 }
 
-% -----------------------------------------------------------------------------
-% 6. Daftar isi, daftar ilustrasi, dan daftar lampiran
-% -----------------------------------------------------------------------------
+% Daftar isi, daftar ilustrasi, dan daftar lampiran
 \RequirePackage{tocloft}
 \RequirePackage{totalcount}
 \RequirePackage{etoolbox}
@@ -306,9 +293,7 @@
   \par{\centering Lampiran \thelampiran\enspace #1\par}%
 }
 
-% -----------------------------------------------------------------------------
-% 7. Tabel, gambar, matematika, dan daftar
-% -----------------------------------------------------------------------------
+% Tabel, gambar, matematika, dan daftar
 \RequirePackage{graphicx}
 \RequirePackage{float}
 \RequirePackage{booktabs}
@@ -322,6 +307,15 @@
 
 \AddToHook{env/table/begin}{\centering}
 \AddToHook{env/figure/begin}{\centering}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\ipbtablestyle}[3][\small]{%
+  #1%
+  \setlength{\tabcolsep}{#2}%
+  \renewcommand{\arraystretch}{#3}%
+}
 
 \setlist[enumerate,1]{
   label=\arabic*.,leftmargin=0.75cm,labelwidth=0.5cm,labelsep=0.25cm,
@@ -341,9 +335,7 @@
   \par\endgroup
 }
 
-% -----------------------------------------------------------------------------
-% 8. Sitasi dan daftar pustaka: Harvard nama-tahun, gaya CSE edisi ke-9
-% -----------------------------------------------------------------------------
+% Sitasi dan daftar pustaka: Harvard nama-tahun, gaya CSE edisi ke-9
 % Tetapkan gaya kutip secara eksplisit karena csquotes belum menyediakan
 % gaya bernama "indonesian" pada semua distribusi TeX Live.
 \RequirePackage[style=english]{csquotes}
@@ -422,7 +414,29 @@
   \printfield{volume}%
   \iffieldundef{number}{}{\printtext[parens]{\printfield{number}}}%
   \iffieldundef{pages}{}{\setunit{\addcolon}\printfield{pages}}%
-  \setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}%
+  \iffieldundef{doi}
+    {\iffieldundef{url}
+       {\addperiod}
+       {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}}
+    {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}%
+  \usebibmacro{finentry}%
+}
+
+\DeclareBibliographyDriver{report}{%
+  \usebibmacro{bibindex}\usebibmacro{begentry}%
+  \usebibmacro{ipb:author}\setunit{\addperiod\space}%
+  \usebibmacro{ipb:year}\setunit{\addperiod\space}%
+  \printfield{title}%
+  \iffieldundef{howpublished}
+    {}
+    {\setunit{\addperiod\space}\printfield{howpublished}}%
+  \iflistundef{institution}{}{\setunit{\addperiod\space}\printlist{institution}}%
+  \iffieldundef{number}{}{\setunit{\addperiod\space}\printfield{number}}%
+  \iffieldundef{doi}
+    {\iffieldundef{url}
+       {\addperiod}
+       {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}}
+    {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}%
   \usebibmacro{finentry}%
 }
 
@@ -465,11 +479,19 @@
   \usebibmacro{ipb:author}\setunit{\addperiod\space}%
   \usebibmacro{ipb:year}\setunit{\addperiod\space}%
   \printfield{title}\setunit{\addperiod\space}%
-  \printtext{Di dalam\addcolon\space}%
-  \printnames{editor}\setunit{\addcomma\space}\printtext{editor}%
-  \setunit{\addperiod\space}\printfield{booktitle}%
-  \setunit{\addperiod\space}\printlist{publisher}%
+  \ifnameundef{editor}
+    {}
+    {\printtext{Di dalam\addcolon\space}%
+     \printnames{editor}\setunit{\addcomma\space}\printtext{editor}%
+     \setunit{\addperiod\space}}%
+  \printfield{booktitle}%
+  \iflistundef{publisher}{}{\setunit{\addperiod\space}\printlist{publisher}}%
   \iffieldundef{pages}{}{\setunit{\addperiod\space}\printtext{hlm\space}\printfield{pages}}%
+  \iffieldundef{doi}
+    {\iffieldundef{url}
+       {\addperiod}
+       {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}}
+    {\setunit{\addperiod\space}\usebibmacro{ipb:doi-or-url}\addperiod}%
   \usebibmacro{finentry}%
 }
 \DeclareBibliographyAlias{inbook}{incollection}
@@ -478,9 +500,7 @@
 \setlength{\bibitemsep}{0pt}
 \setlength{\bibhang}{1cm}
 
-% -----------------------------------------------------------------------------
-% 9. Paket pendukung dan perintah bantu
-% -----------------------------------------------------------------------------
+% Paket pendukung dan perintah bantu
 \RequirePackage{microtype}
 \RequirePackage{xcolor}
 \RequirePackage{xurl}

@@ -1,36 +1,25 @@
-% =============================================================================
-% main.tex -- Entry point Tugas Akhir Diploma IV (D4) IPB University
+% main.tex -- entry point Tugas Akhir Diploma IV (D4) IPB University.
 %
-% Template LaTeX ini disesuaikan untuk Tugas Akhir Diploma IV Program Studi
-% Teknologi Rekayasa Komputer, Sekolah Vokasi IPB University. Ketentuan dan
-% formatnya dapat berbeda dari pedoman tugas akhir program Sarjana (S1).
-% Template ini diadaptasi dari PPTA IPB 2026 dan templat resmi Proyek Akhir
-% Sains, Teknik, dan Kesehatan [20260812].
+% Template ini disesuaikan untuk Program Studi Teknologi Rekayasa Komputer,
+% Sekolah Vokasi IPB University, dan diadaptasi dari PPTA IPB 2026 serta
+% templat resmi Proyek Akhir Sains, Teknik, dan Kesehatan [20260812].
+% Konversi dan adaptasi ke LaTeX: Raihan Putra Kirana (@raihanpka).
+% Lisensi: MIT (lihat LICENSE).
 %
-% Struktur:
-%   src/
-%     main.tex                    Berkas ini (entry point)
-%     config/                     Paket dan konfigurasi format
-%       ipb-thesis.sty            Style utama (margins, font, headings, dll.)
-%       information.tex           Data penulis, laporan proyek akhir, institusi
-%       hyphenation-id.tex        Aturan pemenggalan kata
-%     abstract/                   Abstrak (id) dan Abstract (en)
-%     preliminaries/              Bagian Awal (cover, pernyataan, dll.)
-%     chapters/                   Bagian Inti (Bab I s.d. Bab V)
-%     backmatter/                 Bagian Akhir (daftar pustaka, lampiran)
-%     resources/                  Gambar, logo, dan sumber daya lain
-%     refs/                       Database referensi BibTeX
-%
-% Konversi dan adaptasi ke LaTeX: Raihan Putra Kirana (@raihanpka)
-% Lisensi: MIT (lihat LICENSE)
-% =============================================================================
+% Struktur sumber:
+%   src/main.tex          entry point
+%   config/               style, data penulis, hyphenation, TikZ
+%   abstract/             abstrak Indonesia dan Inggris
+%   preliminaries/        cover, pernyataan, halaman judul, pengesahan, prakata
+%   chapters/             chapter-1.tex sampai chapter-5.tex
+%   backmatter/           daftar pustaka, lampiran, riwayat hidup
+%   tables/               tabel01.tex ... tabel10.tex, tabel-pinout.tex
+%   equations/            persamaan01.tex ... persamaan05.tex
+%   resources/            images, plots, diagrams, openscad, kicad
+%   refs/                 daftar-pustaka.bib dan CSL
 
-% -----------------------------------------------------------------------------
-% 1. Kelas Dokumen & Paket Utama
-% -----------------------------------------------------------------------------
 \documentclass[12pt,a4paper,twoside,openany]{book}
 
-% Style utama (margins, font, headings, captions, dst.)
 \usepackage{listings}
 \lstset{
   basicstyle=\scriptsize\ttfamily,
@@ -43,7 +32,6 @@
   frame=none
 }
 \usepackage{ipb-thesis}
-\usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
 \input{config/tikz-flowchart}
@@ -53,36 +41,17 @@
 \usepackage{pgfplotstable}
 \graphicspath{{resources/images/}}
 
-% Data penulis, laporan proyek akhir, institusi
 \input{config/information}
-
-% Aturan pemenggalan kata
 \input{config/hyphenation-id}
-
-% Database referensi untuk biblatex + biber
 \addbibresource{src/refs/daftar-pustaka.bib}
 
-% -----------------------------------------------------------------------------
-% 2. Page Styles didefinisikan di ipb-thesis.sty
-%    - Bagian awal: nomor halaman tidak ditampilkan.
-%    - Bagian utama/akhir: nomor Arab di sudut luar atas.
-%    - Halaman pembuka bab: nomor tidak ditampilkan.
-% -----------------------------------------------------------------------------
-
-% -----------------------------------------------------------------------------
-% 3. Metadata untuk hyperref
-% -----------------------------------------------------------------------------
 \title{\JudulSkripsi}
 \author{\NamaPenulis}
 \date{\Tahun}
 
-% -----------------------------------------------------------------------------
-% 4. Titik Mulai Dokumen
-% -----------------------------------------------------------------------------
 \begin{document}
 
-% Hyperref dimuat pada akhir preamble oleh ipb-thesis.sty agar urutan paket
-% aman; metadata diisi setelah paket tersebut tersedia.
+% Hyperref dimuat pada akhir preamble oleh ipb-thesis.sty agar urutan paket aman.
 \hypersetup{
   pdfauthor={\NamaPenulis},
   pdftitle={\JudulSkripsi},
@@ -92,11 +61,7 @@
 
 \noindent\ignorespaces
 
-% -----------------------------------------------------------------------------
-% 5. BAGIAN AWAL
-% -----------------------------------------------------------------------------
-% Sampul serta halaman pernyataan/hak cipta tidak masuk hitungan nomor
-% preliminary pada templat resmi.
+% Sampul serta halaman pernyataan dan hak cipta tidak masuk hitungan nomor preliminary.
 \pagenumbering{gobble}
 \pagestyle{frontmatter}
 
@@ -122,11 +87,7 @@
 \clearpage
 \input{preliminaries/daftar-isi}
 
-% -----------------------------------------------------------------------------
-% 6. BAGIAN INTI (BAB) -- Bagian Inti / Pokok
-%    - Nomor halaman: Arab (1, 2, 3, ...), sudut luar atas
-%    - Margin fisik: sisi dalam 4 cm, sisi luar 3 cm, atas/bawah 3 cm
-% -----------------------------------------------------------------------------
+% Bagian inti memakai nomor halaman Arab dan margin dalam 4 cm, luar 3 cm, atas/bawah 3 cm.
 \mainmatter
 \pagestyle{mainmatter}
 
@@ -136,10 +97,6 @@
 \input{chapters/chapter-4}    % BAB IV  HASIL DAN PEMBAHASAN
 \input{chapters/chapter-5}    % BAB V   SIMPULAN DAN SARAN
 
-% -----------------------------------------------------------------------------
-% 7. BAGIAN AKHIR
-%    - Nomor halaman: Arab (lanjut), sudut luar atas
-% -----------------------------------------------------------------------------
 \backmatter
 \pagestyle{mainmatter}
 

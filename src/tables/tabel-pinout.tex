@@ -5,21 +5,21 @@
 \setlength{\tabcolsep}{1.6pt}
 \renewcommand{\arraystretch}{1.15}
 
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.55cm}
-                    >{\raggedright\arraybackslash}p{1.30cm}
-                    >{\raggedright\arraybackslash}p{2.00cm}
-                    >{\raggedright\arraybackslash}p{1.55cm}
-                    >{\raggedright\arraybackslash}p{1.70cm}
-                    >{\raggedright\arraybackslash}p{1.15cm}
-                    >{\raggedright\arraybackslash}p{3.80cm}@{}}
-\multicolumn{7}{@{}l}{\textbf{Tabel L.1} Pemetaan pin antarmodul}\\[0.35em]
+\begin{longtable}{@{}L{1.55cm}
+                    L{1.30cm}
+                    L{2.00cm}
+                    L{1.55cm}
+                    L{1.70cm}
+                    L{1.15cm}
+                    L{3.80cm}@{}}
+\multicolumn{7}{@{}l}{\textbf{Tabel L.1}\enspace Pemetaan pin antarmodul}\\[0.35em]
 \hline
 \textbf{Modul} & \textbf{Pin modul} & \textbf{\textit{Net}} &
 \textbf{Pin ESP32} & \textbf{Arah} & \textbf{Domain tegangan} &
 \textbf{Catatan} \\
 \hline
 \endfirsthead
-\multicolumn{7}{@{}l}{\textbf{Tabel L.1} Pemetaan pin antarmodul (lanjutan)}\\[0.35em]
+\multicolumn{7}{@{}l}{\textbf{Tabel L.1}\enspace Pemetaan pin antarmodul (lanjutan)}\\[0.35em]
 \hline
 \textbf{Modul} & \textbf{Pin modul} & \textbf{\textit{Net}} &
 \textbf{Pin ESP32} & \textbf{Arah} & \textbf{Domain tegangan} &
@@ -36,7 +36,7 @@ pin yang tidak tercantum dibiarkan terbuka. Rincian komponen dan titik uji
 mengikuti bagian setelah tabel; nilai Tabel~4 adalah hasil ukur aktual.}\\
 \endlastfoot
 
-% --- PZEM-004T TTL dan AC ---
+% PZEM-004T TTL dan AC
 PZEM-004T TTL & 5V & \texttt{+5V} & 5V/VIN & Daya &
 5 V & Catu dari J1 USB-C papan ekspansi; semua pin TTL wajib terhubung. \\
 PZEM-004T TTL & RX & \texttt{PZEM\_RX\_5V} & GPIO17 (TX2) melalui U2 A2--B2 &
@@ -52,28 +52,28 @@ Kabel sekunder merah PZCT-02 (1000:1; kelas 0,5; 10 $\Omega$). \\
 PZEM-004T CT & CT$-$ & \texttt{CT\_N} & --- & Masukan CT & Terisolasi &
 Kabel hitam; CT hanya mengapit L; jangan buka sekunder saat berarus. \\
 
-% --- DHT11 ---
+% DHT11
 DHT11 & VCC & \texttt{+3V3} & 3V3 & Daya & 3,3 V &
 Jangan beri 5 V bila ada \textit{pull-up} DATA ke VCC. \\
 DHT11 & DATA & \texttt{DHT\_DATA} & GPIO27 & Dua arah satu kawat & 3,3 V &
 Pull-up R4 4,7 k$\Omega$ ke +3V3. \\
 DHT11 & GND & \texttt{GND} & GND & --- & 0 V & GND bersama. \\
 
-% --- LCD I2C ---
-LCD I2C 16x2 & VCC & \texttt{+3V3} & 3V3 & Daya & 3,3 V &
+% LCD I2C
+LCD I2C 16$\times$2 & VCC & \texttt{+3V3} & 3V3 & Daya & 3,3 V &
 Sesuai Tabel~4 (terukur 3,31 V); bukan 5 V. \\
-LCD I2C 16x2 & GND & \texttt{GND} & GND & --- & 0 V & GND bersama. \\
-LCD I2C 16x2 & SDA & \texttt{I2C\_SDA} & GPIO21 & Dua arah &
+LCD I2C 16$\times$2 & GND & \texttt{GND} & GND & --- & 0 V & GND bersama. \\
+LCD I2C 16$\times$2 & SDA & \texttt{I2C\_SDA} & GPIO21 & Dua arah &
 3,3 V & Pull-up R5 4,7 k$\Omega$ ke +3V3; alamat 0x27. \\
-LCD I2C 16x2 & SCL & \texttt{I2C\_SCL} & GPIO22 & Jam & 3,3 V &
+LCD I2C 16$\times$2 & SCL & \texttt{I2C\_SCL} & GPIO22 & Jam & 3,3 V &
 Pull-up R6 4,7 k$\Omega$ ke +3V3; \texttt{Wire.begin()} bawaan. \\
 
-% --- Tombol BOOT ---
+% Tombol BOOT
 Tombol BOOT & 1 & \texttt{BOOT\_GPIO0} & GPIO0 & Masukan aktif LOW & 3,3 V &
 Onboard BOOT ke GND; \texttt{INPUT\_PULLUP}; jangan ditahan saat reset/boot. \\
 Tombol BOOT & 2 & \texttt{GND} & GND & --- & 0 V & GND bersama. \\
 
-% --- Papan ekspansi ---
+% Papan ekspansi
 Papan ekspansi & USB-C VBUS & \texttt{+5V} & 5V/VIN & Daya masuk & 5 V &
 J1 USB-C catu utama; R1/R2 5,1 k$\Omega$ pada CC1/CC2 ke GND. \\
 Papan ekspansi & GND & \texttt{GND} & GND & --- & 0 V & GND bersama. \\
@@ -82,7 +82,7 @@ Hanya pemrograman/\textit{debug}, 115200 8N1; VBUS tidak dipakai. \\
 USB micro-B ESP32 & RX0 & \texttt{UART0\_RX} & GPIO3 & Masukan & 3,3 V &
 Lewat jembatan USB--UART onboard; bukan jalur catu. \\
 
-% --- Level shifter U2 ---
+% Level shifter U2
 U2 TXS0102 & VCCA & \texttt{+3V3} & 3V3 & Daya & 3,3 V &
 Sisi A; C2 = 100 nF (rel +3V3). \\
 U2 TXS0102 & VCCB & \texttt{+5V} & 5V/VIN & Daya & 5 V &
@@ -95,7 +95,7 @@ U2 TXS0102 & B1--A1 & \texttt{PZEM\_TX\_5V} & GPIO16 & 5 V$\rightarrow$3,3 V &
 U2 TXS0102 & A2--B2 & \texttt{PZEM\_RX\_5V} & GPIO17 & 3,3 V$\rightarrow$5 V &
 3,3 V$\rightarrow$5 V & Sinyal TX2 ESP32 ke RX PZEM. \\
 
-% --- AC source, fuse, CT, output ---
+% AC source, fuse, CT, output
 Steker sumber J3 & L & \texttt{AC\_IN\_L} & --- & Masukan AC & 230 V AC &
 Melalui sekring F1 250 V pada L; hanya personel kompeten. \\
 Steker sumber J3 & N & \texttt{AC\_N} & --- & Masukan AC & 230 V AC & Netral. \\
